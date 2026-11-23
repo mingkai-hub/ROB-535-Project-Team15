@@ -1,0 +1,141 @@
+# Evaluating FoundationStereo on Unseen Driving Domains
+
+ROB 535 (Fall 2026) final project, Team 15. Zero-shot evaluation of the released
+[FoundationStereo](https://github.com/NVlabs/FoundationStereo) checkpoints (Wen et al.,
+CVPR 2025) on DSEC (day vs. night) and Argoverse 1.1 Stereo (error vs. distance up to
+200 m), with KITTI 2015 as a check against the published numbers.
+
+## Layout
+
+```
+fseval/                 Python package
+  datasets.py           KITTI 2015, DSEC, Argoverse loaders (read from zips)
+  model.py              checkpoint loading + inference at native resolution
+  metrics.py            per-frame disparity / depth error sums and counts
+  io.py                 zip member decoding
+scripts/
+  run_eval.py           inference + per-frame metrics -> CSV (sharded)
+  summarize.py          aggregate CSVs into tables (pooled and per-frame mean)
+  visualize.py          image / prediction / ground truth / error figures for chosen frames
+  make_subset.py        fixed, evenly spaced frame subset -> --frames-file (configs/subsets/)
+  efficiency_table.py   speed / accuracy table over a grid of runs (ViT size x scale x iterations)
+  rescore.py            recompute a run's metrics from its saved predictions (after metric changes)
+  bootstrap_ci.py       sequence-level bootstrap 95% CIs, paired differences, group contrasts
+  select_cases.py       worst / best / typical frames for case studies -> --frames-file
+  plot_results.py       poster / report figures from the summary CSVs
+  gt_stats.py           ground-truth statistics (density, disparity range, depth histogram)
+  label_dsec_conditions.py  day/night label per DSEC sequence -> configs/dsec_conditions.csv
+slurm/                  Great Lakes job scripts (account rob535_navarch565_f26_class)
+tools/
+  remote_zip.py         list / partially extract remote zips via HTTP range requests
+  pack_dirs.py          pack folders into verified, uncompressed zips
+```
+
+Large files live in the shared team folder on scratch (`$TEAM_DIR`, see `slurm/common.sh`),
+never in git: `envs/`, `pretrained_models/`, `third_party/FoundationStereo/`, `data/`,
+`outputs/`, `logs/`.
+
+## Setup (once per team; already done on Great Lakes)
+
+All jobs are submitted from the repository root.
+
+```bash
+git clone https://github.com/NVlabs/FoundationStereo.git $TEAM_DIR/third_party/FoundationStereo
+sbatch slurm/setup_env.sbatch            # conda env + ViT-L / ViT-S weights (CPU job)
+sbatch slurm/run_demo.sbatch             # smoke test on an A40
+sbatch slurm/download_data.sbatch        # Argoverse train+val, DSEC ground truth
+sbatch slurm/pack_data.sbatch            # loose files -> zips
+sbatch --export=ALL,STRIDE=2 slurm/download_dsec_images.sbatch   # DSEC images at 5 Hz
+# KITTI needs a (free) registration at cvlibs.net; pass your two download links:
+sbatch --export=ALL,KITTI_DATA_URL=...,KITTI_CALIB_URL=... slurm/download_kitti.sbatch
+```
+
+To use the environment interactively:
+
+```bash
+source slurm/common.sh && conda activate "$ENV_PREFIX"
+```
+
+## Running evaluations
+
+```bash
+sbatch slurm/run_eval.sbatch --dataset kitti2015 --save-pred
+sbatch --array=0-3 --time=05:00:00 slurm/run_eval.sbatch --dataset dsec   # 4 shards
+sbatch slurm/run_eval.sbatch --dataset argoverse --hiera 1 --limit 50
+python scripts/summarize.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32
+python scripts/summarize.py $OUTPUT_DIR/dsec_train/* --by condition
+python scripts/visualize.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --worst 8 --metric d1
+```
+
+`visualize.py` needs a run made with `--save-pred`; figures go to `<run dir>/vis/`.
+
+### Speed / accuracy study
+
+ViT-S and ViT-L x input scale {0.5, 0.75, 1} x GRU iterations {8, 16, 32} on fixed frame
+subsets (DSEC: 100 day + 100 night frames; Argoverse: 150 frames of the stride-2 main run),
+one GPU job per dataset so that runtimes are measured on the same GPU:
+
+```bash
+python scripts/make_subset.py --dataset dsec --per-condition 100 --out configs/subsets/dsec_eff200.txt
+python scripts/make_subset.py --dataset argoverse --stride 2 --count 150 --out configs/subsets/argoverse_eff150.txt
+bash slurm/submit_efficiency.sh dsec configs/subsets/dsec_eff200.txt --time=04:00:00
+bash slurm/submit_efficiency.sh argoverse configs/subsets/argoverse_eff150.txt
+python scripts/efficiency_table.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition
+python scripts/efficiency_table.py $OUTPUT_DIR/argoverse_trainval/*_argoverse_eff150
+```
+
+A run on a `--frames-file` subset is named after the file (`..._dsec_eff200`), so it never
+mixes with the full run of the same configuration.
+
+### Uncertainty, case studies, figures
+
+```bash
+S=$OUTPUT_DIR/summaries
+# 95% CIs: resample whole sequences (frames of a sequence are correlated); KITTI scenes are independent
+python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --contrast night day --absrel --csv $S/ci_dsec_main.csv
+python scripts/bootstrap_ci.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --absrel --csv $S/ci_argoverse_main.csv
+python scripts/bootstrap_ci.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --cluster frame --absrel --csv $S/ci_kitti_main.csv
+python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition --metrics D1 BAD10R10 --absrel --csv $S/ci_efficiency_dsec.csv
+python scripts/bootstrap_ci.py $OUTPUT_DIR/argoverse_trainval/*_argoverse_eff150 --metrics D1 BAD10R10 --absrel --csv $S/ci_efficiency_argoverse.csv
+python scripts/plot_results.py                      # -> $OUTPUT_DIR/figures/*.png|pdf
+
+# Case studies: pick frames from the main runs, rerun them with --save-pred, render
+python scripts/select_cases.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --metric d1 \
+    --worst 8 --best 4 --typical 4 --min-density 0.5 --out configs/subsets/dsec_cases
+python scripts/select_cases.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --metric bad10r10 \
+    --worst 10 --best 5 --typical 5 --min-density 0.5 --out configs/subsets/argoverse_cases
+sbatch --job-name=fs_cases --time=01:30:00 slurm/run_eval_multi.sbatch \
+    "--dataset dsec --frames-file configs/subsets/dsec_cases.txt --save-pred" \
+    "--dataset dsec --frames-file configs/subsets/dsec_cases.txt --scale 0.75 --iters 16 --save-pred" \
+    "--dataset argoverse --frames-file configs/subsets/argoverse_cases.txt --save-pred" \
+    "--dataset argoverse --frames-file configs/subsets/argoverse_cases.txt --scale 0.75 --iters 16 --save-pred"
+python scripts/visualize.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32_dsec_cases --frames-file configs/subsets/dsec_cases.txt
+```
+
+Class account limits per user: 8 h per job, 2 running jobs, 1 GPU at a time. A job
+array therefore runs its shards one after another; size shards to finish within 8 h.
+
+Main options of `run_eval.py`: `--ckpt 23-51-11|11-33-40` (ViT-L / ViT-S), `--scale`,
+`--hiera 0|1`, `--iters`, `--stride`, `--limit`, `--frames-file`, `--save-pred`.
+Results go to `$OUTPUT_DIR/<dataset>_<split>/<run-name>/`.
+
+## Data conventions
+
+| Dataset | Frames | Resolution | GT | f (px) | B (m) |
+|---|---|---|---|---|---|
+| KITTI 2015 train | 200 | ~1242x375 | `disp_occ_0` (+ `noc`, fg/bg masks) | ~721 | ~0.53 |
+| DSEC train (5 Hz) | ~13.2k | 1440x1080 | `disparity/image`, <= ~50 m | ~1165 | ~0.51 |
+| Argoverse 1.1 train+val | 5,530 | 2464x2056 | sparse LiDAR, <= ~200 m (+ object mask) | ~3771 | 0.2986 |
+
+- All disparity PNGs are uint16 / 256, with 0 = invalid.
+- DSEC ground-truth file names equal the image indices (checked against timestamps).
+- Argoverse right images are matched by nearest timestamp (max gap 0.27 ms).
+- Metrics: EPE, BP-{1,2,3}, D1 (> 3 px and > 5 % of GT); depth AbsRel and RMSE per
+  distance bin, with predicted depth clamped to [0.1 m, last bin edge].
+
+## Storage notes
+
+The class scratch quota (10 TB, ~1M files) is shared by the whole class. Datasets are
+therefore stored as uncompressed zips (identical bytes, random access), and predictions
+are only saved on request. Files created with mode 0600 (e.g. by `gdown`) hide them from
+teammates under the folder's ACL; fix with `chmod g+rw <file>`.
