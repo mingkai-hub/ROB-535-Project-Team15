@@ -24,7 +24,11 @@ scripts/
   select_cases.py       worst / best / typical frames for case studies -> --frames-file
   plot_results.py       poster / report figures from the summary CSVs
   gt_stats.py           ground-truth statistics (density, disparity range, depth histogram)
-  label_dsec_conditions.py  day/night label per DSEC sequence -> configs/dsec_conditions.csv
+  label_dsec_conditions.py  day / dusk / night label per DSEC sequence -> configs/dsec_conditions.csv
+configs/
+  dsec_conditions.csv   label per DSEC sequence (read at run time and re-read by every summary)
+  dsec_conditions_overrides.csv  manual labels (the dusk sequences), applied by label_dsec_conditions.py
+  subsets/              frame lists for the speed / accuracy study and the case studies
 slurm/                  Great Lakes job scripts (account rob535_navarch565_f26_class)
 tools/
   remote_zip.py         list / partially extract remote zips via HTTP range requests
@@ -72,8 +76,9 @@ python scripts/visualize.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --worst 
 ### Speed / accuracy study
 
 ViT-S and ViT-L x input scale {0.5, 0.75, 1} x GRU iterations {8, 16, 32} on fixed frame
-subsets (DSEC: 100 day + 100 night frames; Argoverse: 150 frames of the stride-2 main run),
-one GPU job per dataset so that runtimes are measured on the same GPU:
+subsets (DSEC: 100 night + 100 daytime frames, the latter drawn before dusk was split off,
+so 62 day + 38 dusk; Argoverse: 150 frames of the stride-2 main run), one GPU job per
+dataset so that runtimes are measured on the same GPU:
 
 ```bash
 python scripts/make_subset.py --dataset dsec --per-condition 100 --out configs/subsets/dsec_eff200.txt
@@ -92,7 +97,8 @@ mixes with the full run of the same configuration.
 ```bash
 S=$OUTPUT_DIR/summaries
 # 95% CIs: resample whole sequences (frames of a sequence are correlated); KITTI scenes are independent
-python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --contrast night day --absrel --csv $S/ci_dsec_main.csv
+python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --absrel \
+    --contrast night day --contrast dusk day --contrast night dusk --csv $S/ci_dsec_main.csv   # + ci_dsec_main_contrasts.csv
 python scripts/bootstrap_ci.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --absrel --csv $S/ci_argoverse_main.csv
 python scripts/bootstrap_ci.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --cluster frame --absrel --csv $S/ci_kitti_main.csv
 python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition --metrics D1 BAD10R10 --absrel --csv $S/ci_efficiency_dsec.csv
@@ -132,6 +138,20 @@ Results go to `$OUTPUT_DIR/<dataset>_<split>/<run-name>/`.
 - Argoverse right images are matched by nearest timestamp (max gap 0.27 ms).
 - Metrics: EPE, BP-{1,2,3}, D1 (> 3 px and > 5 % of GT); depth AbsRel and RMSE per
   distance bin, with predicted depth clamped to [0.1 m, last bin edge].
+
+### DSEC conditions
+
+| Condition | Sequences | Frames (5 Hz) | Rule |
+|---|---|---|---|
+| day | 22 | 6,444 | mean luma above the largest gap (> 53.5) |
+| dusk | 11 | 3,849 | `zurich_city_01_*`, `02_*`: twilight with street lights on; luma overlaps day, so set in `configs/dsec_conditions_overrides.csv` after a visual check |
+| night | 8 | 2,909 | mean luma below the largest gap (`zurich_city_03_a`, `09_*`, `10_*`) |
+
+The evaluation stores the label in each per-frame CSV, but `summarize.load_run` (used by all
+summary scripts) replaces it with the current label from `configs/dsec_conditions.csv`, so a
+relabelling needs no rerun. The case-study frames in `configs/subsets/dsec_cases.*` were
+selected with the earlier day / night labels (dusk counted as day); their `condition`
+column keeps those labels.
 
 ## Storage notes
 

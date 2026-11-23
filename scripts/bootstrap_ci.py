@@ -12,13 +12,15 @@ Reported:
                           resampled sequences in each replicate, so sequence difficulty
                           cancels out (requires runs on identical frames)
   --contrast A B          difference between groups A and B for each run (e.g. night - day;
-                          the two groups are resampled independently)
+                          the two groups are resampled independently); may be repeated.
+                          With --csv, contrasts go to <csv stem>_contrasts.csv
 
 Few sequences (e.g. 8 DSEC night sequences) give coarse intervals that tend to be too
 narrow; report the number of sequences alongside.
 
 Examples:
-  python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --contrast night day --absrel
+  python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition \
+      --contrast night day --contrast dusk day --contrast night dusk --absrel
   python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition --metrics D1 BAD10R10
 """
 import argparse
@@ -72,7 +74,8 @@ def main():
                    help=f"Any of {', '.join(BASE_METRICS)}")
     p.add_argument("--absrel", action="store_true", help="Also all depth-bin AbsRel metrics")
     p.add_argument("--ref", default="vitl:1:32:0", help="Reference run as vit:scale:iters:hiera")
-    p.add_argument("--contrast", nargs=2, metavar=("A", "B"), help="Report group A minus group B")
+    p.add_argument("--contrast", nargs=2, action="append", default=[], metavar=("A", "B"),
+                   help="Report group A minus group B (repeatable)")
     p.add_argument("--cluster", choices=["sequence", "frame"], default="sequence",
                    help="Resampling unit; use frame only when frames are independent scenes (KITTI)")
     p.add_argument("--n-boot", type=int, default=2000)
@@ -141,26 +144,34 @@ def main():
               + (f"; diff = run - {labels[ref_idx]} (paired), * = interval excludes 0" if do_diff else ""))
         print(table.to_string(index=False, float_format=fmt))
 
-        if args.contrast:
-            if len(args.by) != 1:
-                sys.exit("--contrast needs exactly one --by column")
-            a, b = args.contrast
-            crow = []
-            for m, (num_c, den_c, mult) in metrics.items():
+        crow = []
+        if args.contrast and len(args.by) != 1:
+            sys.exit("--contrast needs exactly one --by column")
+        for a, b in args.contrast:
+            missing = {a, b} - set(groups)
+            if missing:
+                sys.exit(f"--contrast: unknown group(s) {sorted(missing)}; groups are {list(groups)}")
+            for m in metrics:
                 sa, sb = boot[(a, m)], boot[(b, m)]
                 for r, label in enumerate(labels):
-                    va = table.query("run == @label and metric == @m and @table[@args.by[0]] == @a")["value"].iloc[0]
-                    vb = table.query("run == @label and metric == @m and @table[@args.by[0]] == @b")["value"].iloc[0]
+                    va, vb = (table.loc[(table["run"] == label) & (table["metric"] == m)
+                                        & (table[args.by[0]] == g), "value"].iloc[0] for g in (a, b))
                     d = sa[:, r] - sb[:, r]
                     lo, hi = np.nanpercentile(d, 2.5), np.nanpercentile(d, 97.5)
                     crow.append(dict(run=label, metric=m, contrast=f"{a} - {b}", diff=va - vb, lo=lo, hi=hi,
                                      sig="*" if lo > 0 or hi < 0 else ""))
-            print(f"\nGroup contrast {a} - {b} (independent resampling of the two groups):")
-            print(pd.DataFrame(crow).to_string(index=False, float_format=fmt))
+        contrasts = pd.DataFrame(crow)
+        for name, c in contrasts.groupby("contrast", sort=False) if len(contrasts) else []:
+            print(f"\nGroup contrast {name} (independent resampling of the two groups):")
+            print(c.to_string(index=False, float_format=fmt))
 
     if args.csv:
         table.to_csv(args.csv, index=False)
         print(f"\nwrote {args.csv}")
+        if len(contrasts):
+            path = os.path.splitext(args.csv)[0] + "_contrasts.csv"
+            contrasts.to_csv(path, index=False)
+            print(f"wrote {path}")
 
 
 if __name__ == "__main__":

@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Label DSEC sequences as day or night from image brightness, with a visual check.
+"""Label DSEC sequences as day, dusk or night from image brightness, with a visual check.
 
 For every sequence, the mean luma (0-255) of up to --samples evenly spaced left images
-is computed. Sequences are split at the largest gap in the sorted per-sequence values
-(the two conditions are well separated), unless --threshold is given. Manual corrections
-in configs/dsec_conditions_overrides.csv (columns: sequence,condition) take precedence.
+is computed. Sequences are split into day and night at the largest gap in the sorted
+per-sequence values (the two are well separated), unless --threshold is given. Manual
+labels in configs/dsec_conditions_overrides.csv (columns: sequence,condition[,note]) take
+precedence; this is how the dusk sequences (twilight with street lights on) are labelled,
+because their mean luma overlaps the day range.
+
+Summaries re-read the labels from configs/dsec_conditions.csv (scripts/summarize.py), so
+relabelling sequences does not require rerunning the evaluation.
 
 Outputs:
   configs/dsec_conditions.csv             sequence,condition,mean_luma,source  (read by Dsec)
@@ -52,7 +57,7 @@ def contact_sheet(items, path, cols=7, thumb_w=288):
     for seq, label, luma, rgb in items:
         h = int(rgb.shape[0] * thumb_w / rgb.shape[1])
         t = cv2.cvtColor(cv2.resize(rgb, (thumb_w, h)), cv2.COLOR_RGB2BGR)
-        color = (0, 200, 255) if label == "night" else (0, 255, 0)
+        color = {"night": (0, 200, 255), "dusk": (255, 120, 255)}.get(label, (0, 255, 0))  # BGR
         cv2.rectangle(t, (0, 0), (thumb_w, 22), (0, 0, 0), -1)
         cv2.putText(t, f"{seq} {label} {luma:.0f}", (4, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1)
         thumbs.append(t)
@@ -112,7 +117,7 @@ def main():
     print(f"threshold {threshold:.1f} (largest gap {gap:.1f})")
     for r in sorted(rows, key=lambda r: r["mean_luma"]):
         print(f"  {r['sequence']:<20} {r['condition']:<6} luma {r['mean_luma']:6.1f}  frames {r['frames']:4d}  {r['source']}")
-    for cond in ("day", "night"):
+    for cond in sorted({r["condition"] for r in rows}):
         sel = [r for r in rows if r["condition"] == cond]
         print(f"{cond}: {len(sel)} sequences, {sum(r['frames'] for r in sel)} frames")
     print(f"wrote {args.csv} and {sheet}")

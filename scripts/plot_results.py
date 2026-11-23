@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Poster / report figures from the summary CSVs in $OUTPUT_DIR/summaries.
 
-  fig_headline_bad10r10   BAD10R10 per dataset (KITTI, DSEC day / night, Argoverse), 95% CI
+  fig_headline_bad10r10   BAD10R10 per dataset (KITTI, DSEC day / dusk / night, Argoverse), 95% CI
   fig_absrel_vs_distance  depth AbsRel per ground-truth distance bin, 95% CI bands
   fig_speed_accuracy      runtime vs. paired change in BAD10R10 / D1 over the efficiency grid
 
@@ -25,19 +25,22 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
-# Validated reference palette (light mode): categorical slots 1-4 and a blue ordinal ramp.
+# Validated reference palette (light mode). DSEC day / dusk / night use the blue ordinal
+# ramp (lighter = brighter scene); KITTI and Argoverse use categorical orange and aqua.
+# The five colours pass the colour-vision-deficiency and normal-vision separation checks;
+# the light blue and aqua are below 3:1 contrast, so every line is also labelled directly.
 SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
-SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
 ORDINAL = {0.5: "#86b6ef", 0.75: "#2a78d6", 1.0: "#104281"}
-MARKERS = ["o", "s", "D", "^"]
 
-# (label, CSV, condition filter) for the main runs, in plotting order.
+# (label, CSV, condition filter, colour, marker) for the main runs, in plotting order.
 DATASETS = [
-    ("KITTI 2015", "ci_kitti_main.csv", None),
-    ("DSEC day", "ci_dsec_main.csv", "day"),
-    ("DSEC night", "ci_dsec_main.csv", "night"),
-    ("Argoverse 1.1", "ci_argoverse_main.csv", None),
+    ("KITTI 2015", "ci_kitti_main.csv", None, "#eb6834", "s"),
+    ("DSEC day", "ci_dsec_main.csv", "day", "#86b6ef", "o"),
+    ("DSEC dusk", "ci_dsec_main.csv", "dusk", "#2a78d6", "o"),
+    ("DSEC night", "ci_dsec_main.csv", "night", "#104281", "o"),
+    ("Argoverse 1.1", "ci_argoverse_main.csv", None, "#1baf7a", "D"),
 ]
+DSEC_CONDITIONS = ("day", "dusk", "night")
 
 
 def style():
@@ -64,7 +67,7 @@ def save(fig, out_dir, name):
 def load_main(summaries):
     """Rows of the main-run CI tables, labelled per dataset / condition."""
     parts = []
-    for label, name, cond in DATASETS:
+    for label, name, cond, _, _ in DATASETS:
         t = pd.read_csv(os.path.join(summaries, name))
         if cond is not None:
             t = t[t["condition"] == cond]
@@ -74,9 +77,9 @@ def load_main(summaries):
 
 def fig_headline(main, out_dir):
     t = main[main["metric"] == "BAD10R10"].set_index("label").loc[[d[0] for d in DATASETS]]
-    fig, ax = plt.subplots(figsize=(5.2, 2.4))
+    fig, ax = plt.subplots(figsize=(5.2, 2.8))
     y = np.arange(len(t))[::-1]
-    ax.barh(y, t["value"], height=0.5, color=SERIES[0])
+    ax.barh(y, t["value"], height=0.55, color=[d[3] for d in DATASETS])
     ax.errorbar(t["value"], y, xerr=[t["value"] - t["lo"], t["hi"] - t["value"]],
                 fmt="none", ecolor=INK2, elinewidth=1, capsize=3)
     for yi, (_, r) in zip(y, t.iterrows()):
@@ -95,27 +98,42 @@ def bin_mid(metric):
     return (float(lo) + float(hi)) / 2
 
 
+def label_line_ends(ax, ends, gap_pt=10.5, near_pt=80):
+    """Direct labels right of each line's last point, nudged apart vertically where they
+    would overlap (labels closer than near_pt horizontally keep gap_pt between them)."""
+    ax.figure.canvas.draw()  # fix limits and transforms first
+    to_pt = 72 / ax.figure.dpi
+    pts = [(ax.transData.transform((x, y)) * to_pt, x, y, text) for x, y, text in ends]
+    placed = []  # (x_pt, y_pt) of labels already placed
+    for (xp, yp), x, y, text in sorted(pts, key=lambda p: p[0][1]):
+        y_new = yp
+        for px, py in placed:
+            if abs(px - xp) < near_pt and y_new < py + gap_pt:
+                y_new = py + gap_pt
+        placed.append((xp, y_new))
+        ax.annotate(text, (x, y), xytext=(6, y_new - yp), textcoords="offset points",
+                    va="center", fontsize=8.5, color=INK2)
+
+
 def fig_distance(main, out_dir):
     t = main[main["metric"].str.startswith("AbsRel_")].copy()
     t["mid"] = t["metric"].map(bin_mid)
-    fig, ax = plt.subplots(figsize=(5.6, 3.4))
-    handles = []
-    for i, (label, _, _) in enumerate(DATASETS):
+    fig, ax = plt.subplots(figsize=(5.8, 3.6))
+    handles, ends = [], []
+    for label, _, _, color, marker in DATASETS:
         d = t[t["label"] == label].sort_values("mid")
-        color = SERIES[i]
         ax.fill_between(d["mid"], d["lo"], d["hi"], color=color, alpha=0.15, linewidth=0)
-        h, = ax.plot(d["mid"], d["value"], color=color, marker=MARKERS[i],
+        h, = ax.plot(d["mid"], d["value"], color=color, marker=marker,
                      markeredgecolor=SURFACE, markeredgewidth=1.5, markersize=7, label=label)
         handles.append(h)
-        last = d.iloc[-1]
-        ax.annotate(label, (last["mid"], last["value"]), xytext=(6, 0), textcoords="offset points",
-                    va="center", fontsize=8.5, color=INK2)
+        ends.append((d["mid"].iloc[-1], d["value"].iloc[-1], label))
     ax.set_xscale("log")
     ticks = [5, 10, 20, 50, 100, 200]
     ax.set_xticks(ticks, [str(v) for v in ticks])
     ax.minorticks_off()
     ax.set_xlim(4, 330)
     ax.set_ylim(0, None)
+    label_line_ends(ax, ends)
     ax.set_xlabel("ground-truth distance (m, bin centers, log scale)")
     ax.set_ylabel("depth AbsRel")
     ax.set_title("Depth AbsRel vs. distance, ViT-L full resolution (95% CI bands)",
@@ -141,11 +159,11 @@ def load_efficiency(summaries, name):
 def fig_speed_accuracy(summaries, out_dir):
     dsec = load_efficiency(summaries, "dsec")
     argo = load_efficiency(summaries, "argoverse")
-    panels = [("DSEC day (100 frames)", dsec[dsec["condition"] == "day"]),
-              ("DSEC night (100 frames)", dsec[dsec["condition"] == "night"]),
-              ("Argoverse 1.1 (150 frames)", argo)]
+    panels = [(f"DSEC {c}", dsec[dsec["condition"] == c]) for c in DSEC_CONDITIONS]
+    panels = [(f"{title} ({int(t['frames'].iloc[0])} frames)", t)
+              for title, t in panels + [("Argoverse 1.1", argo)]]
     metrics = [("BAD10R10", "Δ BAD10R10 (pp)"), ("D1", "Δ D1 (pp)")]
-    fig, axes = plt.subplots(len(metrics), len(panels), figsize=(10, 6), sharex="col")
+    fig, axes = plt.subplots(len(metrics), len(panels), figsize=(13, 6), sharex="col")
     for col, (title, t) in enumerate(panels):
         for row, (metric, ylabel) in enumerate(metrics):
             ax = axes[row, col]

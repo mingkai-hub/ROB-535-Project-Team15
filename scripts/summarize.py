@@ -5,7 +5,8 @@ For each run directory, every disparity mask (all, noc, fg, ...) is reported two
   pooled      sums over all valid pixels of all frames (KITTI server convention)
   frame-mean  mean of per-frame ratios over frames with valid ground truth
 plus runtime / memory, ground-truth statistics, and distance-binned depth metrics
-(pooled). Results can be split by any metadata column, e.g. --by condition (DSEC day/night).
+(pooled). Results can be split by any metadata column, e.g. --by condition (DSEC
+day / dusk / night; labels are re-read from configs/dsec_conditions.csv).
 
 Examples:
   python scripts/summarize.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32
@@ -23,10 +24,34 @@ import pandas as pd
 # Count statistics reported as percentages (bad{T}r10 = official Argoverse "all:T").
 RATE_STATS = ("bp1", "bp2", "bp3", "d1", "bad3r10", "bad5r10", "bad10r10")
 SHARD_RE = re.compile(r"metrics_shard(\d+)of(\d+)\.csv$")
+CONDITIONS_CSV = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                              "configs", "dsec_conditions.csv")
+
+
+def relabel_conditions(config, frames, path=CONDITIONS_CSV):
+    """Replace the DSEC condition stored at run time by the current per-sequence label.
+
+    The condition is a property of the sequence, so relabelling (e.g. splitting off dusk)
+    only needs configs/dsec_conditions.csv to change, not a rerun. Sequences missing from
+    the file keep their stored label.
+    """
+    if config.get("dataset") != "dsec" or "condition" not in frames.columns or not os.path.exists(path):
+        return frames
+    labels = pd.read_csv(path, usecols=["sequence", "condition"]).set_index("sequence")["condition"]
+    new = frames["sequence"].map(labels).fillna(frames["condition"])
+    changed = new != frames["condition"]
+    if changed.any():
+        moves = (frames.loc[changed, "condition"] + "->" + new[changed]).value_counts()
+        print(f"note: {config['run_name']}: condition relabelled from {os.path.basename(path)} for "
+              f"{int(changed.sum())} frames ({', '.join(f'{k} {v}' for k, v in moves.items())})")
+    return frames.assign(condition=new)
 
 
 def load_run(run_dir):
-    """Return (config, frames DataFrame); warns when shards are missing."""
+    """Return (config, frames DataFrame); warns when shards are missing.
+
+    DSEC condition labels are re-read from configs/dsec_conditions.csv (relabel_conditions).
+    """
     with open(os.path.join(run_dir, "config.json")) as fh:
         config = json.load(fh)
     paths = sorted(glob.glob(os.path.join(run_dir, "metrics_shard*.csv")))
@@ -39,7 +64,7 @@ def load_run(run_dir):
                        ignore_index=True)
     if len(frames) != config["n_frames_total"] and len(paths) == n_expected:
         print(f"WARNING: {run_dir}: {len(frames)} frames, expected {config['n_frames_total']}")
-    return config, frames
+    return config, relabel_conditions(config, frames)
 
 
 def masks_in(frames):

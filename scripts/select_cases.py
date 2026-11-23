@@ -14,10 +14,13 @@ Example:
       --metric d1 --worst 8 --best 4 --typical 4 --out configs/subsets/dsec_cases
 """
 import argparse
-import glob
 import os
+import sys
 
 import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from summarize import load_run  # noqa: E402  (also applies the current DSEC condition labels)
 
 
 def take(frames, n, max_per_seq):
@@ -48,9 +51,7 @@ def main():
     p.add_argument("--out", required=True, help="Output path without extension")
     args = p.parse_args()
 
-    paths = sorted(glob.glob(os.path.join(args.run_dir, "metrics_shard*.csv")))
-    frames = pd.concat([pd.read_csv(p, dtype={"frame": str, "sequence": str}) for p in paths],
-                       ignore_index=True)
+    _, frames = load_run(args.run_dir)
     n_col = f"{args.mask}_n"
     frames = frames[frames[n_col] > 0].copy()
     frames["rate_pct"] = 100 * frames[f"{args.mask}_{args.metric}"] / frames[n_col]
