@@ -4,7 +4,8 @@
 One CSV row per frame holds metadata, runtime, peak GPU memory, ground-truth statistics
 and additive error sums/counts (see fseval/metrics.py). Aggregate with scripts/summarize.py.
 Predictions are not stored by default (inode budget); --save-pred writes them, as float32
-.npy members, into one compressed zip per shard.
+.npy members, into one uncompressed zip per shard (float32 disparities barely compress,
+and deflating them took longer than inference).
 
 Output: <out-root>/<dataset>_<split>/<run-name>/
             config.json
@@ -133,7 +134,7 @@ def main():
     # Line-buffered: GPFS makes Python pick a 2 MiB buffer, so without this a crashed
     # shard would lose every row and progress would be invisible on disk.
     csv_fh = open(csv_path + ".part", "w", newline="", buffering=1)
-    pred_zip = zipfile.ZipFile(pred_path + ".part", "w", zipfile.ZIP_DEFLATED) if args.save_pred else None
+    pred_zip = zipfile.ZipFile(pred_path + ".part", "w", zipfile.ZIP_STORED) if args.save_pred else None
     writer = None
     infer = lambda s: predict_disparity(model, s["left"], s["right"], scale=args.scale,
                                         hiera=bool(args.hiera), iters=args.iters, device=device)

@@ -4,10 +4,15 @@
   fig_headline_bad10r10   BAD10R10 per dataset (KITTI, DSEC day / dusk / night, Argoverse), 95% CI
   fig_absrel_vs_distance  depth AbsRel per ground-truth distance bin, 95% CI bands
   fig_speed_accuracy      runtime vs. paired change in BAD10R10 / D1 over the efficiency grid
+  fig_label_coverage      DSEC label coverage and D1 vs. image brightness; measured vs.
+                          coverage-adjusted D1 (only if coverage_summary.csv exists)
+  fig_failure_taxonomy    frames per primary failure category and dataset / condition
+                          (only if taxonomy_primary.csv exists)
 
 Inputs (written by scripts/bootstrap_ci.py and scripts/efficiency_table.py):
   ci_kitti_main.csv, ci_dsec_main.csv, ci_argoverse_main.csv,
-  efficiency_dsec.csv, efficiency_argoverse.csv, ci_efficiency_dsec.csv, ci_efficiency_argoverse.csv
+  efficiency_dsec.csv, efficiency_argoverse.csv, ci_efficiency_dsec.csv, ci_efficiency_argoverse.csv,
+  coverage_summary.csv (scripts/label_coverage.py)
 Each figure is written as PNG (300 dpi) and PDF. The CSVs are the table view of every
 plotted value.
 
@@ -211,6 +216,97 @@ def fig_speed_accuracy(summaries, out_dir):
     save(fig, out_dir, "fig_speed_accuracy")
 
 
+def fig_label_coverage(summaries, out_dir):
+    path = os.path.join(summaries, "coverage_summary.csv")
+    if not os.path.exists(path):
+        print(f"skipped fig_label_coverage: no {path}")
+        return
+    t = pd.read_csv(path, keep_default_na=False, na_values=[""])
+    colors = {d[2]: d[3] for d in DATASETS if d[2]}
+    fig, axes = plt.subplots(1, 3, figsize=(13, 3.6), gridspec_kw={"width_ratios": [1, 1, 1.05]})
+    panels = [("coverage_pct", "labelled pixels in the LiDAR field of view (%)", "Ground-truth coverage"),
+              ("d1_pct", "D1 on labelled pixels (%)", "Error on labelled pixels")]
+    for ax, (quantity, ylabel, title) in zip(axes, panels):
+        # Saturated pixels (250+) are < 1% of the field of view in every condition: omitted.
+        q = t[(t["factor"] == "luma") & (t["quantity"] == quantity) & (t["bin"] != "250+")]
+        bins = list(dict.fromkeys(q["bin"]))
+        x = np.arange(len(bins))
+        for cond in DSEC_CONDITIONS:
+            d = q[q["condition"] == cond].set_index("bin").loc[bins]
+            ax.fill_between(x, d["lo"], d["hi"], color=colors[cond], alpha=0.15, linewidth=0)
+            ax.plot(x, d["value"], color=colors[cond], marker="o", markeredgecolor=SURFACE,
+                    markeredgewidth=1.5, markersize=7, label=f"DSEC {cond}")
+        ax.set_xticks(x, bins, fontsize=8.5)
+        ax.set_xlabel("image brightness (left-image luma; saturated 250+ omitted)")
+        ax.set_ylabel(ylabel)
+        ax.set_ylim(0, None)
+        ax.set_title(title, loc="left", fontsize=10, color=INK)
+    axes[0].legend(loc="upper right", fontsize=8.5)
+
+    ax = axes[2]
+    q = t[t["factor"] == "all"]
+    rows = [("measured", "d1_measured_lt50m_pct", None, "o", INK2, INK2),
+            ("adjusted, scale-disagreement proxy", "d1_adjusted_lt50m_pct", "vitl_s0.75_it16", "D", "#eb6834", "#eb6834"),
+            ("adjusted, ViT-S-disagreement proxy", "d1_adjusted_lt50m_pct", "vits_s1_it32", "s", "#eb6834", SURFACE)]
+    y0 = np.arange(len(DSEC_CONDITIONS))[::-1]
+    for k, (label, quantity, alt, marker, edge, face) in enumerate(rows):
+        sel = q[q["quantity"] == quantity]
+        sel = sel[sel["alt"] == (alt or sel["alt"].iloc[0])].set_index("condition").loc[list(DSEC_CONDITIONS)]
+        y = y0 + (1 - k) * 0.22
+        ax.errorbar(sel["value"], y, xerr=[sel["value"] - sel["lo"], sel["hi"] - sel["value"]], fmt="none",
+                    ecolor=edge, elinewidth=1, capsize=2.5)
+        ax.scatter(sel["value"], y, marker=marker, s=42, facecolor=face, edgecolor=edge, linewidth=1.5,
+                   zorder=3, label=label)
+    ax.set_yticks(y0, [f"DSEC {c}" for c in DSEC_CONDITIONS])
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(0, None)
+    ax.set_xlabel("D1 (%), pixels predicted closer than 50 m")
+    ax.set_title("What the missing labels may hide", loc="left", fontsize=10, color=INK)
+    ax.legend(loc="upper right", fontsize=8)
+    fig.tight_layout()
+    save(fig, out_dir, "fig_label_coverage")
+
+
+CATEGORY_LABELS = {
+    "low_light": "low light", "glare_lights": "glare /\nlight sources", "overexposure": "over-\nexposure",
+    "reflective": "glass /\nreflections", "thin_structures": "thin / see-\nthrough", "textureless": "texture-\nless",
+    "occlusion_boundary": "occlusion /\nboundaries", "spurious_blob": "spurious\nblob", "gt_artifact": "ground-truth\nartifact",
+    "other": "other"}
+
+
+def fig_failure_taxonomy(summaries, out_dir):
+    path = os.path.join(summaries, "taxonomy_primary.csv")
+    if not os.path.exists(path):
+        print(f"skipped fig_failure_taxonomy: no {path}")
+        return
+    primary = pd.read_csv(path, index_col=0)
+    any_ = pd.read_csv(os.path.join(summaries, "taxonomy_any.csv"), index_col=0)
+    rows = [g for g in ["DSEC day", "DSEC dusk", "DSEC night", "Argoverse"] if g in primary.index]
+    primary, any_ = primary.loc[rows], any_.reindex(index=rows, columns=primary.columns, fill_value=0)
+    share = primary.div(primary.sum(axis=1), axis=0)
+    fig, ax = plt.subplots(figsize=(1.0 * len(primary.columns) + 2.2, 0.55 * len(rows) + 1.3))
+    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("ramp", [SURFACE, "#86b6ef", "#2a78d6", "#104281"])
+    ax.imshow(share.to_numpy(), cmap=cmap, vmin=0, vmax=1, aspect="auto")
+    for i, g in enumerate(rows):
+        for j, c in enumerate(primary.columns):
+            n, extra = int(primary.loc[g, c]), int(any_.loc[g, c] - primary.loc[g, c])
+            if n or extra:
+                text = (str(n) if n else "") + (f" +{extra}" if extra else "")
+                ax.text(j, i, text.strip(), ha="center", va="center", fontsize=9,
+                        color=SURFACE if share.loc[g, c] > 0.45 else INK)
+    ax.set_xticks(range(len(primary.columns)), [CATEGORY_LABELS.get(c, c) for c in primary.columns], fontsize=8.5)
+    ax.set_yticks(range(len(rows)), [f"{g} ({int(primary.loc[g].sum())})" for g in rows])
+    ax.tick_params(length=0)
+    ax.grid(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_visible(False)
+    ax.set_title("Primary cause of the worst frames (number; +n = also a secondary cause)",
+                 loc="left", fontsize=10, color=INK)
+    fig.tight_layout()
+    save(fig, out_dir, "fig_failure_taxonomy")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     out_default = os.environ.get("OUTPUT_DIR", ".")
@@ -223,6 +319,8 @@ def main():
     fig_headline(main_runs, args.out)
     fig_distance(main_runs, args.out)
     fig_speed_accuracy(args.summaries, args.out)
+    fig_label_coverage(args.summaries, args.out)
+    fig_failure_taxonomy(args.summaries, args.out)
 
 
 if __name__ == "__main__":

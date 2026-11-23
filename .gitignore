@@ -13,3 +13,12 @@ __pycache__/
 
 # Slurm logs
 *.out
+
+# LaTeX build files (report/)
+*.aux
+*.bbl
+*.blg
+*.log
+*.synctex.gz
+*.fls
+*.fdb_latexmk

@@ -1,0 +1,66 @@
+key,primary,secondary,note
+zurich_city_07_a/001136,gt_artifact,thin_structures,suspected GT offset on the road: moderate one-signed error (median +3.4 px) shared by ViT-L and ViT-S; bare branches
+interlaken_00_d/000584,thin_structures,,bare tree branches; fence
+interlaken_00_d/000588,thin_structures,,same scene as 000584
+zurich_city_04_c/000308,gt_artifact,thin_structures,suspected GT offset on the left road (median +3.3 px; same sequence-level bias in ViT-S); wires and bare trees
+interlaken_00_c/000104,thin_structures,,bare trees
+interlaken_00_c/000100,thin_structures,,same scene as 000104
+thun_00_a/000176,thin_structures,,bare trees and hedges
+interlaken_00_f/001280,thin_structures,,bare trees in front of a facade
+thun_00_a/000156,thin_structures,,same scene as 000176
+zurich_city_04_c/000648,reflective,,"bus-shelter glass: LiDAR sees through it, the prediction follows the glass"
+zurich_city_06_a/000060,thin_structures,,tree crowns against a bright sky
+interlaken_00_f/001284,thin_structures,,same scene as 001280
+interlaken_00_e/000844,thin_structures,,bare tree
+zurich_city_05_a/000668,occlusion_boundary,thin_structures,"errors along pole, trunk and hedge outlines"
+zurich_city_00_a/000004,occlusion_boundary,thin_structures,errors along tree and pole outlines; overhead wires
+zurich_city_02_d/000940,low_light,thin_structures,dark facade behind trees takes the tree disparity; other configurations fix 80%
+zurich_city_01_e/000948,glare_lights,thin_structures,lit station canopy with lamps; tree crown
+zurich_city_01_e/000928,glare_lights,thin_structures,same scene as 000948
+zurich_city_02_e/000416,gt_artifact,low_light,"suspected GT offset on the road (median +3.4 px, 96% of outliers shared by all configurations)"
+zurich_city_02_e/000720,thin_structures,low_light,bare trees; dark wall
+zurich_city_02_c/001972,thin_structures,low_light,bare snowy trees; motion blur from the long exposure
+zurich_city_02_c/001968,thin_structures,low_light,same scene as 001972
+zurich_city_02_d/001828,thin_structures,low_light,trees; dark region under the trees
+zurich_city_01_c/000408,thin_structures,,bare trees
+zurich_city_01_c/000412,thin_structures,,same scene as 000408
+zurich_city_01_b/000660,thin_structures,low_light,tree crown; dark vegetation
+zurich_city_02_b/000076,low_light,reflective,dark facade with lit windows; street-light glare above
+zurich_city_01_f/000500,thin_structures,low_light,bare trees; dark facade
+zurich_city_02_a/000068,low_light,reflective,under-exposed balconies with glass railings
+zurich_city_01_f/000392,thin_structures,occlusion_boundary,trees; roof edge
+zurich_city_09_d/001288,low_light,glare_lights,"collapse: one smooth wrong disparity over the dark scene; street lights, lit sign; other configurations fix 95%"
+zurich_city_09_d/001396,low_light,glare_lights,collapse; traffic light and headlights
+zurich_city_09_e/000060,low_light,glare_lights,collapse; traffic lights and lamp glare
+zurich_city_09_c/000808,low_light,glare_lights,dark mid range flattened; traffic lights
+zurich_city_09_e/000056,low_light,glare_lights,collapse; same scene as 09_e/000060
+zurich_city_10_a/001880,low_light,,dark low wall flattened
+zurich_city_10_a/001888,low_light,,same scene as 001880
+zurich_city_09_c/000816,low_light,,dark facade
+zurich_city_09_b/000032,low_light,glare_lights,dark building next to oncoming headlights
+zurich_city_10_b/000236,low_light,thin_structures,dark facade and tree
+zurich_city_10_b/000664,low_light,,dark facade and parked cars
+zurich_city_09_a/000432,gt_artifact,low_light,suspected GT offset: moderate one-signed error (median -4 px) shared by all three configurations
+zurich_city_09_a/000668,low_light,,dark facades
+zurich_city_03_a/000688,thin_structures,low_light,dark trees and hedges
+zurich_city_09_b/000316,thin_structures,low_light,branches at night
+5c251c22-11b2-3278-835c-0cf3cdee3f44/315967797923838944,spurious_blob,low_light,large near blob over a lit storefront at night; other configurations fix 60%
+5c251c22-11b2-3278-835c-0cf3cdee3f44/315967797124638784,low_light,thin_structures,"night street, dark trees in front of a lit storefront"
+15c802a9-0f0e-3c87-b516-a3fa02f1ecb0/315970756157055488,thin_structures,,"chain-link fence: LiDAR returns from the mesh, all configurations see through it"
+577ea60d-7cc0-34a4-a8ff-0401e5ab9c62/315967239052322672,spurious_blob,occlusion_boundary,near blob at the right border; a bush close to the right camera hides the matches
+e9bb51af-1112-34c2-be3e-7ebe826649b4/315966213268988200,gt_artifact,,pedestrians crossing close to the car: LiDAR points of the moving people are misplaced
+3138907e-1f8a-362f-8f3d-773f795a0d01/315968317585481264,thin_structures,reflective,chain-link construction fence in front of a glass facade
+15c802a9-0f0e-3c87-b516-a3fa02f1ecb0/315970755757455520,thin_structures,,"chain-link fence, same log as ...055488"
+577ea60d-7cc0-34a4-a8ff-0401e5ab9c62/315967229461922368,spurious_blob,glare_lights,near blob at the right border; low sun and lens flare; other configurations fix 96%
+e9bb51af-1112-34c2-be3e-7ebe826649b4/315966213668588520,gt_artifact,,"moving pedestrians, same log as ...988200"
+6db21fda-80cd-3f85-b4a7-0aadeb14724d/315974056424123880,thin_structures,,chain-link fence behind a parked car
+6db21fda-80cd-3f85-b4a7-0aadeb14724d/315974056024523960,thin_structures,,same fence
+3138907e-1f8a-362f-8f3d-773f795a0d01/315968317985082784,thin_structures,,chain-link construction fence
+53037376-5303-5303-5303-553038557184/315967816904838320,low_light,glare_lights,night street; dark parked cars; tail lights
+99c45b6e-6fc7-39b8-80d7-727c485fb561/315972346373200680,thin_structures,gt_artifact,chain-link fence; walking pedestrian misplaced in the LiDAR
+99c45b6e-6fc7-39b8-80d7-727c485fb561/315972344375200528,thin_structures,gt_artifact,same scene
+53037376-5303-5303-5303-553038557184/315967819302441712,low_light,,night street; dark parked cars
+033669d3-3d6b-3d3d-bd93-7985d86653ea/315968234253538920,low_light,occlusion_boundary,dark building behind trees; gaps between trees filled
+0ef28d5c-ae34-370b-99e7-6709e1c4b929/315969346758378128,spurious_blob,,near blob at the right border over a parking lot
+f0826a9f-f46e-3c27-97af-87a77f7899cd/315979562733866184,spurious_blob,,near blob on the upper-right brick facade
+f0826a9f-f46e-3c27-97af-87a77f7899cd/315979563133467384,spurious_blob,,same scene

@@ -23,6 +23,8 @@ scripts/
   bootstrap_ci.py       sequence-level bootstrap 95% CIs, paired differences, group contrasts
   select_cases.py       worst / best / typical frames for case studies -> --frames-file
   plot_results.py       poster / report figures from the summary CSVs
+  label_coverage.py     DSEC label coverage: where ground truth is missing and what it may hide
+  failure_taxonomy.py   per-frame outlier attributes and category counts for the failure taxonomy
   gt_stats.py           ground-truth statistics (density, disparity range, depth histogram)
   label_dsec_conditions.py  day / dusk / night label per DSEC sequence -> configs/dsec_conditions.csv
 configs/
@@ -30,6 +32,8 @@ configs/
   dsec_conditions_overrides.csv  manual labels (the dusk sequences), applied by label_dsec_conditions.py
   subsets/              frame lists for the speed / accuracy study and the case studies
 slurm/                  Great Lakes job scripts (account rob535_navarch565_f26_class)
+report/                 final report (LaTeX): IEEE RAS conference template from
+                        ras.papercept.net (ieeeconf.cls, IEEEtran.bst, template_root.tex sample)
 tools/
   remote_zip.py         list / partially extract remote zips via HTTP range requests
   pack_dirs.py          pack folders into verified, uncompressed zips
@@ -124,6 +128,50 @@ array therefore runs its shards one after another; size shards to finish within 
 Main options of `run_eval.py`: `--ckpt 23-51-11|11-33-40` (ViT-L / ViT-S), `--scale`,
 `--hiera 0|1`, `--iters`, `--stride`, `--limit`, `--frames-file`, `--save-pred`.
 Results go to `$OUTPUT_DIR/<dataset>_<split>/<run-name>/`.
+
+### Label coverage and failure taxonomy
+
+DSEC keeps only LiDAR points that agree with SGM, so hard pixels may be unlabelled. On a
+balanced subset (100 frames per condition) three configurations are run with saved
+predictions; their disagreement is a label-free difficulty proxy (validated on labelled
+pixels) used to compare labelled and unlabelled pixels. The failure taxonomy labels the
+15 worst DSEC frames per condition (D1) and the 20 worst Argoverse frames (BAD10R10) by eye,
+supported by measured outlier attributes.
+
+```bash
+python scripts/make_subset.py --dataset dsec --per-condition 100 --out configs/subsets/dsec_cov300.txt
+python scripts/select_cases.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --metric d1 \
+    --worst 15 --best 0 --typical 0 --min-density 0.5 --out configs/subsets/dsec_worst45
+python scripts/select_cases.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --metric bad10r10 \
+    --worst 20 --best 0 --typical 0 --min-density 0.5 --out configs/subsets/argoverse_worst20
+sbatch --job-name=fs_analysis --time=02:00:00 slurm/run_eval_multi.sbatch \
+    "--dataset dsec --frames-file configs/subsets/dsec_cov300.txt --save-pred" \
+    "--dataset dsec --frames-file configs/subsets/dsec_cov300.txt --scale 0.75 --iters 16 --save-pred" \
+    "--dataset dsec --frames-file configs/subsets/dsec_cov300.txt --ckpt 11-33-40 --save-pred" \
+    "--dataset dsec --frames-file configs/subsets/dsec_worst45.txt --save-pred" \
+    "--dataset argoverse --frames-file configs/subsets/argoverse_worst20.txt --save-pred"
+D=$OUTPUT_DIR/dsec_train; S=$OUTPUT_DIR/summaries
+python scripts/label_coverage.py $D/vitl_s1_h0_it32_dsec_cov300 \
+    --alt $D/vitl_s0.75_h0_it16_dsec_cov300 $D/vits_s1_h0_it32_dsec_cov300 --out $S/coverage
+python scripts/visualize.py $D/vitl_s1_h0_it32_dsec_worst45 --frames-file configs/subsets/dsec_worst45.txt
+# the same worst frames with ViT-S and with scale 0.75 / 16 iterations: do the models agree?
+sbatch --job-name=fs_tax_alt --time=01:00:00 slurm/run_eval_multi.sbatch \
+    "--dataset dsec --frames-file configs/subsets/dsec_worst45.txt --ckpt 11-33-40 --save-pred" \
+    "--dataset dsec --frames-file configs/subsets/dsec_worst45.txt --scale 0.75 --iters 16 --save-pred" \
+    "--dataset argoverse --frames-file configs/subsets/argoverse_worst20.txt --ckpt 11-33-40 --save-pred" \
+    "--dataset argoverse --frames-file configs/subsets/argoverse_worst20.txt --scale 0.75 --iters 16 --save-pred"
+python scripts/failure_taxonomy.py attributes $D/vitl_s1_h0_it32_dsec_worst45 \
+    --alt $D/vits_s1_h0_it32_dsec_worst45 $D/vitl_s0.75_h0_it16_dsec_worst45 --out $S/taxonomy_attributes_dsec.csv
+A=$OUTPUT_DIR/argoverse_trainval
+python scripts/failure_taxonomy.py attributes $A/vitl_s1_h0_it32_argoverse_worst20 \
+    --alt $A/vits_s1_h0_it32_argoverse_worst20 $A/vitl_s0.75_h0_it16_argoverse_worst20 \
+    --out $S/taxonomy_attributes_argoverse.csv
+python scripts/failure_taxonomy.py summarize configs/failure_taxonomy_labels.csv \
+    --attributes $S/taxonomy_attributes_*.csv --out $S/taxonomy
+```
+
+Category definitions are in the `failure_taxonomy.py` docstring; the labels are in
+`configs/failure_taxonomy_labels.csv`.
 
 ## Data conventions
 
