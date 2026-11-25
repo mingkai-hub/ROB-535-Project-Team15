@@ -1,0 +1,5 @@
+group,low_light,glare_lights,reflective,thin_structures,occlusion_boundary,spurious_blob,gt_artifact
+Argoverse,5,2,1,9,2,6,4
+DSEC day,0,0,1,14,2,0,2
+DSEC dusk,10,2,2,12,1,0,1
+DSEC night,15,6,0,3,0,0,1

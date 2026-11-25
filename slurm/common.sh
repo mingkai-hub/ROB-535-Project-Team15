@@ -4,7 +4,8 @@
 # Jobs must therefore be submitted from the repository root.
 
 # Team folder on Great Lakes scratch (shared via ACLs with the four team members).
-export TEAM_DIR=/scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team
+# Override by exporting TEAM_DIR before sourcing this file (e.g. on another cluster).
+export TEAM_DIR=${TEAM_DIR:-/scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team}
 
 export FS_REPO="$TEAM_DIR/third_party/FoundationStereo"   # official NVlabs code, kept unmodified
 export ENV_PREFIX="$TEAM_DIR/envs/foundation_stereo"       # shared conda env

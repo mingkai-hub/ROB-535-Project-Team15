@@ -1,0 +1,63 @@
+note: vitl_s1_h0_it32: condition relabelled from dsec_conditions.csv for 3849 frames (day->dusk 3849)
+95% sequence-bootstrap intervals (2000 replicates)
+condition             run        metric  clusters  value    lo    hi
+      day vitl_s1_h0_it32            D1        22  2.891 2.584 3.204
+      day vitl_s1_h0_it32      BAD10R10        22  1.092 0.928 1.265
+      day vitl_s1_h0_it32           EPE        22  0.953 0.902 1.008
+      day vitl_s1_h0_it32  AbsRel_0-10m        22  0.025 0.022 0.029
+      day vitl_s1_h0_it32 AbsRel_10-20m        22  0.033 0.031 0.036
+      day vitl_s1_h0_it32 AbsRel_20-30m        22  0.040 0.037 0.042
+      day vitl_s1_h0_it32 AbsRel_30-40m        22  0.043 0.041 0.045
+      day vitl_s1_h0_it32 AbsRel_40-50m        22  0.039 0.037 0.041
+     dusk vitl_s1_h0_it32            D1        11  4.054 3.603 4.435
+     dusk vitl_s1_h0_it32      BAD10R10        11  1.320 1.134 1.502
+     dusk vitl_s1_h0_it32           EPE        11  1.027 0.965 1.079
+     dusk vitl_s1_h0_it32  AbsRel_0-10m        11  0.033 0.028 0.040
+     dusk vitl_s1_h0_it32 AbsRel_10-20m        11  0.039 0.035 0.043
+     dusk vitl_s1_h0_it32 AbsRel_20-30m        11  0.047 0.044 0.050
+     dusk vitl_s1_h0_it32 AbsRel_30-40m        11  0.053 0.051 0.055
+     dusk vitl_s1_h0_it32 AbsRel_40-50m        11  0.049 0.048 0.051
+    night vitl_s1_h0_it32            D1         8  6.228 5.236 7.444
+    night vitl_s1_h0_it32      BAD10R10         8  2.222 1.673 2.983
+    night vitl_s1_h0_it32           EPE         8  1.301 1.168 1.457
+    night vitl_s1_h0_it32  AbsRel_0-10m         8  0.033 0.025 0.041
+    night vitl_s1_h0_it32 AbsRel_10-20m         8  0.043 0.032 0.052
+    night vitl_s1_h0_it32 AbsRel_20-30m         8  0.054 0.047 0.060
+    night vitl_s1_h0_it32 AbsRel_30-40m         8  0.068 0.062 0.076
+    night vitl_s1_h0_it32 AbsRel_40-50m         8  0.072 0.061 0.089
+
+Group contrast night - day (independent resampling of the two groups):
+            run        metric    contrast  diff     lo    hi sig
+vitl_s1_h0_it32            D1 night - day 3.337  2.297 4.544   *
+vitl_s1_h0_it32      BAD10R10 night - day 1.130  0.555 1.878   *
+vitl_s1_h0_it32           EPE night - day 0.348  0.206 0.508   *
+vitl_s1_h0_it32  AbsRel_0-10m night - day 0.007 -0.002 0.016    
+vitl_s1_h0_it32 AbsRel_10-20m night - day 0.010 -0.002 0.020    
+vitl_s1_h0_it32 AbsRel_20-30m night - day 0.015  0.007 0.020   *
+vitl_s1_h0_it32 AbsRel_30-40m night - day 0.025  0.019 0.033   *
+vitl_s1_h0_it32 AbsRel_40-50m night - day 0.033  0.022 0.050   *
+
+Group contrast dusk - day (independent resampling of the two groups):
+            run        metric   contrast  diff     lo    hi sig
+vitl_s1_h0_it32            D1 dusk - day 1.163  0.593 1.662   *
+vitl_s1_h0_it32      BAD10R10 dusk - day 0.229 -0.027 0.471    
+vitl_s1_h0_it32           EPE dusk - day 0.074 -0.009 0.151    
+vitl_s1_h0_it32  AbsRel_0-10m dusk - day 0.008  0.001 0.015   *
+vitl_s1_h0_it32 AbsRel_10-20m dusk - day 0.006  0.001 0.011   *
+vitl_s1_h0_it32 AbsRel_20-30m dusk - day 0.007  0.003 0.011   *
+vitl_s1_h0_it32 AbsRel_30-40m dusk - day 0.010  0.007 0.013   *
+vitl_s1_h0_it32 AbsRel_40-50m dusk - day 0.010  0.008 0.013   *
+
+Group contrast night - dusk (independent resampling of the two groups):
+            run        metric     contrast   diff     lo    hi sig
+vitl_s1_h0_it32            D1 night - dusk  2.174  1.112 3.541   *
+vitl_s1_h0_it32      BAD10R10 night - dusk  0.902  0.316 1.711   *
+vitl_s1_h0_it32           EPE night - dusk  0.274  0.135 0.448   *
+vitl_s1_h0_it32  AbsRel_0-10m night - dusk -0.000 -0.011 0.009    
+vitl_s1_h0_it32 AbsRel_10-20m night - dusk  0.004 -0.008 0.013    
+vitl_s1_h0_it32 AbsRel_20-30m night - dusk  0.007 -0.000 0.013    
+vitl_s1_h0_it32 AbsRel_30-40m night - dusk  0.015  0.009 0.023   *
+vitl_s1_h0_it32 AbsRel_40-50m night - dusk  0.023  0.012 0.040   *
+
+wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_dsec_main.csv
+wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_dsec_main_contrasts.csv

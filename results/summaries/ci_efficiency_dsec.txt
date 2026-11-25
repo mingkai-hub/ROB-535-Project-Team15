@@ -1,0 +1,421 @@
+note: vitl_s0.5_h0_it16_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vitl_s0.5_h0_it32_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vitl_s0.5_h0_it8_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vitl_s0.75_h0_it16_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vitl_s0.75_h0_it32_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vitl_s0.75_h0_it8_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vitl_s1_h0_it16_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vitl_s1_h0_it32_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vitl_s1_h0_it8_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vits_s0.5_h0_it16_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vits_s0.5_h0_it32_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vits_s0.5_h0_it8_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vits_s0.75_h0_it16_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vits_s0.75_h0_it32_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vits_s0.75_h0_it8_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vits_s1_h0_it16_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vits_s1_h0_it32_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vits_s1_h0_it8_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+95% sequence-bootstrap intervals (2000 replicates); diff = run - vitl_s1_h0_it32_dsec_eff200 (paired), * = interval excludes 0
+condition                            run        metric  clusters  value     lo     hi   diff  diff_lo  diff_hi sig
+      day       sgm_b5_nd256_dsec_eff200            D1        21  7.485  6.513  8.508  4.673    3.759    5.647   *
+      day  vitl_s0.5_h0_it16_dsec_eff200            D1        21  3.329  2.784  3.800  0.517    0.369    0.655   *
+      day  vitl_s0.5_h0_it32_dsec_eff200            D1        21  3.311  2.770  3.776  0.499    0.356    0.633   *
+      day   vitl_s0.5_h0_it8_dsec_eff200            D1        21  3.336  2.793  3.821  0.524    0.376    0.667   *
+      day vitl_s0.75_h0_it16_dsec_eff200            D1        21  3.142  2.641  3.582  0.330    0.223    0.425   *
+      day vitl_s0.75_h0_it32_dsec_eff200            D1        21  3.134  2.638  3.569  0.322    0.211    0.420   *
+      day  vitl_s0.75_h0_it8_dsec_eff200            D1        21  3.133  2.639  3.568  0.321    0.220    0.411   *
+      day    vitl_s1_h0_it16_dsec_eff200            D1        21  2.818  2.397  3.192  0.006    0.001    0.010   *
+      day    vitl_s1_h0_it32_dsec_eff200            D1        21  2.812  2.393  3.186    NaN      NaN      NaN NaN
+      day     vitl_s1_h0_it8_dsec_eff200            D1        21  2.814  2.391  3.185  0.002   -0.013    0.014    
+      day  vits_s0.5_h0_it16_dsec_eff200            D1        21  3.258  2.819  3.650  0.446    0.361    0.546   *
+      day  vits_s0.5_h0_it32_dsec_eff200            D1        21  3.246  2.814  3.636  0.434    0.347    0.540   *
+      day   vits_s0.5_h0_it8_dsec_eff200            D1        21  3.267  2.822  3.651  0.455    0.365    0.555   *
+      day vits_s0.75_h0_it16_dsec_eff200            D1        21  2.877  2.463  3.246  0.065   -0.014    0.151    
+      day vits_s0.75_h0_it32_dsec_eff200            D1        21  2.871  2.460  3.237  0.059   -0.024    0.149    
+      day  vits_s0.75_h0_it8_dsec_eff200            D1        21  2.862  2.446  3.226  0.050   -0.034    0.136    
+      day    vits_s1_h0_it16_dsec_eff200            D1        21  2.630  2.243  2.961 -0.182   -0.277   -0.094   *
+      day    vits_s1_h0_it32_dsec_eff200            D1        21  2.623  2.235  2.959 -0.189   -0.280   -0.105   *
+      day     vits_s1_h0_it8_dsec_eff200            D1        21  2.617  2.233  2.947 -0.195   -0.292   -0.106   *
+      day       sgm_b5_nd256_dsec_eff200      BAD10R10        21  2.246  1.624  2.931  1.154    0.620    1.758   *
+      day  vitl_s0.5_h0_it16_dsec_eff200      BAD10R10        21  1.012  0.819  1.185 -0.080   -0.155   -0.012   *
+      day  vitl_s0.5_h0_it32_dsec_eff200      BAD10R10        21  1.007  0.816  1.177 -0.085   -0.163   -0.017   *
+      day   vitl_s0.5_h0_it8_dsec_eff200      BAD10R10        21  1.013  0.819  1.185 -0.079   -0.146   -0.018   *
+      day vitl_s0.75_h0_it16_dsec_eff200      BAD10R10        21  1.094  0.891  1.278  0.002   -0.046    0.046    
+      day vitl_s0.75_h0_it32_dsec_eff200      BAD10R10        21  1.091  0.888  1.273 -0.000   -0.054    0.050    
+      day  vitl_s0.75_h0_it8_dsec_eff200      BAD10R10        21  1.090  0.890  1.273 -0.002   -0.044    0.035    
+      day    vitl_s1_h0_it16_dsec_eff200      BAD10R10        21  1.094  0.890  1.278  0.003   -0.004    0.009    
+      day    vitl_s1_h0_it32_dsec_eff200      BAD10R10        21  1.092  0.890  1.275    NaN      NaN      NaN NaN
+      day     vitl_s1_h0_it8_dsec_eff200      BAD10R10        21  1.090  0.885  1.274 -0.001   -0.011    0.007    
+      day  vits_s0.5_h0_it16_dsec_eff200      BAD10R10        21  0.987  0.815  1.148 -0.104   -0.164   -0.044   *
+      day  vits_s0.5_h0_it32_dsec_eff200      BAD10R10        21  0.977  0.803  1.138 -0.115   -0.179   -0.052   *
+      day   vits_s0.5_h0_it8_dsec_eff200      BAD10R10        21  0.996  0.822  1.157 -0.096   -0.151   -0.039   *
+      day vits_s0.75_h0_it16_dsec_eff200      BAD10R10        21  0.936  0.759  1.096 -0.156   -0.215   -0.102   *
+      day vits_s0.75_h0_it32_dsec_eff200      BAD10R10        21  0.937  0.760  1.096 -0.154   -0.211   -0.102   *
+      day  vits_s0.75_h0_it8_dsec_eff200      BAD10R10        21  0.932  0.756  1.091 -0.159   -0.221   -0.105   *
+      day    vits_s1_h0_it16_dsec_eff200      BAD10R10        21  0.951  0.765  1.118 -0.140   -0.208   -0.086   *
+      day    vits_s1_h0_it32_dsec_eff200      BAD10R10        21  0.953  0.767  1.120 -0.139   -0.207   -0.085   *
+      day     vits_s1_h0_it8_dsec_eff200      BAD10R10        21  0.946  0.764  1.112 -0.145   -0.214   -0.090   *
+      day       sgm_b5_nd256_dsec_eff200  AbsRel_0-10m        21  0.033  0.025  0.041  0.011    0.005    0.017   *
+      day  vitl_s0.5_h0_it16_dsec_eff200  AbsRel_0-10m        21  0.021  0.017  0.024 -0.002   -0.003   -0.000   *
+      day  vitl_s0.5_h0_it32_dsec_eff200  AbsRel_0-10m        21  0.021  0.017  0.024 -0.002   -0.003   -0.000   *
+      day   vitl_s0.5_h0_it8_dsec_eff200  AbsRel_0-10m        21  0.021  0.018  0.024 -0.001   -0.003   -0.000   *
+      day vitl_s0.75_h0_it16_dsec_eff200  AbsRel_0-10m        21  0.022  0.018  0.025 -0.001   -0.001   -0.000   *
+      day vitl_s0.75_h0_it32_dsec_eff200  AbsRel_0-10m        21  0.022  0.018  0.025 -0.001   -0.001   -0.000   *
+      day  vitl_s0.75_h0_it8_dsec_eff200  AbsRel_0-10m        21  0.021  0.018  0.025 -0.001   -0.001   -0.001   *
+      day    vitl_s1_h0_it16_dsec_eff200  AbsRel_0-10m        21  0.022  0.019  0.026 -0.000   -0.000   -0.000   *
+      day    vitl_s1_h0_it32_dsec_eff200  AbsRel_0-10m        21  0.022  0.019  0.026    NaN      NaN      NaN NaN
+      day     vitl_s1_h0_it8_dsec_eff200  AbsRel_0-10m        21  0.022  0.019  0.026 -0.000   -0.000    0.000    
+      day  vits_s0.5_h0_it16_dsec_eff200  AbsRel_0-10m        21  0.022  0.018  0.026 -0.001   -0.002    0.001    
+      day  vits_s0.5_h0_it32_dsec_eff200  AbsRel_0-10m        21  0.022  0.018  0.026 -0.001   -0.002    0.001    
+      day   vits_s0.5_h0_it8_dsec_eff200  AbsRel_0-10m        21  0.022  0.018  0.026 -0.001   -0.002    0.001    
+      day vits_s0.75_h0_it16_dsec_eff200  AbsRel_0-10m        21  0.021  0.018  0.024 -0.002   -0.003   -0.001   *
+      day vits_s0.75_h0_it32_dsec_eff200  AbsRel_0-10m        21  0.021  0.018  0.024 -0.002   -0.003   -0.001   *
+      day  vits_s0.75_h0_it8_dsec_eff200  AbsRel_0-10m        21  0.021  0.018  0.024 -0.002   -0.003   -0.001   *
+      day    vits_s1_h0_it16_dsec_eff200  AbsRel_0-10m        21  0.021  0.018  0.024 -0.001   -0.002   -0.000   *
+      day    vits_s1_h0_it32_dsec_eff200  AbsRel_0-10m        21  0.021  0.018  0.025 -0.001   -0.002   -0.000   *
+      day     vits_s1_h0_it8_dsec_eff200  AbsRel_0-10m        21  0.021  0.018  0.025 -0.001   -0.002   -0.000   *
+      day       sgm_b5_nd256_dsec_eff200 AbsRel_10-20m        21  0.056  0.045  0.070  0.021    0.011    0.035   *
+      day  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_10-20m        21  0.034  0.030  0.038 -0.000   -0.002    0.001    
+      day  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_10-20m        21  0.034  0.030  0.038 -0.000   -0.002    0.001    
+      day   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_10-20m        21  0.034  0.031  0.038  0.000   -0.002    0.002    
+      day vitl_s0.75_h0_it16_dsec_eff200 AbsRel_10-20m        21  0.034  0.031  0.039  0.000   -0.000    0.001    
+      day vitl_s0.75_h0_it32_dsec_eff200 AbsRel_10-20m        21  0.035  0.031  0.039  0.000   -0.001    0.002    
+      day  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_10-20m        21  0.034  0.031  0.038  0.000   -0.000    0.001    
+      day    vitl_s1_h0_it16_dsec_eff200 AbsRel_10-20m        21  0.034  0.031  0.038 -0.000   -0.000    0.000    
+      day    vitl_s1_h0_it32_dsec_eff200 AbsRel_10-20m        21  0.034  0.031  0.038    NaN      NaN      NaN NaN
+      day     vitl_s1_h0_it8_dsec_eff200 AbsRel_10-20m        21  0.034  0.030  0.038 -0.000   -0.000    0.000    
+      day  vits_s0.5_h0_it16_dsec_eff200 AbsRel_10-20m        21  0.034  0.030  0.037 -0.001   -0.002    0.000    
+      day  vits_s0.5_h0_it32_dsec_eff200 AbsRel_10-20m        21  0.034  0.030  0.037 -0.001   -0.002    0.001    
+      day   vits_s0.5_h0_it8_dsec_eff200 AbsRel_10-20m        21  0.034  0.030  0.037 -0.001   -0.002    0.000    
+      day vits_s0.75_h0_it16_dsec_eff200 AbsRel_10-20m        21  0.032  0.029  0.036 -0.002   -0.003   -0.001   *
+      day vits_s0.75_h0_it32_dsec_eff200 AbsRel_10-20m        21  0.032  0.029  0.036 -0.002   -0.003   -0.001   *
+      day  vits_s0.75_h0_it8_dsec_eff200 AbsRel_10-20m        21  0.032  0.029  0.036 -0.002   -0.003   -0.001   *
+      day    vits_s1_h0_it16_dsec_eff200 AbsRel_10-20m        21  0.032  0.029  0.036 -0.002   -0.003   -0.001   *
+      day    vits_s1_h0_it32_dsec_eff200 AbsRel_10-20m        21  0.032  0.029  0.036 -0.002   -0.003   -0.001   *
+      day     vits_s1_h0_it8_dsec_eff200 AbsRel_10-20m        21  0.032  0.029  0.036 -0.002   -0.003   -0.001   *
+      day       sgm_b5_nd256_dsec_eff200 AbsRel_20-30m        21  0.062  0.052  0.073  0.022    0.012    0.033   *
+      day  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_20-30m        21  0.043  0.038  0.047  0.002    0.001    0.004   *
+      day  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_20-30m        21  0.042  0.038  0.047  0.002    0.001    0.004   *
+      day   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_20-30m        21  0.043  0.038  0.047  0.002    0.001    0.003   *
+      day vitl_s0.75_h0_it16_dsec_eff200 AbsRel_20-30m        21  0.042  0.037  0.046  0.001    0.000    0.002   *
+      day vitl_s0.75_h0_it32_dsec_eff200 AbsRel_20-30m        21  0.042  0.037  0.046  0.001    0.000    0.002   *
+      day  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_20-30m        21  0.042  0.037  0.046  0.001    0.000    0.002   *
+      day    vitl_s1_h0_it16_dsec_eff200 AbsRel_20-30m        21  0.040  0.036  0.045  0.000   -0.000    0.000    
+      day    vitl_s1_h0_it32_dsec_eff200 AbsRel_20-30m        21  0.040  0.036  0.045    NaN      NaN      NaN NaN
+      day     vitl_s1_h0_it8_dsec_eff200 AbsRel_20-30m        21  0.040  0.036  0.044 -0.000   -0.000    0.000    
+      day  vits_s0.5_h0_it16_dsec_eff200 AbsRel_20-30m        21  0.042  0.038  0.046  0.002    0.001    0.003   *
+      day  vits_s0.5_h0_it32_dsec_eff200 AbsRel_20-30m        21  0.042  0.038  0.046  0.002    0.001    0.003   *
+      day   vits_s0.5_h0_it8_dsec_eff200 AbsRel_20-30m        21  0.043  0.038  0.047  0.002    0.001    0.003   *
+      day vits_s0.75_h0_it16_dsec_eff200 AbsRel_20-30m        21  0.041  0.037  0.045  0.000   -0.001    0.002    
+      day vits_s0.75_h0_it32_dsec_eff200 AbsRel_20-30m        21  0.041  0.037  0.045  0.000   -0.001    0.002    
+      day  vits_s0.75_h0_it8_dsec_eff200 AbsRel_20-30m        21  0.041  0.037  0.045  0.000   -0.001    0.002    
+      day    vits_s1_h0_it16_dsec_eff200 AbsRel_20-30m        21  0.039  0.035  0.042 -0.001   -0.003    0.000    
+      day    vits_s1_h0_it32_dsec_eff200 AbsRel_20-30m        21  0.039  0.035  0.042 -0.001   -0.003   -0.000   *
+      day     vits_s1_h0_it8_dsec_eff200 AbsRel_20-30m        21  0.039  0.036  0.042 -0.001   -0.003    0.000    
+      day       sgm_b5_nd256_dsec_eff200 AbsRel_30-40m        21  0.061  0.052  0.071  0.015    0.006    0.026   *
+      day  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_30-40m        21  0.050  0.046  0.054  0.005    0.003    0.007   *
+      day  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_30-40m        21  0.050  0.046  0.054  0.005    0.003    0.007   *
+      day   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_30-40m        21  0.050  0.046  0.054  0.005    0.003    0.007   *
+      day vitl_s0.75_h0_it16_dsec_eff200 AbsRel_30-40m        21  0.047  0.043  0.051  0.002    0.001    0.004   *
+      day vitl_s0.75_h0_it32_dsec_eff200 AbsRel_30-40m        21  0.047  0.043  0.051  0.002    0.000    0.004   *
+      day  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_30-40m        21  0.047  0.043  0.051  0.002    0.001    0.004   *
+      day    vitl_s1_h0_it16_dsec_eff200 AbsRel_30-40m        21  0.045  0.042  0.049  0.000   -0.000    0.000    
+      day    vitl_s1_h0_it32_dsec_eff200 AbsRel_30-40m        21  0.045  0.042  0.048    NaN      NaN      NaN NaN
+      day     vitl_s1_h0_it8_dsec_eff200 AbsRel_30-40m        21  0.045  0.042  0.048 -0.000   -0.000    0.000    
+      day  vits_s0.5_h0_it16_dsec_eff200 AbsRel_30-40m        21  0.051  0.047  0.054  0.005    0.004    0.007   *
+      day  vits_s0.5_h0_it32_dsec_eff200 AbsRel_30-40m        21  0.050  0.047  0.054  0.005    0.004    0.007   *
+      day   vits_s0.5_h0_it8_dsec_eff200 AbsRel_30-40m        21  0.051  0.047  0.055  0.006    0.004    0.008   *
+      day vits_s0.75_h0_it16_dsec_eff200 AbsRel_30-40m        21  0.045  0.042  0.049  0.000   -0.001    0.001    
+      day vits_s0.75_h0_it32_dsec_eff200 AbsRel_30-40m        21  0.045  0.042  0.048  0.000   -0.001    0.001    
+      day  vits_s0.75_h0_it8_dsec_eff200 AbsRel_30-40m        21  0.045  0.042  0.049  0.000   -0.001    0.001    
+      day    vits_s1_h0_it16_dsec_eff200 AbsRel_30-40m        21  0.044  0.041  0.047 -0.001   -0.002    0.000    
+      day    vits_s1_h0_it32_dsec_eff200 AbsRel_30-40m        21  0.044  0.041  0.047 -0.001   -0.002    0.000    
+      day     vits_s1_h0_it8_dsec_eff200 AbsRel_30-40m        21  0.044  0.041  0.047 -0.001   -0.002    0.000    
+      day       sgm_b5_nd256_dsec_eff200 AbsRel_40-50m        21  0.044  0.039  0.050  0.006    0.004    0.011   *
+      day  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_40-50m        21  0.039  0.035  0.044  0.002   -0.000    0.004    
+      day  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_40-50m        21  0.039  0.035  0.044  0.002   -0.000    0.004    
+      day   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_40-50m        21  0.039  0.035  0.044  0.002   -0.000    0.004    
+      day vitl_s0.75_h0_it16_dsec_eff200 AbsRel_40-50m        21  0.038  0.035  0.042  0.001    0.000    0.001   *
+      day vitl_s0.75_h0_it32_dsec_eff200 AbsRel_40-50m        21  0.038  0.035  0.042  0.001    0.000    0.001   *
+      day  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_40-50m        21  0.038  0.035  0.042  0.001    0.000    0.002   *
+      day    vitl_s1_h0_it16_dsec_eff200 AbsRel_40-50m        21  0.037  0.034  0.041  0.000    0.000    0.000   *
+      day    vitl_s1_h0_it32_dsec_eff200 AbsRel_40-50m        21  0.037  0.034  0.041    NaN      NaN      NaN NaN
+      day     vitl_s1_h0_it8_dsec_eff200 AbsRel_40-50m        21  0.037  0.034  0.041  0.000   -0.000    0.000    
+      day  vits_s0.5_h0_it16_dsec_eff200 AbsRel_40-50m        21  0.041  0.036  0.046  0.003    0.002    0.005   *
+      day  vits_s0.5_h0_it32_dsec_eff200 AbsRel_40-50m        21  0.041  0.036  0.045  0.003    0.002    0.005   *
+      day   vits_s0.5_h0_it8_dsec_eff200 AbsRel_40-50m        21  0.041  0.037  0.046  0.004    0.002    0.005   *
+      day vits_s0.75_h0_it16_dsec_eff200 AbsRel_40-50m        21  0.038  0.035  0.042  0.001    0.000    0.002   *
+      day vits_s0.75_h0_it32_dsec_eff200 AbsRel_40-50m        21  0.038  0.035  0.042  0.001    0.000    0.002   *
+      day  vits_s0.75_h0_it8_dsec_eff200 AbsRel_40-50m        21  0.038  0.035  0.042  0.001    0.000    0.002   *
+      day    vits_s1_h0_it16_dsec_eff200 AbsRel_40-50m        21  0.037  0.035  0.041 -0.000   -0.001    0.001    
+      day    vits_s1_h0_it32_dsec_eff200 AbsRel_40-50m        21  0.037  0.035  0.041 -0.000   -0.001    0.001    
+      day     vits_s1_h0_it8_dsec_eff200 AbsRel_40-50m        21  0.037  0.035  0.041  0.000   -0.001    0.001    
+     dusk       sgm_b5_nd256_dsec_eff200            D1        11 11.233 10.124 12.528  6.806    5.768    8.081   *
+     dusk  vitl_s0.5_h0_it16_dsec_eff200            D1        11  5.565  4.969  6.082  1.139    0.947    1.320   *
+     dusk  vitl_s0.5_h0_it32_dsec_eff200            D1        11  5.507  4.937  5.995  1.081    0.905    1.248   *
+     dusk   vitl_s0.5_h0_it8_dsec_eff200            D1        11  5.603  4.988  6.131  1.177    0.985    1.369   *
+     dusk vitl_s0.75_h0_it16_dsec_eff200            D1        11  4.824  4.228  5.329  0.398    0.274    0.526   *
+     dusk vitl_s0.75_h0_it32_dsec_eff200            D1        11  4.784  4.195  5.286  0.358    0.237    0.478   *
+     dusk  vitl_s0.75_h0_it8_dsec_eff200            D1        11  4.852  4.257  5.350  0.426    0.303    0.562   *
+     dusk    vitl_s1_h0_it16_dsec_eff200            D1        11  4.423  3.840  4.912 -0.003   -0.078    0.040    
+     dusk    vitl_s1_h0_it32_dsec_eff200            D1        11  4.426  3.828  4.925    NaN      NaN      NaN NaN
+     dusk     vitl_s1_h0_it8_dsec_eff200            D1        11  4.478  3.877  4.981  0.051   -0.060    0.153    
+     dusk  vits_s0.5_h0_it16_dsec_eff200            D1        11  5.614  4.986  6.174  1.188    1.019    1.375   *
+     dusk  vits_s0.5_h0_it32_dsec_eff200            D1        11  5.572  4.948  6.128  1.146    0.972    1.328   *
+     dusk   vits_s0.5_h0_it8_dsec_eff200            D1        11  5.630  4.985  6.207  1.204    1.023    1.393   *
+     dusk vits_s0.75_h0_it16_dsec_eff200            D1        11  4.617  4.102  5.101  0.191   -0.017    0.366    
+     dusk vits_s0.75_h0_it32_dsec_eff200            D1        11  4.617  4.108  5.087  0.191   -0.017    0.365    
+     dusk  vits_s0.75_h0_it8_dsec_eff200            D1        11  4.620  4.088  5.089  0.194   -0.022    0.366    
+     dusk    vits_s1_h0_it16_dsec_eff200            D1        11  4.704  3.961  5.341  0.278   -0.049    0.691    
+     dusk    vits_s1_h0_it32_dsec_eff200            D1        11  4.691  3.959  5.324  0.265   -0.059    0.674    
+     dusk     vits_s1_h0_it8_dsec_eff200            D1        11  4.717  3.936  5.390  0.291   -0.064    0.754    
+     dusk       sgm_b5_nd256_dsec_eff200      BAD10R10        11  3.025  2.582  3.498  1.644    1.176    2.196   *
+     dusk  vitl_s0.5_h0_it16_dsec_eff200      BAD10R10        11  1.404  1.158  1.624  0.022   -0.102    0.156    
+     dusk  vitl_s0.5_h0_it32_dsec_eff200      BAD10R10        11  1.389  1.149  1.600  0.007   -0.115    0.136    
+     dusk   vitl_s0.5_h0_it8_dsec_eff200      BAD10R10        11  1.431  1.176  1.660  0.049   -0.078    0.191    
+     dusk vitl_s0.75_h0_it16_dsec_eff200      BAD10R10        11  1.368  1.118  1.606 -0.014   -0.129    0.101    
+     dusk vitl_s0.75_h0_it32_dsec_eff200      BAD10R10        11  1.336  1.087  1.573 -0.046   -0.155    0.052    
+     dusk  vitl_s0.75_h0_it8_dsec_eff200      BAD10R10        11  1.403  1.145  1.652  0.021   -0.098    0.153    
+     dusk    vitl_s1_h0_it16_dsec_eff200      BAD10R10        11  1.372  1.095  1.625 -0.010   -0.058    0.017    
+     dusk    vitl_s1_h0_it32_dsec_eff200      BAD10R10        11  1.382  1.098  1.648    NaN      NaN      NaN NaN
+     dusk     vitl_s1_h0_it8_dsec_eff200      BAD10R10        11  1.407  1.130  1.654  0.025   -0.042    0.090    
+     dusk  vits_s0.5_h0_it16_dsec_eff200      BAD10R10        11  1.443  1.199  1.685  0.061   -0.112    0.232    
+     dusk  vits_s0.5_h0_it32_dsec_eff200      BAD10R10        11  1.435  1.188  1.672  0.053   -0.115    0.220    
+     dusk   vits_s0.5_h0_it8_dsec_eff200      BAD10R10        11  1.460  1.203  1.709  0.078   -0.077    0.243    
+     dusk vits_s0.75_h0_it16_dsec_eff200      BAD10R10        11  1.280  1.063  1.488 -0.102   -0.272    0.064    
+     dusk vits_s0.75_h0_it32_dsec_eff200      BAD10R10        11  1.273  1.058  1.478 -0.109   -0.277    0.057    
+     dusk  vits_s0.75_h0_it8_dsec_eff200      BAD10R10        11  1.284  1.061  1.499 -0.098   -0.272    0.068    
+     dusk    vits_s1_h0_it16_dsec_eff200      BAD10R10        11  1.603  1.169  2.118  0.221   -0.116    0.702    
+     dusk    vits_s1_h0_it32_dsec_eff200      BAD10R10        11  1.619  1.179  2.151  0.237   -0.105    0.723    
+     dusk     vits_s1_h0_it8_dsec_eff200      BAD10R10        11  1.598  1.158  2.106  0.216   -0.125    0.707    
+     dusk       sgm_b5_nd256_dsec_eff200  AbsRel_0-10m        11  0.088  0.055  0.125  0.051    0.020    0.088   *
+     dusk  vitl_s0.5_h0_it16_dsec_eff200  AbsRel_0-10m        11  0.035  0.023  0.051 -0.002   -0.013    0.006    
+     dusk  vitl_s0.5_h0_it32_dsec_eff200  AbsRel_0-10m        11  0.035  0.023  0.051 -0.002   -0.013    0.005    
+     dusk   vitl_s0.5_h0_it8_dsec_eff200  AbsRel_0-10m        11  0.036  0.024  0.052 -0.001   -0.012    0.006    
+     dusk vitl_s0.75_h0_it16_dsec_eff200  AbsRel_0-10m        11  0.039  0.024  0.061  0.002   -0.003    0.009    
+     dusk vitl_s0.75_h0_it32_dsec_eff200  AbsRel_0-10m        11  0.039  0.024  0.061  0.002   -0.002    0.008    
+     dusk  vitl_s0.75_h0_it8_dsec_eff200  AbsRel_0-10m        11  0.040  0.024  0.062  0.003   -0.003    0.011    
+     dusk    vitl_s1_h0_it16_dsec_eff200  AbsRel_0-10m        11  0.037  0.024  0.057 -0.000   -0.001    0.001    
+     dusk    vitl_s1_h0_it32_dsec_eff200  AbsRel_0-10m        11  0.037  0.024  0.057    NaN      NaN      NaN NaN
+     dusk     vitl_s1_h0_it8_dsec_eff200  AbsRel_0-10m        11  0.038  0.024  0.057  0.000   -0.001    0.002    
+     dusk  vits_s0.5_h0_it16_dsec_eff200  AbsRel_0-10m        11  0.036  0.023  0.053 -0.001   -0.015    0.008    
+     dusk  vits_s0.5_h0_it32_dsec_eff200  AbsRel_0-10m        11  0.035  0.022  0.051 -0.002   -0.016    0.007    
+     dusk   vits_s0.5_h0_it8_dsec_eff200  AbsRel_0-10m        11  0.036  0.023  0.054 -0.001   -0.014    0.009    
+     dusk vits_s0.75_h0_it16_dsec_eff200  AbsRel_0-10m        11  0.033  0.021  0.050 -0.004   -0.018    0.006    
+     dusk vits_s0.75_h0_it32_dsec_eff200  AbsRel_0-10m        11  0.033  0.021  0.050 -0.004   -0.018    0.005    
+     dusk  vits_s0.75_h0_it8_dsec_eff200  AbsRel_0-10m        11  0.034  0.021  0.051 -0.004   -0.018    0.006    
+     dusk    vits_s1_h0_it16_dsec_eff200  AbsRel_0-10m        11  0.028  0.020  0.040 -0.009   -0.021   -0.003   *
+     dusk    vits_s1_h0_it32_dsec_eff200  AbsRel_0-10m        11  0.028  0.020  0.040 -0.009   -0.021   -0.003   *
+     dusk     vits_s1_h0_it8_dsec_eff200  AbsRel_0-10m        11  0.028  0.020  0.039 -0.009   -0.021   -0.003   *
+     dusk       sgm_b5_nd256_dsec_eff200 AbsRel_10-20m        11  0.087  0.076  0.097  0.040    0.027    0.053   *
+     dusk  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_10-20m        11  0.049  0.040  0.057  0.002   -0.004    0.007    
+     dusk  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_10-20m        11  0.048  0.040  0.056  0.001   -0.004    0.007    
+     dusk   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_10-20m        11  0.050  0.041  0.059  0.003   -0.002    0.009    
+     dusk vitl_s0.75_h0_it16_dsec_eff200 AbsRel_10-20m        11  0.047  0.038  0.055  0.000   -0.003    0.003    
+     dusk vitl_s0.75_h0_it32_dsec_eff200 AbsRel_10-20m        11  0.046  0.038  0.055 -0.000   -0.004    0.003    
+     dusk  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_10-20m        11  0.048  0.039  0.056  0.001   -0.002    0.004    
+     dusk    vitl_s1_h0_it16_dsec_eff200 AbsRel_10-20m        11  0.047  0.037  0.056  0.000   -0.000    0.000    
+     dusk    vitl_s1_h0_it32_dsec_eff200 AbsRel_10-20m        11  0.047  0.037  0.056    NaN      NaN      NaN NaN
+     dusk     vitl_s1_h0_it8_dsec_eff200 AbsRel_10-20m        11  0.047  0.037  0.056  0.000   -0.000    0.001    
+     dusk  vits_s0.5_h0_it16_dsec_eff200 AbsRel_10-20m        11  0.052  0.042  0.062  0.005   -0.000    0.010    
+     dusk  vits_s0.5_h0_it32_dsec_eff200 AbsRel_10-20m        11  0.052  0.041  0.062  0.005   -0.000    0.010    
+     dusk   vits_s0.5_h0_it8_dsec_eff200 AbsRel_10-20m        11  0.052  0.042  0.062  0.005    0.000    0.010   *
+     dusk vits_s0.75_h0_it16_dsec_eff200 AbsRel_10-20m        11  0.045  0.037  0.053 -0.002   -0.007    0.003    
+     dusk vits_s0.75_h0_it32_dsec_eff200 AbsRel_10-20m        11  0.044  0.037  0.053 -0.002   -0.008    0.002    
+     dusk  vits_s0.75_h0_it8_dsec_eff200 AbsRel_10-20m        11  0.045  0.037  0.053 -0.002   -0.007    0.003    
+     dusk    vits_s1_h0_it16_dsec_eff200 AbsRel_10-20m        11  0.039  0.033  0.045 -0.008   -0.012   -0.003   *
+     dusk    vits_s1_h0_it32_dsec_eff200 AbsRel_10-20m        11  0.039  0.033  0.045 -0.008   -0.012   -0.003   *
+     dusk     vits_s1_h0_it8_dsec_eff200 AbsRel_10-20m        11  0.039  0.033  0.045 -0.008   -0.013   -0.003   *
+     dusk       sgm_b5_nd256_dsec_eff200 AbsRel_20-30m        11  0.085  0.072  0.099  0.035    0.024    0.049   *
+     dusk  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_20-30m        11  0.058  0.051  0.063  0.007    0.006    0.009   *
+     dusk  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_20-30m        11  0.057  0.051  0.063  0.007    0.005    0.009   *
+     dusk   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_20-30m        11  0.058  0.052  0.063  0.008    0.006    0.009   *
+     dusk vitl_s0.75_h0_it16_dsec_eff200 AbsRel_20-30m        11  0.054  0.048  0.060  0.004    0.002    0.006   *
+     dusk vitl_s0.75_h0_it32_dsec_eff200 AbsRel_20-30m        11  0.054  0.048  0.059  0.003    0.002    0.004   *
+     dusk  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_20-30m        11  0.055  0.049  0.061  0.005    0.003    0.007   *
+     dusk    vitl_s1_h0_it16_dsec_eff200 AbsRel_20-30m        11  0.051  0.045  0.055  0.000    0.000    0.000   *
+     dusk    vitl_s1_h0_it32_dsec_eff200 AbsRel_20-30m        11  0.050  0.045  0.055    NaN      NaN      NaN NaN
+     dusk     vitl_s1_h0_it8_dsec_eff200 AbsRel_20-30m        11  0.051  0.045  0.056  0.001    0.000    0.002   *
+     dusk  vits_s0.5_h0_it16_dsec_eff200 AbsRel_20-30m        11  0.057  0.051  0.062  0.006    0.005    0.008   *
+     dusk  vits_s0.5_h0_it32_dsec_eff200 AbsRel_20-30m        11  0.057  0.050  0.061  0.006    0.005    0.008   *
+     dusk   vits_s0.5_h0_it8_dsec_eff200 AbsRel_20-30m        11  0.057  0.051  0.062  0.007    0.005    0.008   *
+     dusk vits_s0.75_h0_it16_dsec_eff200 AbsRel_20-30m        11  0.053  0.047  0.058  0.002    0.001    0.004   *
+     dusk vits_s0.75_h0_it32_dsec_eff200 AbsRel_20-30m        11  0.053  0.047  0.058  0.002    0.001    0.004   *
+     dusk  vits_s0.75_h0_it8_dsec_eff200 AbsRel_20-30m        11  0.053  0.047  0.058  0.003    0.001    0.004   *
+     dusk    vits_s1_h0_it16_dsec_eff200 AbsRel_20-30m        11  0.052  0.045  0.058  0.002   -0.001    0.004    
+     dusk    vits_s1_h0_it32_dsec_eff200 AbsRel_20-30m        11  0.052  0.045  0.058  0.002   -0.001    0.004    
+     dusk     vits_s1_h0_it8_dsec_eff200 AbsRel_20-30m        11  0.052  0.045  0.058  0.002   -0.001    0.004    
+     dusk       sgm_b5_nd256_dsec_eff200 AbsRel_30-40m        11  0.083  0.073  0.094  0.027    0.019    0.038   *
+     dusk  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_30-40m        11  0.062  0.058  0.068  0.007    0.005    0.010   *
+     dusk  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_30-40m        11  0.062  0.058  0.067  0.007    0.004    0.009   *
+     dusk   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_30-40m        11  0.062  0.058  0.067  0.007    0.005    0.010   *
+     dusk vitl_s0.75_h0_it16_dsec_eff200 AbsRel_30-40m        11  0.057  0.053  0.061  0.002    0.000    0.003   *
+     dusk vitl_s0.75_h0_it32_dsec_eff200 AbsRel_30-40m        11  0.057  0.053  0.061  0.002    0.000    0.003   *
+     dusk  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_30-40m        11  0.057  0.053  0.061  0.002    0.000    0.003   *
+     dusk    vitl_s1_h0_it16_dsec_eff200 AbsRel_30-40m        11  0.055  0.051  0.060 -0.000   -0.001    0.000    
+     dusk    vitl_s1_h0_it32_dsec_eff200 AbsRel_30-40m        11  0.055  0.051  0.060    NaN      NaN      NaN NaN
+     dusk     vitl_s1_h0_it8_dsec_eff200 AbsRel_30-40m        11  0.055  0.052  0.060  0.000   -0.001    0.001    
+     dusk  vits_s0.5_h0_it16_dsec_eff200 AbsRel_30-40m        11  0.065  0.061  0.070  0.010    0.008    0.012   *
+     dusk  vits_s0.5_h0_it32_dsec_eff200 AbsRel_30-40m        11  0.065  0.061  0.070  0.010    0.007    0.012   *
+     dusk   vits_s0.5_h0_it8_dsec_eff200 AbsRel_30-40m        11  0.066  0.061  0.071  0.010    0.008    0.012   *
+     dusk vits_s0.75_h0_it16_dsec_eff200 AbsRel_30-40m        11  0.056  0.052  0.060  0.000   -0.001    0.002    
+     dusk vits_s0.75_h0_it32_dsec_eff200 AbsRel_30-40m        11  0.056  0.052  0.060  0.000   -0.002    0.002    
+     dusk  vits_s0.75_h0_it8_dsec_eff200 AbsRel_30-40m        11  0.056  0.052  0.060  0.000   -0.002    0.002    
+     dusk    vits_s1_h0_it16_dsec_eff200 AbsRel_30-40m        11  0.058  0.053  0.065  0.003   -0.001    0.008    
+     dusk    vits_s1_h0_it32_dsec_eff200 AbsRel_30-40m        11  0.058  0.053  0.064  0.003   -0.001    0.008    
+     dusk     vits_s1_h0_it8_dsec_eff200 AbsRel_30-40m        11  0.058  0.053  0.065  0.003   -0.001    0.008    
+     dusk       sgm_b5_nd256_dsec_eff200 AbsRel_40-50m        11  0.063  0.058  0.068  0.012    0.005    0.019   *
+     dusk  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_40-50m        11  0.056  0.052  0.060  0.005    0.004    0.006   *
+     dusk  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_40-50m        11  0.056  0.052  0.060  0.005    0.004    0.006   *
+     dusk   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_40-50m        11  0.056  0.052  0.060  0.005    0.004    0.006   *
+     dusk vitl_s0.75_h0_it16_dsec_eff200 AbsRel_40-50m        11  0.053  0.050  0.057  0.002    0.001    0.003   *
+     dusk vitl_s0.75_h0_it32_dsec_eff200 AbsRel_40-50m        11  0.053  0.050  0.057  0.002    0.000    0.003   *
+     dusk  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_40-50m        11  0.054  0.050  0.057  0.002    0.001    0.004   *
+     dusk    vitl_s1_h0_it16_dsec_eff200 AbsRel_40-50m        11  0.051  0.048  0.055 -0.000   -0.000    0.000    
+     dusk    vitl_s1_h0_it32_dsec_eff200 AbsRel_40-50m        11  0.051  0.047  0.055    NaN      NaN      NaN NaN
+     dusk     vitl_s1_h0_it8_dsec_eff200 AbsRel_40-50m        11  0.051  0.048  0.055  0.000   -0.001    0.001    
+     dusk  vits_s0.5_h0_it16_dsec_eff200 AbsRel_40-50m        11  0.058  0.055  0.062  0.007    0.005    0.009   *
+     dusk  vits_s0.5_h0_it32_dsec_eff200 AbsRel_40-50m        11  0.058  0.055  0.062  0.007    0.005    0.009   *
+     dusk   vits_s0.5_h0_it8_dsec_eff200 AbsRel_40-50m        11  0.058  0.055  0.062  0.007    0.006    0.009   *
+     dusk vits_s0.75_h0_it16_dsec_eff200 AbsRel_40-50m        11  0.053  0.050  0.057  0.002    0.001    0.003   *
+     dusk vits_s0.75_h0_it32_dsec_eff200 AbsRel_40-50m        11  0.053  0.050  0.057  0.002    0.001    0.003   *
+     dusk  vits_s0.75_h0_it8_dsec_eff200 AbsRel_40-50m        11  0.053  0.050  0.057  0.002    0.001    0.003   *
+     dusk    vits_s1_h0_it16_dsec_eff200 AbsRel_40-50m        11  0.057  0.052  0.064  0.006    0.002    0.011   *
+     dusk    vits_s1_h0_it32_dsec_eff200 AbsRel_40-50m        11  0.057  0.052  0.064  0.006    0.002    0.011   *
+     dusk     vits_s1_h0_it8_dsec_eff200 AbsRel_40-50m        11  0.057  0.052  0.064  0.006    0.002    0.011   *
+    night       sgm_b5_nd256_dsec_eff200            D1         8 13.765 12.239 15.011  7.563    6.102    8.545   *
+    night  vitl_s0.5_h0_it16_dsec_eff200            D1         8  6.207  5.160  6.955  0.005   -0.984    0.654    
+    night  vitl_s0.5_h0_it32_dsec_eff200            D1         8  6.146  5.118  6.878 -0.056   -1.054    0.583    
+    night   vitl_s0.5_h0_it8_dsec_eff200            D1         8  6.255  5.191  7.010  0.053   -0.941    0.701    
+    night vitl_s0.75_h0_it16_dsec_eff200            D1         8  5.639  4.574  6.453 -0.563   -1.520    0.058    
+    night vitl_s0.75_h0_it32_dsec_eff200            D1         8  5.585  4.582  6.364 -0.617   -1.557   -0.024   *
+    night  vitl_s0.75_h0_it8_dsec_eff200            D1         8  5.797  4.747  6.549 -0.405   -1.220    0.090    
+    night    vitl_s1_h0_it16_dsec_eff200            D1         8  6.119  5.302  6.805 -0.082   -0.499    0.136    
+    night    vitl_s1_h0_it32_dsec_eff200            D1         8  6.202  5.544  6.898    NaN      NaN      NaN NaN
+    night     vitl_s1_h0_it8_dsec_eff200            D1         8  6.117  5.087  6.854 -0.085   -0.652    0.293    
+    night  vits_s0.5_h0_it16_dsec_eff200            D1         8  6.249  5.092  7.153  0.048   -1.076    0.818    
+    night  vits_s0.5_h0_it32_dsec_eff200            D1         8  6.226  5.063  7.138  0.024   -1.105    0.802    
+    night   vits_s0.5_h0_it8_dsec_eff200            D1         8  6.278  5.119  7.182  0.076   -1.044    0.846    
+    night vits_s0.75_h0_it16_dsec_eff200            D1         8  6.091  4.335  7.962 -0.111   -1.782    1.638    
+    night vits_s0.75_h0_it32_dsec_eff200            D1         8  6.000  4.322  7.758 -0.202   -1.814    1.466    
+    night  vits_s0.75_h0_it8_dsec_eff200            D1         8  6.119  4.446  7.864 -0.083   -1.718    1.622    
+    night    vits_s1_h0_it16_dsec_eff200            D1         8  6.288  4.497  7.666  0.086   -1.642    1.312    
+    night    vits_s1_h0_it32_dsec_eff200            D1         8  6.250  4.446  7.630  0.048   -1.662    1.300    
+    night     vits_s1_h0_it8_dsec_eff200            D1         8  6.497  4.598  7.947  0.296   -1.486    1.592    
+    night       sgm_b5_nd256_dsec_eff200      BAD10R10         8  4.689  3.878  5.499  2.502    1.965    2.992   *
+    night  vitl_s0.5_h0_it16_dsec_eff200      BAD10R10         8  1.826  1.413  2.181 -0.361   -0.755   -0.110   *
+    night  vitl_s0.5_h0_it32_dsec_eff200      BAD10R10         8  1.803  1.406  2.144 -0.384   -0.770   -0.125   *
+    night   vitl_s0.5_h0_it8_dsec_eff200      BAD10R10         8  1.845  1.423  2.210 -0.343   -0.745   -0.092   *
+    night vitl_s0.75_h0_it16_dsec_eff200      BAD10R10         8  1.684  1.267  2.068 -0.503   -0.908   -0.269   *
+    night vitl_s0.75_h0_it32_dsec_eff200      BAD10R10         8  1.683  1.288  2.049 -0.505   -0.880   -0.280   *
+    night  vitl_s0.75_h0_it8_dsec_eff200      BAD10R10         8  1.796  1.390  2.165 -0.392   -0.737   -0.223   *
+    night    vitl_s1_h0_it16_dsec_eff200      BAD10R10         8  2.151  1.736  2.562 -0.036   -0.419    0.185    
+    night    vitl_s1_h0_it32_dsec_eff200      BAD10R10         8  2.187  1.814  2.635    NaN      NaN      NaN NaN
+    night     vitl_s1_h0_it8_dsec_eff200      BAD10R10         8  2.071  1.685  2.442 -0.116   -0.482    0.081    
+    night  vits_s0.5_h0_it16_dsec_eff200      BAD10R10         8  1.876  1.385  2.292 -0.312   -0.807    0.072    
+    night  vits_s0.5_h0_it32_dsec_eff200      BAD10R10         8  1.872  1.374  2.291 -0.316   -0.815    0.073    
+    night   vits_s0.5_h0_it8_dsec_eff200      BAD10R10         8  1.877  1.375  2.298 -0.311   -0.815    0.085    
+    night vits_s0.75_h0_it16_dsec_eff200      BAD10R10         8  2.304  1.369  3.482  0.116   -0.844    1.290    
+    night vits_s0.75_h0_it32_dsec_eff200      BAD10R10         8  2.319  1.374  3.530  0.132   -0.850    1.341    
+    night  vits_s0.75_h0_it8_dsec_eff200      BAD10R10         8  2.205  1.382  3.150  0.017   -0.834    0.988    
+    night    vits_s1_h0_it16_dsec_eff200      BAD10R10         8  2.767  1.668  3.808  0.580   -0.478    1.585    
+    night    vits_s1_h0_it32_dsec_eff200      BAD10R10         8  2.793  1.657  3.861  0.605   -0.484    1.634    
+    night     vits_s1_h0_it8_dsec_eff200      BAD10R10         8  2.730  1.572  3.761  0.543   -0.530    1.517    
+    night       sgm_b5_nd256_dsec_eff200  AbsRel_0-10m         8  0.157  0.141  0.171  0.123    0.099    0.144   *
+    night  vitl_s0.5_h0_it16_dsec_eff200  AbsRel_0-10m         8  0.038  0.029  0.046  0.004   -0.004    0.009    
+    night  vitl_s0.5_h0_it32_dsec_eff200  AbsRel_0-10m         8  0.037  0.029  0.044  0.003   -0.005    0.008    
+    night   vitl_s0.5_h0_it8_dsec_eff200  AbsRel_0-10m         8  0.038  0.028  0.047  0.004   -0.004    0.009    
+    night vitl_s0.75_h0_it16_dsec_eff200  AbsRel_0-10m         8  0.034  0.027  0.042  0.000   -0.005    0.004    
+    night vitl_s0.75_h0_it32_dsec_eff200  AbsRel_0-10m         8  0.034  0.027  0.041 -0.000   -0.005    0.004    
+    night  vitl_s0.75_h0_it8_dsec_eff200  AbsRel_0-10m         8  0.035  0.027  0.042  0.001   -0.005    0.004    
+    night    vitl_s1_h0_it16_dsec_eff200  AbsRel_0-10m         8  0.034  0.025  0.046  0.000    0.000    0.000   *
+    night    vitl_s1_h0_it32_dsec_eff200  AbsRel_0-10m         8  0.034  0.025  0.046    NaN      NaN      NaN NaN
+    night     vitl_s1_h0_it8_dsec_eff200  AbsRel_0-10m         8  0.035  0.024  0.046  0.000   -0.000    0.001    
+    night  vits_s0.5_h0_it16_dsec_eff200  AbsRel_0-10m         8  0.041  0.033  0.051  0.007    0.000    0.012   *
+    night  vits_s0.5_h0_it32_dsec_eff200  AbsRel_0-10m         8  0.041  0.033  0.051  0.007    0.000    0.011   *
+    night   vits_s0.5_h0_it8_dsec_eff200  AbsRel_0-10m         8  0.041  0.033  0.051  0.007    0.001    0.011   *
+    night vits_s0.75_h0_it16_dsec_eff200  AbsRel_0-10m         8  0.031  0.024  0.041 -0.003   -0.006   -0.000   *
+    night vits_s0.75_h0_it32_dsec_eff200  AbsRel_0-10m         8  0.030  0.023  0.040 -0.004   -0.008   -0.001   *
+    night  vits_s0.75_h0_it8_dsec_eff200  AbsRel_0-10m         8  0.031  0.024  0.041 -0.003   -0.005   -0.000   *
+    night    vits_s1_h0_it16_dsec_eff200  AbsRel_0-10m         8  0.032  0.021  0.049 -0.002   -0.008    0.005    
+    night    vits_s1_h0_it32_dsec_eff200  AbsRel_0-10m         8  0.032  0.021  0.049 -0.003   -0.009    0.004    
+    night     vits_s1_h0_it8_dsec_eff200  AbsRel_0-10m         8  0.032  0.021  0.050 -0.003   -0.009    0.005    
+    night       sgm_b5_nd256_dsec_eff200 AbsRel_10-20m         8  0.100  0.081  0.114  0.054    0.040    0.071   *
+    night  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_10-20m         8  0.051  0.040  0.058  0.005    0.002    0.008   *
+    night  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_10-20m         8  0.050  0.040  0.057  0.004    0.001    0.008   *
+    night   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_10-20m         8  0.051  0.040  0.059  0.005    0.003    0.009   *
+    night vitl_s0.75_h0_it16_dsec_eff200 AbsRel_10-20m         8  0.046  0.035  0.053 -0.000   -0.003    0.004    
+    night vitl_s0.75_h0_it32_dsec_eff200 AbsRel_10-20m         8  0.045  0.035  0.052 -0.000   -0.004    0.004    
+    night  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_10-20m         8  0.046  0.035  0.054  0.001   -0.003    0.005    
+    night    vitl_s1_h0_it16_dsec_eff200 AbsRel_10-20m         8  0.046  0.033  0.056  0.001    0.000    0.001   *
+    night    vitl_s1_h0_it32_dsec_eff200 AbsRel_10-20m         8  0.046  0.032  0.056    NaN      NaN      NaN NaN
+    night     vitl_s1_h0_it8_dsec_eff200 AbsRel_10-20m         8  0.047  0.033  0.056  0.001    0.000    0.001   *
+    night  vits_s0.5_h0_it16_dsec_eff200 AbsRel_10-20m         8  0.051  0.039  0.058  0.005    0.001    0.009   *
+    night  vits_s0.5_h0_it32_dsec_eff200 AbsRel_10-20m         8  0.051  0.039  0.058  0.005    0.001    0.009   *
+    night   vits_s0.5_h0_it8_dsec_eff200 AbsRel_10-20m         8  0.051  0.040  0.059  0.005    0.002    0.010   *
+    night vits_s0.75_h0_it16_dsec_eff200 AbsRel_10-20m         8  0.042  0.034  0.049 -0.004   -0.007    0.003    
+    night vits_s0.75_h0_it32_dsec_eff200 AbsRel_10-20m         8  0.042  0.034  0.049 -0.004   -0.007    0.003    
+    night  vits_s0.75_h0_it8_dsec_eff200 AbsRel_10-20m         8  0.042  0.034  0.049 -0.004   -0.007    0.003    
+    night    vits_s1_h0_it16_dsec_eff200 AbsRel_10-20m         8  0.036  0.030  0.040 -0.010   -0.016   -0.002   *
+    night    vits_s1_h0_it32_dsec_eff200 AbsRel_10-20m         8  0.036  0.029  0.040 -0.010   -0.016   -0.002   *
+    night     vits_s1_h0_it8_dsec_eff200 AbsRel_10-20m         8  0.036  0.030  0.040 -0.010   -0.016   -0.002   *
+    night       sgm_b5_nd256_dsec_eff200 AbsRel_20-30m         8  0.104  0.088  0.115  0.048    0.038    0.055   *
+    night  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_20-30m         8  0.062  0.054  0.069  0.006    0.004    0.010   *
+    night  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_20-30m         8  0.062  0.054  0.068  0.006    0.004    0.010   *
+    night   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_20-30m         8  0.063  0.054  0.069  0.007    0.005    0.010   *
+    night vitl_s0.75_h0_it16_dsec_eff200 AbsRel_20-30m         8  0.058  0.049  0.066  0.003    0.001    0.005   *
+    night vitl_s0.75_h0_it32_dsec_eff200 AbsRel_20-30m         8  0.058  0.048  0.066  0.002    0.000    0.005   *
+    night  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_20-30m         8  0.060  0.050  0.067  0.004    0.002    0.007   *
+    night    vitl_s1_h0_it16_dsec_eff200 AbsRel_20-30m         8  0.056  0.048  0.063  0.001    0.000    0.001   *
+    night    vitl_s1_h0_it32_dsec_eff200 AbsRel_20-30m         8  0.056  0.047  0.063    NaN      NaN      NaN NaN
+    night     vitl_s1_h0_it8_dsec_eff200 AbsRel_20-30m         8  0.057  0.047  0.064  0.001    0.000    0.002   *
+    night  vits_s0.5_h0_it16_dsec_eff200 AbsRel_20-30m         8  0.062  0.053  0.069  0.006    0.003    0.011   *
+    night  vits_s0.5_h0_it32_dsec_eff200 AbsRel_20-30m         8  0.062  0.053  0.069  0.006    0.003    0.011   *
+    night   vits_s0.5_h0_it8_dsec_eff200 AbsRel_20-30m         8  0.062  0.053  0.069  0.006    0.003    0.012   *
+    night vits_s0.75_h0_it16_dsec_eff200 AbsRel_20-30m         8  0.058  0.048  0.068  0.002   -0.004    0.011    
+    night vits_s0.75_h0_it32_dsec_eff200 AbsRel_20-30m         8  0.058  0.048  0.067  0.002   -0.004    0.011    
+    night  vits_s0.75_h0_it8_dsec_eff200 AbsRel_20-30m         8  0.057  0.048  0.067  0.002   -0.004    0.010    
+    night    vits_s1_h0_it16_dsec_eff200 AbsRel_20-30m         8  0.050  0.042  0.058 -0.006   -0.011    0.002    
+    night    vits_s1_h0_it32_dsec_eff200 AbsRel_20-30m         8  0.050  0.042  0.059 -0.005   -0.011    0.003    
+    night     vits_s1_h0_it8_dsec_eff200 AbsRel_20-30m         8  0.050  0.041  0.058 -0.006   -0.010    0.001    
+    night       sgm_b5_nd256_dsec_eff200 AbsRel_30-40m         8  0.094  0.085  0.105  0.027    0.019    0.038   *
+    night  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_30-40m         8  0.066  0.061  0.070 -0.001   -0.005    0.002    
+    night  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_30-40m         8  0.065  0.060  0.070 -0.001   -0.005    0.002    
+    night   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_30-40m         8  0.066  0.061  0.071 -0.000   -0.004    0.003    
+    night vitl_s0.75_h0_it16_dsec_eff200 AbsRel_30-40m         8  0.061  0.055  0.066 -0.005   -0.011   -0.002   *
+    night vitl_s0.75_h0_it32_dsec_eff200 AbsRel_30-40m         8  0.060  0.055  0.065 -0.006   -0.012   -0.003   *
+    night  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_30-40m         8  0.062  0.057  0.066 -0.004   -0.009   -0.002   *
+    night    vitl_s1_h0_it16_dsec_eff200 AbsRel_30-40m         8  0.066  0.061  0.070 -0.000   -0.003    0.001    
+    night    vitl_s1_h0_it32_dsec_eff200 AbsRel_30-40m         8  0.066  0.062  0.071    NaN      NaN      NaN NaN
+    night     vitl_s1_h0_it8_dsec_eff200 AbsRel_30-40m         8  0.066  0.061  0.070 -0.000   -0.003    0.001    
+    night  vits_s0.5_h0_it16_dsec_eff200 AbsRel_30-40m         8  0.068  0.062  0.073  0.001   -0.004    0.005    
+    night  vits_s0.5_h0_it32_dsec_eff200 AbsRel_30-40m         8  0.068  0.062  0.073  0.001   -0.004    0.004    
+    night   vits_s0.5_h0_it8_dsec_eff200 AbsRel_30-40m         8  0.068  0.062  0.073  0.001   -0.004    0.005    
+    night vits_s0.75_h0_it16_dsec_eff200 AbsRel_30-40m         8  0.068  0.055  0.086  0.002   -0.011    0.016    
+    night vits_s0.75_h0_it32_dsec_eff200 AbsRel_30-40m         8  0.068  0.055  0.086  0.002   -0.011    0.016    
+    night  vits_s0.75_h0_it8_dsec_eff200 AbsRel_30-40m         8  0.067  0.055  0.083  0.001   -0.010    0.013    
+    night    vits_s1_h0_it16_dsec_eff200 AbsRel_30-40m         8  0.072  0.059  0.084  0.006   -0.005    0.015    
+    night    vits_s1_h0_it32_dsec_eff200 AbsRel_30-40m         8  0.072  0.059  0.083  0.005   -0.005    0.014    
+    night     vits_s1_h0_it8_dsec_eff200 AbsRel_30-40m         8  0.072  0.059  0.084  0.006   -0.005    0.015    
+    night       sgm_b5_nd256_dsec_eff200 AbsRel_40-50m         8  0.073  0.066  0.092  0.003   -0.009    0.013    
+    night  vitl_s0.5_h0_it16_dsec_eff200 AbsRel_40-50m         8  0.055  0.051  0.058 -0.015   -0.031   -0.005   *
+    night  vitl_s0.5_h0_it32_dsec_eff200 AbsRel_40-50m         8  0.055  0.051  0.058 -0.015   -0.031   -0.006   *
+    night   vitl_s0.5_h0_it8_dsec_eff200 AbsRel_40-50m         8  0.055  0.051  0.059 -0.015   -0.031   -0.005   *
+    night vitl_s0.75_h0_it16_dsec_eff200 AbsRel_40-50m         8  0.057  0.052  0.062 -0.013   -0.028   -0.006   *
+    night vitl_s0.75_h0_it32_dsec_eff200 AbsRel_40-50m         8  0.057  0.052  0.063 -0.013   -0.027   -0.006   *
+    night  vitl_s0.75_h0_it8_dsec_eff200 AbsRel_40-50m         8  0.058  0.053  0.064 -0.012   -0.026   -0.005   *
+    night    vitl_s1_h0_it16_dsec_eff200 AbsRel_40-50m         8  0.066  0.057  0.078 -0.004   -0.014    0.001    
+    night    vitl_s1_h0_it32_dsec_eff200 AbsRel_40-50m         8  0.070  0.061  0.085    NaN      NaN      NaN NaN
+    night     vitl_s1_h0_it8_dsec_eff200 AbsRel_40-50m         8  0.066  0.057  0.080 -0.004   -0.014    0.003    
+    night  vits_s0.5_h0_it16_dsec_eff200 AbsRel_40-50m         8  0.059  0.054  0.065 -0.011   -0.028   -0.001   *
+    night  vits_s0.5_h0_it32_dsec_eff200 AbsRel_40-50m         8  0.059  0.054  0.065 -0.011   -0.028   -0.001   *
+    night   vits_s0.5_h0_it8_dsec_eff200 AbsRel_40-50m         8  0.059  0.054  0.066 -0.011   -0.028   -0.001   *
+    night vits_s0.75_h0_it16_dsec_eff200 AbsRel_40-50m         8  0.069  0.057  0.086 -0.001   -0.024    0.017    
+    night vits_s0.75_h0_it32_dsec_eff200 AbsRel_40-50m         8  0.069  0.057  0.085 -0.002   -0.024    0.016    
+    night  vits_s0.75_h0_it8_dsec_eff200 AbsRel_40-50m         8  0.069  0.056  0.086 -0.002   -0.025    0.016    
+    night    vits_s1_h0_it16_dsec_eff200 AbsRel_40-50m         8  0.088  0.067  0.108  0.018   -0.013    0.041    
+    night    vits_s1_h0_it32_dsec_eff200 AbsRel_40-50m         8  0.088  0.067  0.108  0.018   -0.013    0.040    
+    night     vits_s1_h0_it8_dsec_eff200 AbsRel_40-50m         8  0.090  0.067  0.112  0.019   -0.011    0.043    
+
+wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_efficiency_dsec.csv

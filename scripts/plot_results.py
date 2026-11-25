@@ -41,8 +41,8 @@ ORDINAL = {0.5: "#86b6ef", 0.75: "#2a78d6", 1.0: "#104281"}
 DATASETS = [
     ("KITTI 2015", "ci_kitti_main.csv", None, "#eb6834", "s"),
     ("DSEC day", "ci_dsec_main.csv", "day", "#86b6ef", "o"),
-    ("DSEC dusk", "ci_dsec_main.csv", "dusk", "#2a78d6", "o"),
-    ("DSEC night", "ci_dsec_main.csv", "night", "#104281", "o"),
+    ("DSEC dusk", "ci_dsec_main.csv", "dusk", "#2a78d6", "^"),
+    ("DSEC night", "ci_dsec_main.csv", "night", "#104281", "v"),
     ("Argoverse 1.1", "ci_argoverse_main.csv", None, "#1baf7a", "D"),
 ]
 DSEC_CONDITIONS = ("day", "dusk", "night")
@@ -103,7 +103,7 @@ def bin_mid(metric):
     return (float(lo) + float(hi)) / 2
 
 
-def label_line_ends(ax, ends, gap_pt=10.5, near_pt=80):
+def label_line_ends(ax, ends, gap_pt=10.5, near_pt=80, fontsize=8.5):
     """Direct labels right of each line's last point, nudged apart vertically where they
     would overlap (labels closer than near_pt horizontally keep gap_pt between them)."""
     ax.figure.canvas.draw()  # fix limits and transforms first
@@ -117,34 +117,38 @@ def label_line_ends(ax, ends, gap_pt=10.5, near_pt=80):
                 y_new = py + gap_pt
         placed.append((xp, y_new))
         ax.annotate(text, (x, y), xytext=(6, y_new - yp), textcoords="offset points",
-                    va="center", fontsize=8.5, color=INK2)
+                    va="center", fontsize=fontsize, color=INK2)
 
 
-def fig_distance(main, out_dir):
+def fig_distance(main, out_dir, figsize=(5.8, 3.6), name="fig_absrel_vs_distance", title=True, fs=8.5,
+                 markersize=7, xlim=(4, 330), legend=True):
+    """Depth AbsRel per distance bin; figsize / fs / title / legend let the report reuse it at column width."""
     t = main[main["metric"].str.startswith("AbsRel_")].copy()
     t["mid"] = t["metric"].map(bin_mid)
-    fig, ax = plt.subplots(figsize=(5.8, 3.6))
+    fig, ax = plt.subplots(figsize=figsize)
     handles, ends = [], []
     for label, _, _, color, marker in DATASETS:
         d = t[t["label"] == label].sort_values("mid")
         ax.fill_between(d["mid"], d["lo"], d["hi"], color=color, alpha=0.15, linewidth=0)
-        h, = ax.plot(d["mid"], d["value"], color=color, marker=marker,
-                     markeredgecolor=SURFACE, markeredgewidth=1.5, markersize=7, label=label)
+        h, = ax.plot(d["mid"], d["value"], color=color, marker=marker, markeredgecolor=SURFACE,
+                     markeredgewidth=markersize / 5, markersize=markersize, label=label)
         handles.append(h)
         ends.append((d["mid"].iloc[-1], d["value"].iloc[-1], label))
     ax.set_xscale("log")
     ticks = [5, 10, 20, 50, 100, 200]
     ax.set_xticks(ticks, [str(v) for v in ticks])
     ax.minorticks_off()
-    ax.set_xlim(4, 330)
+    ax.set_xlim(*xlim)
     ax.set_ylim(0, None)
-    label_line_ends(ax, ends)
+    label_line_ends(ax, ends, gap_pt=fs * 1.25, fontsize=fs)
     ax.set_xlabel("ground-truth distance (m, bin centers, log scale)")
     ax.set_ylabel("depth AbsRel")
-    ax.set_title("Depth AbsRel vs. distance, ViT-L full resolution (95% CI bands)",
-                 loc="left", fontsize=10, color=INK)
-    ax.legend(handles=handles, loc="upper left", fontsize=8.5)
-    save(fig, out_dir, "fig_absrel_vs_distance")
+    if title:
+        ax.set_title("Depth AbsRel vs. distance, ViT-L full resolution (95% CI bands)",
+                     loc="left", fontsize=fs + 1.5, color=INK)
+    if legend:  # the lines are also labelled at their ends
+        ax.legend(handles=handles, loc="upper left", fontsize=fs)
+    save(fig, out_dir, name)
 
 
 def load_efficiency(summaries, name):
@@ -216,17 +220,23 @@ def fig_speed_accuracy(summaries, out_dir):
     save(fig, out_dir, "fig_speed_accuracy")
 
 
-def fig_label_coverage(summaries, out_dir):
+def fig_label_coverage(summaries, out_dir, figsize=(13, 3.6), name="fig_label_coverage", fs=8.5, markersize=7,
+                       titles=("Ground-truth coverage", "Error on labelled pixels", "What the missing labels may hide"),
+                       ylabels=("labelled pixels in the LiDAR field of view (%)", "D1 on labelled pixels (%)"),
+                       xlabel="image brightness (left-image luma; saturated 250+ omitted)", tick_rotation=0,
+                       proxy_labels=("adjusted, scale-disagreement proxy", "adjusted, ViT-S-disagreement proxy"),
+                       legend_panel=0, legend_loc="upper right", legend_headroom=1.0, adjusted_legend_loc="upper right",
+                       adjusted_xmax=None, legend_ncol=1, cond_label="DSEC {}"):
+    """Coverage and D1 vs. brightness per DSEC condition; measured vs. coverage-adjusted D1."""
     path = os.path.join(summaries, "coverage_summary.csv")
     if not os.path.exists(path):
         print(f"skipped fig_label_coverage: no {path}")
         return
     t = pd.read_csv(path, keep_default_na=False, na_values=[""])
     colors = {d[2]: d[3] for d in DATASETS if d[2]}
-    fig, axes = plt.subplots(1, 3, figsize=(13, 3.6), gridspec_kw={"width_ratios": [1, 1, 1.05]})
-    panels = [("coverage_pct", "labelled pixels in the LiDAR field of view (%)", "Ground-truth coverage"),
-              ("d1_pct", "D1 on labelled pixels (%)", "Error on labelled pixels")]
-    for ax, (quantity, ylabel, title) in zip(axes, panels):
+    markers = {d[2]: d[4] for d in DATASETS if d[2]}
+    fig, axes = plt.subplots(1, 3, figsize=figsize, gridspec_kw={"width_ratios": [1, 1, 1.05]})
+    for ax, quantity, ylabel, title in zip(axes, ("coverage_pct", "d1_pct"), ylabels, titles):
         # Saturated pixels (250+) are < 1% of the field of view in every condition: omitted.
         q = t[(t["factor"] == "luma") & (t["quantity"] == quantity) & (t["bin"] != "250+")]
         bins = list(dict.fromkeys(q["bin"]))
@@ -234,38 +244,43 @@ def fig_label_coverage(summaries, out_dir):
         for cond in DSEC_CONDITIONS:
             d = q[q["condition"] == cond].set_index("bin").loc[bins]
             ax.fill_between(x, d["lo"], d["hi"], color=colors[cond], alpha=0.15, linewidth=0)
-            ax.plot(x, d["value"], color=colors[cond], marker="o", markeredgecolor=SURFACE,
-                    markeredgewidth=1.5, markersize=7, label=f"DSEC {cond}")
-        ax.set_xticks(x, bins, fontsize=8.5)
-        ax.set_xlabel("image brightness (left-image luma; saturated 250+ omitted)")
+            ax.plot(x, d["value"], color=colors[cond], marker=markers[cond], markeredgecolor=SURFACE,
+                    markeredgewidth=markersize / 5, markersize=markersize, label=cond_label.format(cond))
+        ax.set_xticks(x, bins, fontsize=fs, rotation=tick_rotation, ha="right" if tick_rotation else "center",
+                      rotation_mode="anchor")
+        ax.set_xlabel(xlabel)
         ax.set_ylabel(ylabel)
         ax.set_ylim(0, None)
-        ax.set_title(title, loc="left", fontsize=10, color=INK)
-    axes[0].legend(loc="upper right", fontsize=8.5)
+        ax.set_title(title, loc="left", fontsize=fs + 1.5, color=INK)
+    legend_ax = axes[legend_panel]
+    legend_ax.set_ylim(0, legend_ax.get_ylim()[1] * legend_headroom)  # room for the legend above the data
+    legend_ax.legend(handles=axes[0].get_legend_handles_labels()[0], loc=legend_loc, fontsize=fs,
+                     ncol=legend_ncol, handlelength=1.5, columnspacing=1.0)
 
     ax = axes[2]
     q = t[t["factor"] == "all"]
     rows = [("measured", "d1_measured_lt50m_pct", None, "o", INK2, INK2),
-            ("adjusted, scale-disagreement proxy", "d1_adjusted_lt50m_pct", "vitl_s0.75_it16", "D", "#eb6834", "#eb6834"),
-            ("adjusted, ViT-S-disagreement proxy", "d1_adjusted_lt50m_pct", "vits_s1_it32", "s", "#eb6834", SURFACE)]
+            (proxy_labels[0], "d1_adjusted_lt50m_pct", "vitl_s0.75_it16", "D", "#eb6834", "#eb6834"),
+            (proxy_labels[1], "d1_adjusted_lt50m_pct", "vits_s1_it32", "s", "#eb6834", SURFACE)]
     y0 = np.arange(len(DSEC_CONDITIONS))[::-1]
     for k, (label, quantity, alt, marker, edge, face) in enumerate(rows):
         sel = q[q["quantity"] == quantity]
         sel = sel[sel["alt"] == (alt or sel["alt"].iloc[0])].set_index("condition").loc[list(DSEC_CONDITIONS)]
         y = y0 + (1 - k) * 0.22
         ax.errorbar(sel["value"], y, xerr=[sel["value"] - sel["lo"], sel["hi"] - sel["value"]], fmt="none",
-                    ecolor=edge, elinewidth=1, capsize=2.5)
-        ax.scatter(sel["value"], y, marker=marker, s=42, facecolor=face, edgecolor=edge, linewidth=1.5,
-                   zorder=3, label=label)
+                    ecolor=edge, elinewidth=1, capsize=markersize / 3)
+        ax.scatter(sel["value"], y, marker=marker, s=markersize ** 2, facecolor=face, edgecolor=edge,
+                   linewidth=markersize / 5, zorder=3, label=label)
     ax.set_yticks(y0, [f"DSEC {c}" for c in DSEC_CONDITIONS])
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="y", visible=False)
-    ax.set_xlim(0, None)
+    ax.set_xlim(0, adjusted_xmax)  # adjusted_xmax: room for the legend beside the rows
     ax.set_xlabel("D1 (%), pixels predicted closer than 50 m")
-    ax.set_title("What the missing labels may hide", loc="left", fontsize=10, color=INK)
-    ax.legend(loc="upper right", fontsize=8)
+    ax.set_title(titles[2], loc="left", fontsize=fs + 1.5, color=INK)
+    # Framed, so that its markers are not read as data points next to the rows.
+    ax.legend(loc=adjusted_legend_loc, fontsize=fs - 0.5, frameon=True, edgecolor=AXIS, framealpha=1, fancybox=False)
     fig.tight_layout()
-    save(fig, out_dir, "fig_label_coverage")
+    save(fig, out_dir, name)
 
 
 CATEGORY_LABELS = {

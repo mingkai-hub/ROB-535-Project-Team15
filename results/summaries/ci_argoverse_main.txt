@@ -1,0 +1,13 @@
+95% sequence-bootstrap intervals (2000 replicates)
+                    run          metric  clusters  value     lo     hi
+vitl_s1_h0_it32_stride2              D1        59 17.249 14.536 20.176
+vitl_s1_h0_it32_stride2        BAD10R10        59  4.717  4.157  5.278
+vitl_s1_h0_it32_stride2             EPE        59  3.443  3.014  3.916
+vitl_s1_h0_it32_stride2    AbsRel_0-10m        59  0.044  0.036  0.052
+vitl_s1_h0_it32_stride2   AbsRel_10-25m        59  0.098  0.083  0.117
+vitl_s1_h0_it32_stride2   AbsRel_25-50m        59  0.132  0.118  0.148
+vitl_s1_h0_it32_stride2  AbsRel_50-100m        59  0.172  0.155  0.191
+vitl_s1_h0_it32_stride2 AbsRel_100-150m        59  0.211  0.181  0.242
+vitl_s1_h0_it32_stride2 AbsRel_150-200m        59  0.168  0.148  0.189
+
+wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_argoverse_main.csv

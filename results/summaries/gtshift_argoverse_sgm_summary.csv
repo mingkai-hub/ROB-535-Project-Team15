@@ -1,0 +1,2 @@
+run,dataset,axis,frames,select,EPE_at0,D1_at0,BAD10R10_at0,best_by_EPE,best_by_D1,best_by_BAD10R10,EPE_at_best,D1_at_best,BAD10R10_at_best,EPE_loso,D1_loso,BAD10R10_loso,seq_best_median,seq_best_min,seq_best_max,sequences
+sgm_b5_nd256_argoverse_eff150,argoverse,y,150,D1,9.55992113351647,34.417388214607485,17.249204427030097,9,9,23,9.2618830611448,31.866709874198854,16.533721925915792,9.26376116715287,31.904664108937276,16.543721589145783,10.0,-4,30,59

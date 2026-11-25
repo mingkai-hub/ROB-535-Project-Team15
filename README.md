@@ -2,8 +2,9 @@
 
 ROB 535 (Fall 2026) final project, Team 15. Zero-shot evaluation of the released
 [FoundationStereo](https://github.com/NVlabs/FoundationStereo) checkpoints (Wen et al.,
-CVPR 2025) on DSEC (day vs. night) and Argoverse 1.1 Stereo (error vs. distance up to
-200 m), with KITTI 2015 as a check against the published numbers.
+CVPR 2025) on DSEC (day / dusk / night) and Argoverse 1.1 Stereo (error vs. distance up
+to 200 m), with KITTI 2015 as a check against the published numbers. The final report is
+in `report/` (`report/main.pdf`).
 
 ## Layout
 
@@ -15,6 +16,8 @@ fseval/                 Python package
   io.py                 zip member decoding
 scripts/
   run_eval.py           inference + per-frame metrics -> CSV (sharded)
+  run_sgm.py            classical baseline (OpenCV SGBM, CPU), same output layout as run_eval.py
+  gt_shift.py           ground-truth registration check: shift the labels against saved predictions
   summarize.py          aggregate CSVs into tables (pooled and per-frame mean)
   visualize.py          image / prediction / ground truth / error figures for chosen frames
   make_subset.py        fixed, evenly spaced frame subset -> --frames-file (configs/subsets/)
@@ -25,6 +28,7 @@ scripts/
   plot_results.py       poster / report figures from the summary CSVs
   label_coverage.py     DSEC label coverage: where ground truth is missing and what it may hide
   failure_taxonomy.py   per-frame outlier attributes and category counts for the failure taxonomy
+  report_assets.py      figures and LaTeX tables of the report, generated from the results
   gt_stats.py           ground-truth statistics (density, disparity range, depth histogram)
   label_dsec_conditions.py  day / dusk / night label per DSEC sequence -> configs/dsec_conditions.csv
 configs/
@@ -32,8 +36,10 @@ configs/
   dsec_conditions_overrides.csv  manual labels (the dusk sequences), applied by label_dsec_conditions.py
   subsets/              frame lists for the speed / accuracy study and the case studies
 slurm/                  Great Lakes job scripts (account rob535_navarch565_f26_class)
-report/                 final report (LaTeX): IEEE RAS conference template from
-                        ras.papercept.net (ieeeconf.cls, IEEEtran.bst, template_root.tex sample)
+results/summaries/      copy of the summary CSV / TXT files behind every number in the report
+report/                 final report (LaTeX): main.tex, refs.bib, generated figures/ and tables/,
+                        IEEE RAS conference template from ras.papercept.net (ieeeconf.cls,
+                        IEEEtran.bst; template_root.tex is the unmodified sample)
 tools/
   remote_zip.py         list / partially extract remote zips via HTTP range requests
   pack_dirs.py          pack folders into verified, uncompressed zips
@@ -49,6 +55,7 @@ All jobs are submitted from the repository root.
 
 ```bash
 git clone https://github.com/NVlabs/FoundationStereo.git $TEAM_DIR/third_party/FoundationStereo
+git -C $TEAM_DIR/third_party/FoundationStereo checkout 6e8806816b533e4d13ddbb95ffa907b797060a62  # version used
 sbatch slurm/setup_env.sbatch            # conda env + ViT-L / ViT-S weights (CPU job)
 sbatch slurm/run_demo.sbatch             # smoke test on an A40
 sbatch slurm/download_data.sbatch        # Argoverse train+val, DSEC ground truth
@@ -66,14 +73,23 @@ source slurm/common.sh && conda activate "$ENV_PREFIX"
 
 ## Running evaluations
 
+The three main runs of the report (reference configuration: ViT-L, full resolution, 32
+iterations, no hierarchical inference) and their summaries:
+
 ```bash
-sbatch slurm/run_eval.sbatch --dataset kitti2015 --save-pred
-sbatch --array=0-3 --time=05:00:00 slurm/run_eval.sbatch --dataset dsec   # 4 shards
-sbatch slurm/run_eval.sbatch --dataset argoverse --hiera 1 --limit 50
-python scripts/summarize.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32
-python scripts/summarize.py $OUTPUT_DIR/dsec_train/* --by condition
+sbatch slurm/run_eval.sbatch --dataset kitti2015 --save-pred                            # kitti2015_train/vitl_s1_h0_it32
+sbatch --array=0-3 --time=05:00:00 slurm/run_eval.sbatch --dataset dsec                 # dsec_train/vitl_s1_h0_it32
+sbatch --array=0-2 --time=04:00:00 slurm/run_eval.sbatch --dataset argoverse --stride 2 # argoverse_trainval/vitl_s1_h0_it32_stride2
+S=$OUTPUT_DIR/summaries
+python scripts/summarize.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 \
+    $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --csv $S/domain_gap_all.csv > $S/domain_gap_all.txt
+python scripts/summarize.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --csv $S/dsec_main_by_condition.csv > $S/dsec_main_by_condition.txt
+python scripts/summarize.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --csv $S/argoverse_main.csv > $S/argoverse_main.txt
 python scripts/visualize.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --worst 8 --metric d1
 ```
+
+Other configurations use `--scale`, `--iters`, `--ckpt 11-33-40` (ViT-S) or `--hiera 1`
+(hierarchical inference; not used in the report).
 
 `visualize.py` needs a run made with `--save-pred`; figures go to `<run dir>/vis/`.
 
@@ -105,6 +121,7 @@ python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condi
     --contrast night day --contrast dusk day --contrast night dusk --csv $S/ci_dsec_main.csv   # + ci_dsec_main_contrasts.csv
 python scripts/bootstrap_ci.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --absrel --csv $S/ci_argoverse_main.csv
 python scripts/bootstrap_ci.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --cluster frame --absrel --csv $S/ci_kitti_main.csv
+python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --metrics D1 BAD10R10 EPE --csv $S/ci_dsec_all.csv
 python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition --metrics D1 BAD10R10 --absrel --csv $S/ci_efficiency_dsec.csv
 python scripts/bootstrap_ci.py $OUTPUT_DIR/argoverse_trainval/*_argoverse_eff150 --metrics D1 BAD10R10 --absrel --csv $S/ci_efficiency_argoverse.csv
 python scripts/plot_results.py                      # -> $OUTPUT_DIR/figures/*.png|pdf
@@ -173,6 +190,51 @@ python scripts/failure_taxonomy.py summarize configs/failure_taxonomy_labels.csv
 Category definitions are in the `failure_taxonomy.py` docstring; the labels are in
 `configs/failure_taxonomy_labels.csv`.
 
+### Classical baseline and label registration
+
+SGM (OpenCV SGBM, CPU) on the frames of the GPU runs; the `*_dsec_eff200` /
+`*_argoverse_eff150` globs of the speed / accuracy commands above then include it as one
+more run (Table III of the report). The registration check moves the ground truth by
+-30..30 px against saved predictions; KITTI and DSEC are the controls.
+
+```bash
+S=$OUTPUT_DIR/summaries; A=$OUTPUT_DIR/argoverse_trainval
+sbatch slurm/run_sgm.sbatch --dataset kitti2015 --save-pred
+sbatch slurm/run_sgm.sbatch --dataset dsec --frames-file configs/subsets/dsec_eff200.txt
+sbatch slurm/run_sgm.sbatch --dataset dsec --frames-file configs/subsets/dsec_cov300.txt --save-pred
+sbatch slurm/run_sgm.sbatch --dataset argoverse --frames-file configs/subsets/argoverse_eff150.txt --save-pred
+python scripts/bootstrap_ci.py $OUTPUT_DIR/kitti2015_train/sgm_b5_nd256 $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 \
+    --cluster frame --metrics D1 BAD10R10 EPE --csv $S/ci_kitti_sgm.csv
+# the reference on the Argoverse subset again, now with saved predictions (same metrics as before)
+sbatch --time=01:30:00 slurm/run_eval.sbatch --dataset argoverse --frames-file configs/subsets/argoverse_eff150.txt \
+    --save-pred --run-name vitl_s1_h0_it32_argoverse_eff150_pred
+sbatch slurm/gt_shift.sbatch argoverse_trainval/vitl_s1_h0_it32_argoverse_eff150_pred:gtshift_argoverse_vitl \
+    argoverse_trainval/sgm_b5_nd256_argoverse_eff150:gtshift_argoverse_sgm \
+    kitti2015_train/vitl_s1_h0_it32:gtshift_kitti_vitl kitti2015_train/sgm_b5_nd256:gtshift_kitti_sgm \
+    dsec_train/vitl_s1_h0_it32_dsec_cov300:gtshift_dsec_vitl dsec_train/sgm_b5_nd256_dsec_cov300:gtshift_dsec_sgm
+# rescore at the chosen shift (new run directory) and get paired intervals
+python scripts/gt_shift.py $A/vitl_s1_h0_it32_argoverse_eff150_pred --shifts 7 7 --write-run 7
+python scripts/bootstrap_ci.py $A/vitl_s1_h0_it32_argoverse_eff150_pred $A/vitl_s1_h0_it32_argoverse_eff150_pred_gtshift_y+7 \
+    --metrics D1 BAD10R10 EPE --absrel --csv $S/ci_gtshift_argoverse_vitl.csv
+python scripts/gt_shift.py $A/sgm_b5_nd256_argoverse_eff150 --shifts 9 9 --write-run 9
+python scripts/bootstrap_ci.py $A/sgm_b5_nd256_argoverse_eff150 $A/sgm_b5_nd256_argoverse_eff150_gtshift_y+9 \
+    --ref sgm:1:0:0 --metrics D1 BAD10R10 EPE --csv $S/ci_gtshift_argoverse_sgm.csv
+```
+
+### Report
+
+```bash
+python scripts/report_assets.py   # report/figures/*, report/tables/* from the summaries and saved predictions
+cd report && make                 # pdflatex + bibtex -> report/main.pdf (4 pages + references)
+```
+
+Every number in the tables is generated; numbers quoted in the text come from the
+summary files listed above, copied to `results/summaries/` so that they can be checked
+without the cluster (regenerating the figures and tables also needs the run directories
+under `$OUTPUT_DIR`). For submission, upload the PDF and a zip of the whole
+`report/` folder (main.tex needs `tables/`, `figures/`, `refs.bib`, `ieeeconf.cls` and
+`IEEEtran.bst`).
+
 ## Data conventions
 
 | Dataset | Frames | Resolution | GT | f (px) | B (m) |
@@ -184,8 +246,9 @@ Category definitions are in the `failure_taxonomy.py` docstring; the labels are 
 - All disparity PNGs are uint16 / 256, with 0 = invalid.
 - DSEC ground-truth file names equal the image indices (checked against timestamps).
 - Argoverse right images are matched by nearest timestamp (max gap 0.27 ms).
-- Metrics: EPE, BP-{1,2,3}, D1 (> 3 px and > 5 % of GT); depth AbsRel and RMSE per
-  distance bin, with predicted depth clamped to [0.1 m, last bin edge].
+- Metrics: EPE, BP-{1,2,3}, D1 (> 3 px and > 5 % of GT), BAD{3,5,10}R10 (Argoverse:
+  > T px and > 10 % of max(GT, 1)); depth AbsRel and RMSE per distance bin, with predicted
+  depth clamped to [0.1 m, last bin edge].
 
 ### DSEC conditions
 

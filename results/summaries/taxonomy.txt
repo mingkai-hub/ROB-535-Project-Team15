@@ -1,0 +1,28 @@
+Primary category (frames):
+primary     low_light  glare_lights  reflective  thin_structures  occlusion_boundary  spurious_blob  gt_artifact  frames
+group                                                                                                                   
+Argoverse           4             0           0                8                   0              6            2      20
+DSEC day            0             0           1               10                   2              0            2      15
+DSEC dusk           3             2           0                9                   0              0            1      15
+DSEC night         12             0           0                2                   0              0            1      15
+
+Primary or secondary (frames):
+category    low_light  glare_lights  reflective  thin_structures  occlusion_boundary  spurious_blob  gt_artifact
+group                                                                                                           
+Argoverse           5             2           1                9                   2              6            4
+DSEC day            0             0           1               14                   2              0            2
+DSEC dusk          10             2           2               12                   1              0            1
+DSEC night         15             6           0                3                   0              0            1
+
+Median attributes per primary category:
+                    outlier_pct  dark_share_pct  dark_area_pct  near_bright_share_pct  near_bright_area_pct  near_edge_share_pct  near_edge_area_pct  far_share_pct  far_area_pct  models_agree_share_pct  fixed_by_alt_share_pct
+primary                                                                                                                                                                                                                          
+glare_lights               15.1             3.0            4.1                   17.5                   7.2                 22.7                13.4           49.7          42.0                    28.7                    77.4
+gt_artifact                15.9             1.3            6.5                    1.1                   1.7                 17.7                11.2           13.3          27.3                    81.5                    37.2
+low_light                  22.8             7.2            9.5                    3.6                   6.1                  6.6                 4.2           52.1          27.3                     8.8                    87.0
+occlusion_boundary          8.7             7.4           12.4                    8.4                   4.3                 64.8                19.0           24.6          25.7                    63.8                    25.3
+reflective                  9.5             1.7           14.9                    0.9                   0.7                 16.2                 7.8           46.7           5.9                    16.3                    67.7
+spurious_blob              18.0             0.0            0.0                    0.6                   0.8                 19.7                 6.4            2.4           7.9                    14.5                    69.5
+thin_structures            11.3             0.8            1.8                    1.0                   1.2                 69.6                21.4           24.8          16.6                    51.1                    34.8
+
+wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/taxonomy_primary.csv, /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/taxonomy_any.csv, /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/taxonomy_frames.csv

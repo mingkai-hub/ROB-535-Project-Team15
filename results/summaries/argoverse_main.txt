@@ -1,0 +1,20 @@
+
+## argoverse/trainval :: vitl_s1_h0_it32_stride2  (2765 frames, NVIDIA A40)
+
+ frames  runtime_med_s  peak_mem_max_gib  gt_density_pct  gt_over_max_disp_pct mask        agg   EPE    BP1    BP2    BP3     D1  BAD3R10  BAD5R10  BAD10R10
+   2765          8.919            22.927           0.885                 0.000  all     pooled 3.443 65.269 39.213 24.121 17.249   10.676    7.809     4.717
+   2765          8.919            22.927           0.885                 0.000  all frame-mean 3.485 65.656 39.707 24.452 17.546   10.970    7.999     4.797
+   2765          8.919            22.927           0.885                 0.000  obj     pooled 4.429 59.190 35.435 23.795 16.795    9.623    8.600     6.680
+   2765          8.919            22.927           0.885                 0.000  obj frame-mean 4.382 59.031 34.402 22.581 17.692   11.482    9.761     7.247
+
+Depth / distance bins (pooled, mask=all):
+
+range_m   pixels  AbsRel  RMSE_m   EPE    BP3     D1
+   0-10 20500885   0.044   3.185 3.642 30.992  5.740
+  10-25 58018912   0.098  10.099 3.468 23.123 17.361
+  25-50 35027757   0.132  14.730 3.359 22.465 22.465
+ 50-100  9435204   0.172  22.563 3.067 22.156 22.156
+100-150   854196   0.211  34.684 3.022 17.443 17.443
+150-200   123141   0.168  35.599 4.698 15.797 15.797
+
+wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/argoverse_main.csv

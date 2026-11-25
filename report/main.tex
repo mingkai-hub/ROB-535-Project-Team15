@@ -1,0 +1,360 @@
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+
+\newcommand{\pp}{\,pp}            % percentage points
+\newcommand{\secref}[1]{Sec.~\mbox{\ref{#1}}}  % keeps "IV-C" on one line
+
+\title{\LARGE \bf
+Evaluating FoundationStereo on Unseen Driving Domains:\\
+Illumination, Depth Range, and Failure Modes on DSEC and Argoverse
+}
+
+\author{Mingkai Xia, Naike Wu, Alfred Huang, and Ken Minh Han%
+\thanks{The authors are with the University of Michigan, Ann Arbor, MI, USA
+(ROB~535, Fall 2026, Team~15). Code and instructions to reproduce every number:
+\protect\url{https://github.com/mingkai-hub/ROB535-Project}}%
+}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+%-------------------------------------------------------------------------------
+\begin{abstract}
+FoundationStereo reports strong zero-shot stereo accuracy, but of its benchmarks only KITTI
+contains driving scenes. We evaluate the released checkpoints without fine-tuning on DSEC
+(day, dusk and night on one rig) and Argoverse~1.1 (LiDAR ground truth to 200\,m). Our
+pipeline reproduces the published KITTI~2015 D1 (2.83\% vs.\ 2.8\%). On DSEC, D1 grows
+from day to dusk to night (2.9\%, 4.1\%, 6.2\%); on Argoverse, BAD10R10 is five times
+KITTI's even after correcting a 7\,px label offset, and AbsRel reaches 0.21 at 100--150\,m.
+Classical SGM has 2--6$\times$ the outlier rates but degrades at night by a similar factor.
+DSEC labels fewer dark pixels, which have the highest error; re-weighting to all pixels
+within 50\,m, under a missing-at-random assumption, roughly doubles the night D1. At full
+resolution ViT-L occasionally collapses on dark scenes; a 0.75 input scale with 16
+iterations removed every collapse we reran and is 2.4--2.5$\times$ faster. Among the 65
+worst frames, failures are mostly thin structures by day, low light at night, and
+see-through fences, spurious blobs and low light on Argoverse; only 6 are mainly label
+errors.
+\end{abstract}
+
+%-------------------------------------------------------------------------------
+\section{INTRODUCTION}
+
+Stereo cameras recover metric depth at a fraction of the cost of LiDAR, which makes them an
+attractive complement for autonomous driving. FoundationStereo~\cite{wen2025foundationstereo}
+reports strong zero-shot accuracy on Middlebury~\cite{scharstein2014middlebury},
+ETH3D~\cite{schops2017eth3d} and KITTI~2012/2015~\cite{geiger2012kitti,menze2015object}.
+Only KITTI contains driving scenes, all in daylight and from one sensor rig. How well the
+released model transfers to other cameras, lighting and depth ranges, and where it fails,
+has not been measured systematically. We evaluate it without fine-tuning on
+DSEC~\cite{gehrig2021dsec} and Argoverse~1.1~\cite{chang2019argoverse}, with KITTI~2015 as
+a pipeline check. We contribute:
+\begin{itemize}
+\item a zero-shot evaluation on 13{,}202 DSEC and 2{,}765 Argoverse frames under one
+  protocol, with sequence-level bootstrap confidence intervals;
+\item a day/dusk/night comparison on one rig, and an estimate of how much the sparser
+  night ground truth of DSEC hides;
+\item error versus distance up to 200\,m, a check of the Argoverse label registration, a
+  speed/accuracy study over model size, input scale and iterations, and an SGM baseline;
+\item a failure taxonomy of the 65 worst frames, supported by measured attributes and by
+  agreement across model configurations.
+\end{itemize}
+
+%-------------------------------------------------------------------------------
+\section{RELATED WORK}
+
+\textbf{Stereo with foundation priors.} Unlike in-domain networks such as
+RAFT-Stereo~\cite{lipson2021raftstereo} and IGEV~\cite{xu2023igev},
+FoundationStereo~\cite{wen2025foundationstereo}, Stereo
+Anywhere~\cite{bartolomei2025stereoanywhere} and DEFOM-Stereo~\cite{jiang2025defom} add
+monocular priors such as Depth Anything~V2~\cite{yang2024depthanythingv2} to generalize
+zero-shot; their claims rest mainly on Middlebury, ETH3D and KITTI.
+
+\textbf{Driving stereo data.} KITTI~2012/2015~\cite{geiger2012kitti,menze2015object} are
+small daytime benchmarks (about 200 labeled training frames each);
+DrivingStereo~\cite{yang2019drivingstereo} adds weather conditions.
+DSEC~\cite{gehrig2021dsec} records frame and event stereo by day and night; its ground
+truth is accumulated LiDAR kept only where it agrees with semi-global matching
+(SGM)~\cite{hirschmuller2008sgm}, which, as its authors note, makes it sparser at night.
+Argoverse~1.1~\cite{chang2019argoverse} records 5-megapixel stereo; its stereo
+release~\cite{argoverse2021stereo} adds disparity from accumulated LiDAR up to 200\,m.
+
+\textbf{Night-time stereo.} Light sources and uninformative dark regions are known causes
+of failure~\cite{sharma2020nighttime}. The only result we found for the released
+FoundationStereo on DSEC is EventHub's~\cite{bartolomei2026eventhub} aggregate night error,
+a baseline for fine-tuning with event-stereo proxy labels, without daytime reference,
+distance breakdown or failure analysis.
+
+%-------------------------------------------------------------------------------
+\section{EVALUATION PROTOCOL}
+
+\textbf{Model.} FoundationStereo~\cite{wen2025foundationstereo} adapts the features of a
+frozen Depth Anything~V2 Vision Transformer (ViT) with a CNN side-tuning adapter and fuses
+them with stereo features into a cost volume, which attentive hybrid cost filtering
+(axial-planar 3D convolutions and a transformer along the disparity axis) regularizes; a
+convolutional GRU then refines the disparity iteratively. It is trained on about one
+million curated synthetic pairs (FSD) plus public data; the paper credits this data and
+the monocular prior for zero-shot generalization. Checkpoints with a large (ViT-L) and a
+small (ViT-S) backbone are released~\cite{nvlabs2025fscode}. Our classical baseline is
+OpenCV semi-global matching (SGBM, 3-way, block 5, 256 disparities) on eight CPU threads,
+with rejected pixels filled by the farther nearest valid disparity in the row.
+
+\textbf{Inference.} Our \emph{reference} configuration is ViT-L at native resolution with
+32 GRU iterations and a maximum disparity of 416\,px, as in~\cite{wen2025foundationstereo},
+with the official preprocessing and mixed precision on an NVIDIA A40. With an input scale
+$s<1$, the prediction is upsampled and scaled by $1/s$, so metrics use native resolution. No ground-truth disparity
+exceeds 416\,px. The reference takes 0.88, 2.85 and 8.92\,s per frame (median) and at most
+3.5, 8.0 and 22.9\,GiB on KITTI, DSEC and Argoverse, so 5-megapixel frames need no
+hierarchical (coarse-to-fine) inference.
+
+\textbf{Data.} KITTI~2015: the 200 training frames ($1242\times375$, focal length times
+baseline $fB=384$\,px\,m, LiDAR and CAD ground truth to 80\,m). DSEC: the 41 training
+sequences, every second labeled frame (5\,Hz), $1440\times1080$,
+$fB=586$\,px\,m, with the official frame-camera disparity, which spans 4.5 to 50\,m.
+\emph{Night} are the 8 sequences (3 recordings) whose mean left-image luma (8-bit gray
+value) falls below the largest gap between sequences; \emph{dusk} are 11
+sequences from two twilight recordings with street lights on, labeled by inspection since
+their brightness is day-like; the other 22 are \emph{day}. Argoverse~1.1: every second
+frame of the 59 training and validation logs (2{,}765 frames), $2464\times2056$,
+$fB=1{,}122$\,px\,m. Subsets are evenly spaced in time within each condition.
+
+\textbf{Metrics.} We report the end-point error (EPE~\cite{scharstein2002taxonomy}), D1
+(error $>3$\,px and $>5\%$ of the true disparity~\cite{menze2015object}), $n$PE (error
+$>n$\,px) and BAD10R10, the official Argoverse metric (error $>10$\,px and $>10\%$ of
+$\max(d,1)$~\cite{argoverse2021stereo}); pp denotes percentage points. Argoverse ground
+truth is noisy (adjacent LiDAR rings disagree on the road, and the labels are offset
+vertically; \secref{sec:gap}), which inflates small-threshold metrics such as D1, so we
+compare datasets with BAD10R10 and use D1 within DSEC. Depth AbsRel~\cite{eigen2014depth}, the mean of $|\hat Z-Z|/Z$ with $Z=fB/d$, is
+computed per ground-truth distance bin. As AbsRel $\approx |\Delta d|\,Z/(fB)$, depth errors
+are compared only within a dataset. Metrics are pooled over all labeled pixels.
+
+\textbf{Uncertainty.} Frames of a sequence are correlated, so we resample whole sequences
+or logs (cluster bootstrap~\cite{efron1993bootstrap}, 2{,}000 replicates, 1{,}000 for the
+coverage analysis; KITTI: frames) for 95\% percentile intervals. Differences between
+configurations are paired; differences between conditions resample both groups
+independently. We call a difference significant when its interval excludes zero, without
+multiplicity correction. DSEC sequences are cut from longer recordings, so intervals for
+condition contrasts are optimistic.
+
+%-------------------------------------------------------------------------------
+\section{RESULTS}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/qualitative.pdf}
+\caption{Qualitative results (reference configuration unless noted). Top: predicted
+disparity (turbo colormap from 0 to the 99th percentile of the frame's ground truth, red =
+near; same range in (b) and (c)). Bottom: errors on ground-truth pixels over the dimmed
+left image (blue correct, yellow D1 outlier, red also BAD10R10). (a) A typical DSEC day
+frame (61st percentile of frame D1). (b) DSEC night: the dark scene collapses to one
+smooth, wrong surface. (c) The same frame at input scale 0.75 with 16 iterations. (d) DSEC
+day: bare branches. (e) Argoverse: the LiDAR returns from a chain-link fence (red band)
+that every configuration we tried sees through.}
+\label{fig:qualitative}
+\end{figure*}
+
+\subsection{Pipeline check and domain gap}
+\label{sec:gap}
+
+\begin{table}[t]
+\caption{Zero-shot accuracy of the reference configuration, pooled over labeled pixels,
+with 95\% bootstrap intervals over sequences or logs (KITTI: frames). D1: error $>3$\,px
+and $>5\%$; BAD10R10: error $>10$\,px and $>10\%$.}
+\label{tab:main}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\input{tables/main}
+\end{table}
+
+On KITTI~2015 we obtain D1 2.83\%, matching the published 2.8\%~\cite{wen2025foundationstereo}
+(Table~\ref{tab:main}). On its SGM-filtered labels, daytime DSEC is almost as easy
+(BAD10R10 1.09\% vs.\ 0.91\%) despite a new camera, resolution and city
+(Fig.~\ref{fig:qualitative}a). Argoverse is much harder: BAD10R10 is 4.72\%, five times the
+KITTI value. Part of this is label misregistration: on the 150-frame subset, moving the
+labels down by 7\,px (chosen by leave-one-log-out cross-validation) lowers D1 from 16.9\%
+to 14.4\% ($-2.5$\pp\ [$-3.5$, $-1.6$]) and BAD10R10 from 5.11\% to 4.71\% ($-0.40$\pp\
+[$-0.49$, $-0.32$]). SGM prefers 9\,px, KITTI and DSEC within 2\,px of zero, so the offset
+lies in the labels. It closes little of the gap to KITTI; we report unshifted numbers.
+
+\subsection{Illumination}
+\label{sec:illumination}
+
+D1 grows from day to dusk to night, and the intervals of all three differences exclude
+zero (Table~\ref{tab:main}); BAD10R10 rises significantly only at night, so dusk mainly
+adds moderate errors. Dusk differs from day in more than light (two recordings; worst
+frames dominated by thin structures), so its gap may partly reflect scene content. In depth, the night$-$day AbsRel gap widens
+with distance, from about 0.01 below 20\,m (not significant) to 0.033 at 40--50\,m
+(\secref{sec:distance}).
+
+We call a frame \emph{collapsed} when its D1 exceeds 20\%: most of the dark scene becomes
+one smooth, wrong surface (Fig.~\ref{fig:qualitative}b). In the full run, 82 of 2{,}909
+night frames collapse (57 from one sequence), against none by day and one at dusk. They
+contain only 10\% of the night outliers; without them night D1 is still 5.71\%. The night
+degradation is broad, with occasional catastrophic frames on top.
+
+On the coverage subset (\secref{sec:coverage}), D1 near depth edges (predicted-disparity
+gradient above 2\,px/px, dilated by 3\,px) is about 25\% in every condition, while away from
+them it is 0.7\%, 1.5\% and 3.8\% for day, dusk and night: the illumination penalty lies
+mainly on surfaces (collapses count as surfaces). At
+night, D1 falls with brightness from 8.4\% at luma $<8$ to 3.6\% at luma 64--128, close to
+day and dusk there (2.5\%, 3.8\%; Fig.~\ref{fig:coverage}b).
+
+For the released ViT-L on DSEC night, EventHub~\cite{bartolomei2026eventhub} reports
+1PE/2PE/3PE of 30.1/14.9/10.9\% and a mean absolute error of 1.87\,px (ViT-S:
+68.4/47.7/35.8\%); we measure 26.4/10.4/6.4\% and 1.30\,px, and ViT-S matches ViT-L on our
+night subset (26.6/10.4/6.4\%). EventHub does not state its frames or resolution.
+
+\subsection{Label coverage: what the ground truth hides}
+\label{sec:coverage}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/coverage.pdf}
+\caption{DSEC label coverage on 100 frames per condition, inside the LiDAR field of view
+(FOV). Luma: 8-bit gray value of the left image; saturated pixels (luma $>250$, $<1\%$ of
+the FOV) are omitted; bands and error bars are 95\% bootstrap intervals. (a) Share of
+pixels with ground truth. (b) D1 on labeled pixels. (c) D1 on pixels predicted closer than
+50\,m, measured on labeled pixels and re-weighted to all pixels, assuming unlabeled pixels
+fail like labeled ones of the same distance, luma and stability (stability from agreement
+with the 0.75-scale run, filled, or with ViT-S, open).}
+\label{fig:coverage}
+\end{figure*}
+
+DSEC's SGM filter makes its labels sparser at night~\cite{gehrig2021dsec}; we quantify what
+this hides. On 300 frames (100 per condition) we saved the predictions of the reference, of
+ViT-L at scale 0.75 with 16 iterations, and of ViT-S, and analyzed the LiDAR field of view
+(FOV: pixels labeled in at least 5\% of the frames after 31\,px smoothing, 37\% of the
+image). There, 23.2\%, 16.2\% and 11.6\% of the pixels are labeled by day, dusk and night.
+At night, coverage falls from 13--15\% for luma above 16 to 4.7\% for the darkest pixels
+(Fig.~\ref{fig:coverage}a), which also have the highest error; by day it barely depends on
+brightness below luma 128.
+
+A pixel is \emph{unstable} when the reference and an alternative configuration (scale
+0.75, or ViT-S) differ by more than 3\,px and 5\%. Labeled unstable pixels are D1 outliers
+50--68\% of the time, stable ones 2.0--3.5\%. Unlabeled pixels predicted within 50\,m are
+three to four times more often unstable than labeled ones (night: 12.8\% vs.\ 3.8\%). We
+re-weight D1 from labeled to all FOV pixels predicted within 50\,m, in strata of predicted
+distance (0/5/10/20/30/40/50\,m), luma and stability, assuming unlabeled pixels fail like
+labeled ones of the same stratum. Night D1 rises from 5.0\% to 10.2--10.8\%, day only from
+2.0\% to 2.9--3.4\% (Fig.~\ref{fig:coverage}c; below Table~\ref{tab:main} because only
+pixels predicted within 50\,m count). The strata miss part of what makes a pixel hard
+(22--55\% of labeled outliers are unstable), so if unlabeled pixels are harder still, the
+adjusted values are conservative: the measured night gap is likely a lower bound.
+
+\subsection{Error versus distance}
+\label{sec:distance}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/distance.pdf}
+\caption{Depth AbsRel per ground-truth distance bin, at bin centers (reference
+configuration; 95\% bootstrap bands). Bin edges: KITTI 0, 10, 20, 30, 50, 80\,m; DSEC
+every 10\,m to 50\,m; Argoverse 0, 10, 25, 50, 100, 150, 200\,m.}
+\label{fig:distance}
+\end{figure}
+
+AbsRel grows with distance in every dataset (Fig.~\ref{fig:distance}) except in the last
+bin of DSEC day and dusk (40--50\,m) and of Argoverse (150--200\,m, few labels). On
+Argoverse, EPE stays at 3.0--3.6\,px up to 150\,m while AbsRel rises from 0.044 below 10\,m
+to 0.21 at 100--150\,m, where the disparity is only about 9\,px. Far-range depth is thus
+limited by errors of a few pixels, not by gross failures. KITTI's curve lies above DSEC day's, partly because its smaller $fB$ alone
+scales AbsRel by 1.5$\times$.
+
+\subsection{Speed versus accuracy}
+
+\begin{table*}[t]
+\caption{Speed/accuracy on fixed subsets (DSEC: 62 day, 38 dusk, 100 night frames;
+Argoverse: 150). Reference row: D1 and BAD10R10 in \%; other rows: paired changes in pp,
+bold if the 95\% interval excludes zero (uncorrected). DSEC time: median over 200 frames.}
+\label{tab:efficiency}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tables/efficiency}
+\end{table*}
+
+Halving the iterations to 16 saves 29--31\% of the time and changes no metric by more than
+0.1\pp\ (Table~\ref{tab:efficiency}); 8 iterations cost nothing measurable on DSEC but add
+$+0.69$\pp\ D1 and $+0.49$\pp\ BAD10R10 on full-resolution Argoverse. Scale 0.75 with 16 iterations is
+2.4--2.5$\times$ faster, needs 13.7 instead of 22.9\,GiB on Argoverse, costs
+$+0.3$--$0.4$\pp\ D1 by day and at dusk, and lowers night BAD10R10 by 0.50\pp: of the 13
+collapsed frames we reran at this setting, none stays above 20\% D1
+(Fig.~\ref{fig:qualitative}b,c). Scale 0.5 is 5.2--5.6$\times$ faster, but its D1 penalty
+grows to $+0.52$\pp\ by day and $+1.14$\pp\ at dusk. ViT-S saves only 7--13\% of the time;
+it is slightly better on daytime DSEC ($-0.19$\pp\ D1) and worse on Argoverse
+($+0.70$\pp). Among settings at least twice as fast, scale 0.75 with 16 iterations has the
+smallest D1 penalty and no BAD10R10 penalty.
+
+SGM (last row) runs about 10$\times$ faster on the CPU but has 2--6$\times$ the outlier
+rates of the reference: D1 7.5\%, 11.2\% and 13.8\% by day, dusk and night, 13.7\% on
+KITTI, 34.4\% on Argoverse. Its night D1 is 1.8$\times$ its day D1 (reference: 2.2$\times$),
+so the night degradation is not specific to the learned model. That SGM does better on
+daytime DSEC than on KITTI, while the reference scores 2.8\% on both, fits DSEC's
+SGM-filtered labels favoring SGM.
+
+\subsection{Failure taxonomy}
+\label{sec:taxonomy}
+
+\begin{table}[t]
+\caption{Primary (+ secondary) causes of the worst reference frames: 15 per DSEC
+condition by D1, 20 Argoverse frames by BAD10R10.}
+\label{tab:taxonomy}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tables/taxonomy}
+\end{table}
+
+Each worst frame (at most two per sequence, at least half the median label density) has
+a primary cause, behind most outliers, and optionally a secondary one
+(Table~\ref{tab:taxonomy}), checked against the share of outliers on dark pixels (luma
+$<16$), near light sources and near depth edges, and the share on which the ViT-S and
+0.75-scale runs agree with the reference (no instability) or are right.
+
+By day, 10 of 15 frames fail on thin structures, mostly bare winter branches
+(Fig.~\ref{fig:qualitative}d), with a median 70\% of the outliers near depth edges. At dusk thin structures still dominate, with low light
+(dark facades, motion blur) as a secondary cause in 7 frames. At night, 12 of 15 frames
+fail in low light, typically as a collapse. These are model failures, not label errors:
+the configurations agree on a median of only 5\% of their outliers and another one fixes
+94\%. Thin structures persist (day: agreement 45\%, fixed 33\%). On Argoverse, 8 of 20
+frames fail on chain-link fences that every configuration sees through while the LiDAR
+returns from the mesh (Fig.~\ref{fig:qualitative}e; agreement 68\%); a fence is an
+obstacle, so we count this as a model failure. Six show spurious near-disparity blobs, a
+full-resolution artifact other configurations largely fix (70\%); 4 fail in low light (3
+at night); 2 contain moving pedestrians with misplaced LiDAR points. Four DSEC frames show
+one-signed 3--4\,px offsets shared by ViT-L and ViT-S: suspected ground-truth errors (not
+proven, as the models share training data). Over-exposure was never a cause.
+
+%-------------------------------------------------------------------------------
+\section{STRENGTHS AND LIMITATIONS}
+
+Without fine-tuning, FoundationStereo nearly matches its KITTI accuracy on a new daytime
+rig, handles 5-megapixel images, needs only 16 iterations, and its ViT-S stays within
+0.3\pp\ D1 of ViT-L on DSEC; disagreement between configurations flags collapses and hard
+pixels without labels. Its night accuracy and full-resolution behavior, however, cannot be
+taken for granted, and imperfect labels mix model and label failures. The
+night and dusk groups come from only 3 and 2 recordings; the adjusted D1 assumes labels
+are missing at random within strata; the taxonomy has one annotator and covers only the
+worst frames; and our only baseline is classical, so we cannot tell which degradations
+other learned models share. Future work: scale disagreement as a run-time collapse detector,
+night fine-tuning with proxy labels~\cite{bartolomei2026eventhub}, learned
+baselines, and night benchmarks with dense, unfiltered ground truth.
+
+%-------------------------------------------------------------------------------
+\section{CONCLUSIONS}
+
+Zero-shot FoundationStereo reproduces its KITTI accuracy and nearly matches it on daytime
+DSEC, but error grows from day to dusk to night (as for SGM) and with distance, and DSEC's
+filtered labels likely hide part of the night degradation. The Argoverse gap survives
+correcting the label offset. A 0.75 input scale with 16 iterations is 2.4--2.5$\times$
+faster for 0.3--0.4\pp\ D1 by day and at dusk and removed every collapse we reran. Thin
+and see-through structures, low light and full-resolution blobs dominate the failures.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

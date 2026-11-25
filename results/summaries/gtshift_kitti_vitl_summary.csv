@@ -1,0 +1,2 @@
+run,dataset,axis,frames,select,EPE_at0,D1_at0,BAD10R10_at0,best_by_EPE,best_by_D1,best_by_BAD10R10,EPE_at_best,D1_at_best,BAD10R10_at_best,EPE_loso,D1_loso,BAD10R10_loso,seq_best_median,seq_best_min,seq_best_max,sequences
+vitl_s1_h0_it32,kitti2015,y,200,D1,0.8582269790538897,2.8307872115885293,0.913576911757279,0,1,2,0.8871514355730483,2.65378171894891,0.7982743637924639,0.8871514355730483,2.65378171894891,0.7982743637924639,1.0,-2,4,200

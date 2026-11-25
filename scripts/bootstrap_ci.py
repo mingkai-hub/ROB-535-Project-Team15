@@ -57,7 +57,8 @@ def run_label(config):
 def ref_matches(config, ref):
     vit, scale, iters, hiera = ref.split(":")
     return (config["vit_size"] == vit and float(config["scale"]) == float(scale)
-            and int(config["iters"]) == int(iters) and int(config["hiera"]) == int(hiera))
+            and int(config["iters"]) == int(iters) and int(config["hiera"]) == int(hiera)
+            and not config.get("gt_shift_px"))  # a run rescored with shifted labels is never the reference
 
 
 def bootstrap_stats(num, den, weights, mult):

@@ -1,0 +1,10 @@
+95% frame-bootstrap intervals (2000 replicates); diff = run - vitl_s1_h0_it32 (paired), * = interval excludes 0
+            run   metric  clusters  value     lo     hi   diff  diff_lo  diff_hi sig
+   sgm_b5_nd256       D1       200 13.735 12.463 15.074 10.904    9.723   12.194   *
+vitl_s1_h0_it32       D1       200  2.831  2.551  3.179    NaN      NaN      NaN NaN
+   sgm_b5_nd256 BAD10R10       200  5.611  4.685  6.634  4.698    3.772    5.717   *
+vitl_s1_h0_it32 BAD10R10       200  0.914  0.817  1.012    NaN      NaN      NaN NaN
+   sgm_b5_nd256      EPE       200  2.301  2.051  2.595  1.443    1.207    1.721   *
+vitl_s1_h0_it32      EPE       200  0.858  0.823  0.897    NaN      NaN      NaN NaN
+
+wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_kitti_sgm.csv

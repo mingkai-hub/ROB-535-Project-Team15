@@ -1,0 +1,2 @@
+run,dataset,axis,frames,select,EPE_at0,D1_at0,BAD10R10_at0,best_by_EPE,best_by_D1,best_by_BAD10R10,EPE_at_best,D1_at_best,BAD10R10_at_best,EPE_loso,D1_loso,BAD10R10_loso,seq_best_median,seq_best_min,seq_best_max,sequences
+vitl_s1_h0_it32_dsec_cov300,dsec,y,300,D1,1.040785567103919,3.9360911853105427,1.3926623534229556,0,0,1,1.040785567103919,3.9360911853105427,1.3926623534229556,1.040785567103919,3.9360911853105427,1.3926623534229556,0.0,-2,2,40

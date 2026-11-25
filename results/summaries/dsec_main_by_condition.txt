@@ -1,0 +1,32 @@
+note: vitl_s1_h0_it32: condition relabelled from dsec_conditions.csv for 3849 frames (day->dusk 3849)
+
+## dsec/train :: vitl_s1_h0_it32  (13202 frames, NVIDIA A40)
+
+condition  frames  runtime_med_s  peak_mem_max_gib  gt_density_pct  gt_over_max_disp_pct mask        agg   EPE    BP1    BP2   BP3    D1  BAD3R10  BAD5R10  BAD10R10
+      day    6444          2.845             8.006           9.267                 0.000  all     pooled 0.953 22.815  5.827 2.957 2.891    2.611    1.916     1.092
+      day    6444          2.845             8.006           9.267                 0.000  all frame-mean 0.973 22.878  5.923 3.065 3.000    2.722    2.017     1.174
+     dusk    3849          2.846             8.006           6.429                 0.000  all     pooled 1.027 22.901  7.457 4.127 4.054    3.768    2.564     1.320
+     dusk    3849          2.846             8.006           6.429                 0.000  all frame-mean 1.055 23.546  7.788 4.325 4.249    3.944    2.683     1.394
+    night    2909          2.846             8.006           4.657                 0.000  all     pooled 1.301 26.356 10.359 6.358 6.228    5.752    4.043     2.222
+    night    2909          2.846             8.006           4.657                 0.000  all frame-mean 1.354 27.303 10.954 6.786 6.649    6.141    4.347     2.413
+
+Depth / distance bins (pooled, mask=all):
+
+condition range_m    pixels  AbsRel  RMSE_m   EPE   BP3    D1
+      day    0-10 111636298   0.025   1.697 1.243 2.182 1.633
+      day   10-20 342420976   0.033   2.377 1.024 2.789 2.789
+      day   20-30 238181460   0.040   2.829 0.881 3.203 3.203
+      day   30-40 146119883   0.043   2.906 0.804 3.352 3.352
+      day   40-50  90276963   0.039   2.841 0.757 3.266 3.266
+     dusk    0-10  24689534   0.033   2.169 1.333 3.472 2.336
+     dusk   10-20 110808999   0.039   2.821 1.084 3.582 3.582
+     dusk   20-30 109469279   0.047   3.222 0.999 4.282 4.282
+     dusk   30-40  82500682   0.053   3.341 0.960 4.593 4.593
+     dusk   40-50  57284937   0.049   3.439 0.935 4.497 4.497
+    night    0-10  21242541   0.033   1.987 1.397 4.511 3.222
+    night   10-20  67177483   0.043   2.910 1.208 5.028 5.028
+    night   20-30  55977127   0.054   3.430 1.200 6.239 6.239
+    night   30-40  39120830   0.068   4.276 1.375 7.883 7.883
+    night   40-50  27152132   0.072   5.884 1.559 9.133 9.133
+
+wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/dsec_main_by_condition.csv

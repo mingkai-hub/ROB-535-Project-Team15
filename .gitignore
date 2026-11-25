@@ -22,3 +22,4 @@ __pycache__/
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+report/report_sources.zip

@@ -1,0 +1,12 @@
+95% frame-bootstrap intervals (2000 replicates)
+            run        metric  clusters  value    lo    hi
+vitl_s1_h0_it32            D1       200  2.831 2.551 3.179
+vitl_s1_h0_it32      BAD10R10       200  0.914 0.817 1.012
+vitl_s1_h0_it32           EPE       200  0.858 0.823 0.897
+vitl_s1_h0_it32  AbsRel_0-10m       200  0.028 0.025 0.031
+vitl_s1_h0_it32 AbsRel_10-20m       200  0.047 0.044 0.052
+vitl_s1_h0_it32 AbsRel_20-30m       200  0.077 0.073 0.081
+vitl_s1_h0_it32 AbsRel_30-50m       200  0.109 0.105 0.114
+vitl_s1_h0_it32 AbsRel_50-80m       200  0.123 0.118 0.128
+
+wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_kitti_main.csv

@@ -1,0 +1,66 @@
+key,primary,secondary,note,dataset,condition,metric,outlier_pct,gt_density_pct,mean_luma,dark_share_pct,dark_area_pct,near_bright_share_pct,near_bright_area_pct,near_edge_share_pct,near_edge_area_pct,far_share_pct,far_area_pct,models_agree_share_pct,fixed_by_alt_share_pct,group
+zurich_city_07_a/001136,gt_artifact,thin_structures,suspected GT offset on the road: moderate one-signed error (median +3.4 px) shared by ViT-L and ViT-S; bare branches,dsec,day,d1,16.32,4.99,69.73,6.16,19.46,0.00,0.00,20.24,11.31,16.31,25.35,89.35,71.93,DSEC day
+interlaken_00_d/000584,thin_structures,,bare tree branches; fence,dsec,day,d1,12.86,5.03,101.71,0.07,1.48,0.16,0.07,93.26,25.51,87.64,27.90,66.05,18.80,DSEC day
+interlaken_00_d/000588,thin_structures,,same scene as 000584,dsec,day,d1,12.71,5.50,103.08,0.08,1.55,1.04,0.31,94.05,27.33,89.27,40.19,61.73,23.77,DSEC day
+zurich_city_04_c/000308,gt_artifact,thin_structures,suspected GT offset on the left road (median +3.3 px; same sequence-level bias in ViT-S); wires and bare trees,dsec,day,d1,11.95,7.25,78.21,2.49,12.21,0.23,0.59,26.23,11.12,10.37,29.26,82.34,39.47,DSEC day
+interlaken_00_c/000104,thin_structures,,bare trees,dsec,day,d1,11.69,7.10,93.93,0.00,0.23,16.00,12.48,88.28,27.17,29.22,13.54,43.51,35.52,DSEC day
+interlaken_00_c/000100,thin_structures,,same scene as 000104,dsec,day,d1,10.74,7.58,95.06,0.01,0.03,16.45,15.80,89.62,26.24,34.61,16.55,37.81,42.55,DSEC day
+thun_00_a/000176,thin_structures,,bare trees and hedges,dsec,day,d1,9.91,5.11,80.94,14.18,30.38,0.00,0.00,71.50,17.92,8.47,5.68,58.04,30.84,DSEC day
+interlaken_00_f/001280,thin_structures,,bare trees in front of a facade,dsec,day,d1,9.78,5.73,75.67,3.45,7.71,0.00,0.00,89.32,26.24,2.55,13.41,45.03,26.00,DSEC day
+thun_00_a/000156,thin_structures,,same scene as 000176,dsec,day,d1,9.73,5.45,80.62,13.22,27.45,0.00,0.00,75.21,18.86,14.39,6.84,44.71,39.43,DSEC day
+zurich_city_04_c/000648,reflective,,"bus-shelter glass: LiDAR sees through it, the prediction follows the glass",dsec,day,d1,9.48,6.55,89.26,1.67,14.91,0.90,0.72,16.23,7.82,46.66,5.88,16.34,67.67,DSEC day
+zurich_city_06_a/000060,thin_structures,,tree crowns against a bright sky,dsec,day,d1,9.36,6.54,95.86,2.18,3.47,55.14,37.82,81.82,25.63,14.40,19.11,51.78,27.10,DSEC day
+interlaken_00_f/001284,thin_structures,,same scene as 001280,dsec,day,d1,9.26,5.63,70.98,0.81,5.36,0.00,0.00,86.63,24.74,4.07,14.96,35.16,36.18,DSEC day
+interlaken_00_e/000844,thin_structures,,bare tree,dsec,day,d1,8.89,5.10,86.51,17.17,27.95,0.44,0.17,79.05,25.72,60.25,31.12,44.01,48.87,DSEC day
+zurich_city_05_a/000668,occlusion_boundary,thin_structures,"errors along pole, trunk and hedge outlines",dsec,day,d1,8.78,5.76,81.93,9.42,16.72,15.39,7.80,71.80,16.94,4.91,9.95,57.32,23.07,DSEC day
+zurich_city_00_a/000004,occlusion_boundary,thin_structures,errors along tree and pole outlines; overhead wires,dsec,day,d1,8.68,4.71,95.27,5.47,8.10,1.45,0.78,57.70,21.11,44.22,41.51,70.21,27.48,DSEC day
+zurich_city_02_d/000940,low_light,thin_structures,dark facade behind trees takes the tree disparity; other configurations fix 80%,dsec,dusk,d1,20.61,5.03,75.64,5.43,4.89,1.72,1.49,10.93,10.74,62.74,49.54,9.17,79.66,DSEC dusk
+zurich_city_01_e/000948,glare_lights,thin_structures,lit station canopy with lamps; tree crown,dsec,dusk,d1,15.31,4.41,93.27,2.02,2.90,31.61,11.19,28.55,15.81,37.17,40.38,32.08,71.96,DSEC dusk
+zurich_city_01_e/000928,glare_lights,thin_structures,same scene as 000948,dsec,dusk,d1,14.97,3.80,88.25,3.98,5.26,3.47,3.17,16.79,10.90,62.26,43.65,25.33,82.92,DSEC dusk
+zurich_city_02_e/000416,gt_artifact,low_light,"suspected GT offset on the road (median +3.4 px, 96% of outliers shared by all configurations)",dsec,dusk,d1,14.21,4.08,76.70,0.09,0.88,0.14,0.79,15.12,12.25,5.47,40.79,95.64,48.09,DSEC dusk
+zurich_city_02_e/000720,thin_structures,low_light,bare trees; dark wall,dsec,dusk,d1,13.33,4.81,79.16,9.15,1.84,0.10,0.33,47.35,24.93,66.57,36.92,16.72,65.35,DSEC dusk
+zurich_city_02_c/001972,thin_structures,low_light,bare snowy trees; motion blur from the long exposure,dsec,dusk,d1,12.66,3.21,95.57,0.00,0.11,6.38,14.01,68.36,26.81,24.83,37.14,54.71,42.78,DSEC dusk
+zurich_city_02_c/001968,thin_structures,low_light,same scene as 001972,dsec,dusk,d1,11.29,3.87,96.07,0.01,0.37,5.96,17.43,67.16,25.15,30.70,35.45,48.95,44.73,DSEC dusk
+zurich_city_02_d/001828,thin_structures,low_light,trees; dark region under the trees,dsec,dusk,d1,11.12,4.50,65.15,12.91,3.08,4.68,6.26,35.70,14.85,47.05,32.82,44.16,54.63,DSEC dusk
+zurich_city_01_c/000408,thin_structures,,bare trees,dsec,dusk,d1,8.87,4.14,83.34,8.78,17.81,13.90,8.21,69.56,21.43,47.70,22.06,54.69,35.06,DSEC dusk
+zurich_city_01_c/000412,thin_structures,,same scene as 000408,dsec,dusk,d1,8.55,3.71,82.62,8.45,13.15,9.39,6.85,70.71,19.44,45.83,26.89,50.86,34.79,DSEC dusk
+zurich_city_01_b/000660,thin_structures,low_light,tree crown; dark vegetation,dsec,dusk,d1,8.49,5.81,82.41,23.39,20.95,2.95,3.12,36.53,10.30,73.67,53.82,58.62,51.06,DSEC dusk
+zurich_city_02_b/000076,low_light,reflective,dark facade with lit windows; street-light glare above,dsec,dusk,d1,8.17,5.89,98.27,1.58,6.81,6.52,17.96,9.89,4.15,61.98,31.21,50.09,61.85,DSEC dusk
+zurich_city_01_f/000500,thin_structures,low_light,bare trees; dark facade,dsec,dusk,d1,8.01,4.27,78.08,10.36,14.14,0.38,0.44,63.31,20.96,46.30,29.90,71.17,24.86,DSEC dusk
+zurich_city_02_a/000068,low_light,reflective,under-exposed balconies with glass railings,dsec,dusk,d1,7.90,10.74,75.11,2.72,7.28,0.10,0.45,11.62,4.19,65.60,36.08,28.35,11.83,DSEC dusk
+zurich_city_01_f/000392,thin_structures,occlusion_boundary,trees; roof edge,dsec,dusk,d1,7.52,5.41,89.72,15.26,15.54,4.70,6.51,67.34,19.84,44.93,41.73,49.20,41.75,DSEC dusk
+zurich_city_09_d/001288,low_light,glare_lights,"collapse: one smooth wrong disparity over the dark scene; street lights, lit sign; other configurations fix 95%",dsec,night,d1,63.37,2.62,27.13,10.65,10.26,3.56,3.44,1.81,3.22,23.50,14.89,0.83,94.88,DSEC night
+zurich_city_09_d/001396,low_light,glare_lights,collapse; traffic light and headlights,dsec,night,d1,58.70,2.58,24.89,9.78,11.53,14.84,9.33,1.21,2.60,52.06,30.56,1.61,95.28,DSEC night
+zurich_city_09_e/000060,low_light,glare_lights,collapse; traffic lights and lamp glare,dsec,night,d1,50.00,2.76,38.74,0.07,1.18,11.45,9.96,0.12,0.40,40.04,20.02,3.45,90.60,DSEC night
+zurich_city_09_c/000808,low_light,glare_lights,dark mid range flattened; traffic lights,dsec,night,d1,38.02,4.25,29.61,7.22,11.95,0.10,0.04,3.43,3.33,55.37,29.77,3.52,97.11,DSEC night
+zurich_city_09_e/000056,low_light,glare_lights,collapse; same scene as 09_e/000060,dsec,night,d1,36.02,2.84,38.85,0.19,0.92,16.67,10.76,0.51,0.51,60.54,21.80,3.42,80.60,DSEC night
+zurich_city_10_a/001880,low_light,,dark low wall flattened,dsec,night,d1,29.28,2.81,33.22,8.58,26.30,3.83,4.15,1.97,2.49,60.65,25.29,6.25,95.01,DSEC night
+zurich_city_10_a/001888,low_light,,same scene as 001880,dsec,night,d1,28.36,2.57,33.09,16.23,23.64,0.06,6.36,3.70,3.88,47.01,27.27,6.25,94.32,DSEC night
+zurich_city_09_c/000816,low_light,,dark facade,dsec,night,d1,27.70,4.23,28.84,18.36,9.46,1.74,2.93,4.26,4.42,92.68,42.81,3.29,96.42,DSEC night
+zurich_city_09_b/000032,low_light,glare_lights,dark building next to oncoming headlights,dsec,night,d1,22.78,3.62,26.77,24.10,12.39,16.62,15.63,10.69,7.47,81.65,36.78,11.15,93.03,DSEC night
+zurich_city_10_b/000236,low_light,thin_structures,dark facade and tree,dsec,night,d1,22.44,2.84,35.44,21.12,21.25,0.14,1.46,13.68,11.58,29.31,10.63,8.82,87.02,DSEC night
+zurich_city_10_b/000664,low_light,,dark facade and parked cars,dsec,night,d1,21.33,3.52,28.84,31.00,21.12,1.38,7.70,6.64,4.70,84.98,41.73,10.95,87.97,DSEC night
+zurich_city_09_a/000432,gt_artifact,low_light,suspected GT offset: moderate one-signed error (median -4 px) shared by all three configurations,dsec,night,d1,15.44,2.86,23.73,44.07,49.92,2.46,2.59,26.57,11.47,30.54,55.75,80.72,34.95,DSEC night
+zurich_city_09_a/000668,low_light,,dark facades,dsec,night,d1,14.87,4.68,19.47,66.34,48.00,7.96,6.07,15.96,10.55,49.89,31.85,15.91,63.05,DSEC night
+zurich_city_03_a/000688,thin_structures,low_light,dark trees and hedges,dsec,night,d1,11.27,4.08,26.10,33.25,32.22,1.62,3.44,69.59,22.56,15.02,8.91,32.76,48.22,DSEC night
+zurich_city_09_b/000316,thin_structures,low_light,branches at night,dsec,night,d1,9.87,2.88,27.83,26.99,17.72,18.43,16.14,26.94,9.78,67.81,38.80,25.85,72.04,DSEC night
+5c251c22-11b2-3278-835c-0cf3cdee3f44/315967797923838944,spurious_blob,low_light,large near blob over a lit storefront at night; other configurations fix 60%,argoverse,na,bad10r10,35.93,1.04,84.14,0.00,0.00,2.49,1.36,40.78,19.78,1.38,0.49,21.48,59.60,Argoverse
+5c251c22-11b2-3278-835c-0cf3cdee3f44/315967797124638784,low_light,thin_structures,"night street, dark trees in front of a lit storefront",argoverse,na,bad10r10,31.87,1.11,85.15,0.00,0.00,0.49,0.32,15.38,10.13,0.00,0.00,25.94,47.38,Argoverse
+15c802a9-0f0e-3c87-b516-a3fa02f1ecb0/315970756157055488,thin_structures,,"chain-link fence: LiDAR returns from the mesh, all configurations see through it",argoverse,na,bad10r10,30.04,0.65,125.11,0.00,0.00,0.00,0.00,13.56,7.90,0.00,3.19,91.17,4.83,Argoverse
+577ea60d-7cc0-34a4-a8ff-0401e5ab9c62/315967239052322672,spurious_blob,occlusion_boundary,near blob at the right border; a bush close to the right camera hides the matches,argoverse,na,bad10r10,25.29,0.80,120.75,0.00,0.00,7.30,2.56,20.98,7.89,11.20,22.51,10.48,66.55,Argoverse
+e9bb51af-1112-34c2-be3e-7ebe826649b4/315966213268988200,gt_artifact,,pedestrians crossing close to the car: LiDAR points of the moving people are misplaced,argoverse,na,bad10r10,24.23,0.75,118.62,0.00,0.00,1.94,17.73,9.71,4.72,18.02,5.32,71.11,15.01,Argoverse
+3138907e-1f8a-362f-8f3d-773f795a0d01/315968317585481264,thin_structures,reflective,chain-link construction fence in front of a glass facade,argoverse,na,bad10r10,24.14,1.13,110.92,0.00,0.00,0.20,1.56,74.26,29.87,0.00,0.00,74.41,15.74,Argoverse
+15c802a9-0f0e-3c87-b516-a3fa02f1ecb0/315970755757455520,thin_structures,,"chain-link fence, same log as ...055488",argoverse,na,bad10r10,21.29,0.72,120.83,0.00,0.00,0.00,0.04,13.27,6.94,0.01,5.45,93.06,5.94,Argoverse
+577ea60d-7cc0-34a4-a8ff-0401e5ab9c62/315967229461922368,spurious_blob,glare_lights,near blob at the right border; low sun and lens flare; other configurations fix 96%,argoverse,na,bad10r10,20.56,0.77,118.09,0.00,0.00,1.14,5.84,18.33,5.64,60.37,36.75,2.28,96.05,Argoverse
+e9bb51af-1112-34c2-be3e-7ebe826649b4/315966213668588520,gt_artifact,,"moving pedestrians, same log as ...988200",argoverse,na,bad10r10,20.01,0.77,116.04,0.00,0.00,8.33,16.76,8.86,3.72,2.69,1.05,71.29,24.62,Argoverse
+6db21fda-80cd-3f85-b4a7-0aadeb14724d/315974056424123880,thin_structures,,chain-link fence behind a parked car,argoverse,na,bad10r10,20.00,0.85,100.67,0.00,0.00,1.49,1.17,33.72,12.19,0.00,0.05,61.95,10.10,Argoverse
+6db21fda-80cd-3f85-b4a7-0aadeb14724d/315974056024523960,thin_structures,,same fence,argoverse,na,bad10r10,19.67,0.86,103.17,0.00,0.00,0.96,1.46,30.22,12.82,0.00,0.26,76.79,5.14,Argoverse
+3138907e-1f8a-362f-8f3d-773f795a0d01/315968317985082784,thin_structures,,chain-link construction fence,argoverse,na,bad10r10,19.34,1.02,100.32,0.00,0.00,0.01,0.44,76.87,28.77,0.00,0.04,46.78,18.63,Argoverse
+53037376-5303-5303-5303-553038557184/315967816904838320,low_light,glare_lights,night street; dark parked cars; tail lights,argoverse,na,bad10r10,17.07,0.74,68.48,0.00,0.00,6.97,6.59,13.62,4.90,13.82,6.31,12.17,79.21,Argoverse
+99c45b6e-6fc7-39b8-80d7-727c485fb561/315972346373200680,thin_structures,gt_artifact,chain-link fence; walking pedestrian misplaced in the LiDAR,argoverse,na,bad10r10,17.04,0.88,104.22,0.00,0.00,0.00,0.00,24.17,7.77,0.00,0.88,56.92,13.01,Argoverse
+99c45b6e-6fc7-39b8-80d7-727c485fb561/315972344375200528,thin_structures,gt_artifact,same scene,argoverse,na,bad10r10,16.95,0.82,108.78,0.00,0.00,0.00,0.00,19.59,8.09,0.00,2.84,51.10,15.94,Argoverse
+53037376-5303-5303-5303-553038557184/315967819302441712,low_light,,night street; dark parked cars,argoverse,na,bad10r10,16.68,0.75,60.73,0.00,0.00,6.34,8.44,8.16,4.33,4.13,6.43,14.18,81.73,Argoverse
+033669d3-3d6b-3d3d-bd93-7985d86653ea/315968234253538920,low_light,occlusion_boundary,dark building behind trees; gaps between trees filled,argoverse,na,bad10r10,16.59,1.14,41.04,0.02,0.12,0.02,0.05,4.82,1.74,0.00,0.00,4.59,52.78,Argoverse
+0ef28d5c-ae34-370b-99e7-6709e1c4b929/315969346758378128,spurious_blob,,near blob at the right border over a parking lot,argoverse,na,bad10r10,15.38,0.80,122.36,0.00,0.00,0.00,0.02,29.22,7.22,3.41,4.92,31.86,56.40,Argoverse
+f0826a9f-f46e-3c27-97af-87a77f7899cd/315979562733866184,spurious_blob,,near blob on the upper-right brick facade,argoverse,na,bad10r10,15.28,0.86,98.00,0.00,0.00,0.00,0.10,7.60,3.97,0.87,7.84,14.18,75.95,Argoverse
+f0826a9f-f46e-3c27-97af-87a77f7899cd/315979563133467384,spurious_blob,,same scene,argoverse,na,bad10r10,15.03,0.87,99.62,0.00,0.00,0.00,0.14,7.18,4.48,0.80,8.05,14.91,72.48,Argoverse
