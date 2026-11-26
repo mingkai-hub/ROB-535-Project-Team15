@@ -28,8 +28,10 @@ scripts/
   plot_results.py       poster / report figures from the summary CSVs
   label_coverage.py     DSEC label coverage: where ground truth is missing and what it may hide
   collapse_stats.py     collapsed frames (D1 > 20%) and whether other settings fix them
+  frame_groups.py       per-frame comparisons across settings / frame ranks quoted in the text
   failure_taxonomy.py   per-frame outlier attributes and category counts for the failure taxonomy
   report_assets.py      figures and LaTeX tables of the report, generated from the results
+  poster_assets.py      figures and LaTeX tables of the poster (poster/)
   gt_stats.py           ground-truth statistics (density, disparity range, depth histogram)
   label_dsec_conditions.py  day / dusk / night label per DSEC sequence -> configs/dsec_conditions.csv
 configs/
@@ -52,9 +54,17 @@ never in git: `envs/`, `pretrained_models/`, `third_party/FoundationStereo/`, `d
 
 ## Setup (once per team; already done on Great Lakes)
 
-All jobs are submitted from the repository root.
+All jobs are submitted from the repository root. Elsewhere than Great Lakes: set `TEAM_DIR`
+before sourcing `slurm/common.sh` (and edit its conda line), and pass your own
+`--account=... --output=$TEAM_DIR/logs/%x_%j.out` to `sbatch`, since the `#SBATCH` lines use
+the class account and our log folder. Wait for each job before the step that reads its
+output (or chain them with `sbatch --dependency=afterok:<job id>`). The exact Python
+environment is in `configs/environment.yml` (`conda env export`).
 
 ```bash
+export TEAM_DIR=/path/to/team/folder   # optional on Great Lakes (default set in slurm/common.sh)
+source slurm/common.sh                 # TEAM_DIR, DATA_DIR, OUTPUT_DIR, WEIGHTS_DIR, conda
+mkdir -p $TEAM_DIR/logs $OUTPUT_DIR/summaries
 git clone https://github.com/NVlabs/FoundationStereo.git $TEAM_DIR/third_party/FoundationStereo
 git -C $TEAM_DIR/third_party/FoundationStereo checkout 6e8806816b533e4d13ddbb95ffa907b797060a62  # version used
 sbatch slurm/setup_env.sbatch            # conda env + ViT-L / ViT-S weights (CPU job)
@@ -118,6 +128,7 @@ sbatch --job-name=fs_hiera --time=04:00:00 slurm/run_eval_multi.sbatch \
     "--dataset dsec --frames-file configs/subsets/dsec_cases.txt --hiera 1" \
     "--dataset dsec --frames-file configs/subsets/dsec_cov300.txt --hiera 1" \
     "--dataset argoverse --frames-file configs/subsets/argoverse_worst20.txt --hiera 1"
+# summaries: run after the SGM runs of "Classical baseline" below, so that Table II has its SGM row
 S=$OUTPUT_DIR/summaries
 python scripts/efficiency_table.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition \
     --csv $S/efficiency_dsec.csv > $S/efficiency_dsec.txt
@@ -134,12 +145,18 @@ mixes with the full run of the same configuration.
 S=$OUTPUT_DIR/summaries
 # 95% CIs: resample whole sequences (frames of a sequence are correlated); KITTI scenes are independent
 python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --absrel \
-    --contrast night day --contrast dusk day --contrast night dusk --csv $S/ci_dsec_main.csv   # + ci_dsec_main_contrasts.csv
-python scripts/bootstrap_ci.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --absrel --csv $S/ci_argoverse_main.csv
-python scripts/bootstrap_ci.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --cluster frame --absrel --csv $S/ci_kitti_main.csv
-python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --metrics D1 BAD10R10 EPE --csv $S/ci_dsec_all.csv
-python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition --metrics D1 BAD10R10 --absrel --csv $S/ci_efficiency_dsec.csv
-python scripts/bootstrap_ci.py $OUTPUT_DIR/argoverse_trainval/*_argoverse_eff150 --metrics D1 BAD10R10 --absrel --csv $S/ci_efficiency_argoverse.csv
+    --contrast night day --contrast dusk day --contrast night dusk --csv $S/ci_dsec_main.csv \
+    > $S/ci_dsec_main.txt   # + ci_dsec_main_contrasts.csv
+python scripts/bootstrap_ci.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --absrel --csv $S/ci_argoverse_main.csv \
+    > $S/ci_argoverse_main.txt
+python scripts/bootstrap_ci.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --cluster frame --absrel --csv $S/ci_kitti_main.csv \
+    > $S/ci_kitti_main.txt
+python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --metrics D1 BAD10R10 EPE --csv $S/ci_dsec_all.csv \
+    > $S/ci_dsec_all.txt
+python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition --metrics D1 BAD10R10 --absrel --csv $S/ci_efficiency_dsec.csv \
+    > $S/ci_efficiency_dsec.txt
+python scripts/bootstrap_ci.py $OUTPUT_DIR/argoverse_trainval/*_argoverse_eff150 --metrics D1 BAD10R10 --absrel --csv $S/ci_efficiency_argoverse.csv \
+    > $S/ci_efficiency_argoverse.txt
 python scripts/plot_results.py                      # -> $OUTPUT_DIR/figures/*.png|pdf
 
 # Case studies: pick frames from the main runs, rerun them with --save-pred, render.
@@ -147,8 +164,9 @@ python scripts/plot_results.py                      # -> $OUTPUT_DIR/figures/*.p
 # this line now would draw 48 frames instead of 32:
 # python scripts/select_cases.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --metric d1 \
 #     --worst 8 --best 4 --typical 4 --min-density 0.5 --out configs/subsets/dsec_cases
-python scripts/select_cases.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --metric bad10r10 \
-    --worst 10 --best 5 --typical 5 --min-density 0.5 --out configs/subsets/argoverse_cases
+# done once, committed (rerunning reproduces it):
+# python scripts/select_cases.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --metric bad10r10 \
+#     --worst 10 --best 5 --typical 5 --min-density 0.5 --out configs/subsets/argoverse_cases
 sbatch --job-name=fs_cases --time=01:30:00 slurm/run_eval_multi.sbatch \
     "--dataset dsec --frames-file configs/subsets/dsec_cases.txt --save-pred" \
     "--dataset dsec --frames-file configs/subsets/dsec_cases.txt --scale 0.75 --iters 16 --save-pred" \
@@ -174,11 +192,12 @@ pixels) used to compare labelled and unlabelled pixels. The failure taxonomy lab
 supported by measured outlier attributes.
 
 ```bash
-python scripts/make_subset.py --dataset dsec --per-condition 100 --out configs/subsets/dsec_cov300.txt
-python scripts/select_cases.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --metric d1 \
-    --worst 15 --best 0 --typical 0 --min-density 0.5 --out configs/subsets/dsec_worst45
-python scripts/select_cases.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --metric bad10r10 \
-    --worst 20 --best 0 --typical 0 --min-density 0.5 --out configs/subsets/argoverse_worst20
+# done once, committed (rerunning reproduces the same lists):
+# python scripts/make_subset.py --dataset dsec --per-condition 100 --out configs/subsets/dsec_cov300.txt
+# python scripts/select_cases.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --metric d1 \
+#     --worst 15 --best 0 --typical 0 --min-density 0.5 --out configs/subsets/dsec_worst45
+# python scripts/select_cases.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --metric bad10r10 \
+#     --worst 20 --best 0 --typical 0 --min-density 0.5 --out configs/subsets/argoverse_worst20
 sbatch --job-name=fs_analysis --time=02:00:00 slurm/run_eval_multi.sbatch \
     "--dataset dsec --frames-file configs/subsets/dsec_cov300.txt --save-pred" \
     "--dataset dsec --frames-file configs/subsets/dsec_cov300.txt --scale 0.75 --iters 16 --save-pred" \
@@ -187,7 +206,7 @@ sbatch --job-name=fs_analysis --time=02:00:00 slurm/run_eval_multi.sbatch \
     "--dataset argoverse --frames-file configs/subsets/argoverse_worst20.txt --save-pred"
 D=$OUTPUT_DIR/dsec_train; S=$OUTPUT_DIR/summaries
 python scripts/label_coverage.py $D/vitl_s1_h0_it32_dsec_cov300 \
-    --alt $D/vitl_s0.75_h0_it16_dsec_cov300 $D/vits_s1_h0_it32_dsec_cov300 --out $S/coverage
+    --alt $D/vitl_s0.75_h0_it16_dsec_cov300 $D/vits_s1_h0_it32_dsec_cov300 --out $S/coverage > $S/coverage.txt
 python scripts/visualize.py $D/vitl_s1_h0_it32_dsec_worst45 --frames-file configs/subsets/dsec_worst45.txt
 # the same worst frames with ViT-S and with scale 0.75 / 16 iterations: do the models agree?
 sbatch --job-name=fs_tax_alt --time=01:00:00 slurm/run_eval_multi.sbatch \
@@ -202,7 +221,7 @@ python scripts/failure_taxonomy.py attributes $A/vitl_s1_h0_it32_argoverse_worst
     --alt $A/vits_s1_h0_it32_argoverse_worst20 $A/vitl_s0.75_h0_it16_argoverse_worst20 \
     --out $S/taxonomy_attributes_argoverse.csv
 python scripts/failure_taxonomy.py summarize configs/failure_taxonomy_labels.csv \
-    --attributes $S/taxonomy_attributes_*.csv --out $S/taxonomy
+    --attributes $S/taxonomy_attributes_*.csv --out $S/taxonomy > $S/taxonomy.txt
 ```
 
 Category definitions are in the `failure_taxonomy.py` docstring; the labels are in
@@ -222,7 +241,8 @@ sbatch slurm/run_sgm.sbatch --dataset dsec --frames-file configs/subsets/dsec_ef
 sbatch slurm/run_sgm.sbatch --dataset dsec --frames-file configs/subsets/dsec_cov300.txt --save-pred
 sbatch slurm/run_sgm.sbatch --dataset argoverse --frames-file configs/subsets/argoverse_eff150.txt --save-pred
 python scripts/bootstrap_ci.py $OUTPUT_DIR/kitti2015_train/sgm_b5_nd256 $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 \
-    --cluster frame --metrics D1 BAD10R10 EPE --csv $S/ci_kitti_sgm.csv
+    --cluster frame --metrics D1 BAD10R10 EPE --csv $S/ci_kitti_sgm.csv \
+    > $S/ci_kitti_sgm.txt
 # the reference on the Argoverse subset again, now with saved predictions (same metrics as before)
 sbatch --time=01:30:00 slurm/run_eval.sbatch --dataset argoverse --frames-file configs/subsets/argoverse_eff150.txt \
     --save-pred --run-name vitl_s1_h0_it32_argoverse_eff150_pred
@@ -233,10 +253,12 @@ sbatch slurm/gt_shift.sbatch argoverse_trainval/vitl_s1_h0_it32_argoverse_eff150
 # rescore at the chosen shift (new run directory) and get paired intervals
 python scripts/gt_shift.py $A/vitl_s1_h0_it32_argoverse_eff150_pred --shifts 7 7 --write-run 7
 python scripts/bootstrap_ci.py $A/vitl_s1_h0_it32_argoverse_eff150_pred $A/vitl_s1_h0_it32_argoverse_eff150_pred_gtshift_y+7 \
-    --metrics D1 BAD10R10 EPE --absrel --csv $S/ci_gtshift_argoverse_vitl.csv
+    --metrics D1 BAD10R10 EPE --absrel --csv $S/ci_gtshift_argoverse_vitl.csv \
+    > $S/ci_gtshift_argoverse_vitl.txt
 python scripts/gt_shift.py $A/sgm_b5_nd256_argoverse_eff150 --shifts 9 9 --write-run 9
 python scripts/bootstrap_ci.py $A/sgm_b5_nd256_argoverse_eff150 $A/sgm_b5_nd256_argoverse_eff150_gtshift_y+9 \
-    --ref sgm:1:0:0 --metrics D1 BAD10R10 EPE --csv $S/ci_gtshift_argoverse_sgm.csv
+    --ref sgm:1:0:0 --metrics D1 BAD10R10 EPE --csv $S/ci_gtshift_argoverse_sgm.csv \
+    > $S/ci_gtshift_argoverse_sgm.txt
 ```
 
 ### Numbers quoted in the text
@@ -256,6 +278,13 @@ for alt in vitl_s0.75_h0_it16 vitl_s1_h1_it32; do
 done
 python scripts/summarize.py $D/vitl_s1_h0_it32_dsec_eff200 $D/vits_s1_h0_it32_dsec_eff200 --by condition \
     > $S/night_subset_vitl_vits.txt
+# Argoverse worst frames per setting (spurious blobs, low light) and the rank of the Fig. 1a frame
+A=$OUTPUT_DIR/argoverse_trainval
+python scripts/frame_groups.py compare $A/vitl_s1_h0_it32_argoverse_worst20 $A/vits_s1_h0_it32_argoverse_worst20 \
+    $A/vitl_s0.75_h0_it16_argoverse_worst20 $A/vitl_s1_h1_it32_argoverse_worst20 --metric bad10r10 \
+    --out $S/argoverse_worst20_by_setting
+python scripts/frame_groups.py percentile $D/vitl_s1_h0_it32 --keys zurich_city_11_b/001876 --metric d1 \
+    --out $S/fig1_typical_frame.txt
 ```
 
 ### Report
@@ -267,10 +296,23 @@ cd report && make                 # pdflatex + bibtex -> report/main.pdf (4 page
 
 Every number in the tables is generated; numbers quoted in the text come from the
 summary files listed above, copied to `results/summaries/` so that they can be checked
-without the cluster (regenerating the figures and tables also needs the run directories
+without the cluster (`rsync -r --checksum --exclude 'gtshift_*_frames.csv' --exclude '*.png'
+$OUTPUT_DIR/summaries/ results/summaries/`) (regenerating the figures and tables also needs the run directories
 under `$OUTPUT_DIR`). Depth RMSE per distance bin is in the `range_m` tables of
 `domain_gap_all.txt` and `dsec_main_by_condition.txt`. For submission, upload the PDF and
 the source zip built by `cd report && make dist` (`report/report_sources.zip`).
+
+### Poster
+
+```bash
+python scripts/poster_assets.py   # poster/figures/*, poster/tables/* from the same summaries and runs
+cd poster && make                 # pdflatex (two passes) -> poster/main.pdf
+```
+
+The layout follows the University of Michigan ICRA poster template (header band, three
+columns, dark centre column). It is designed at 30 x 18 in; to resize, change
+`\posterwidth` / `\posterheight` (inches) at the top of `poster/main.tex`: positions are
+fractions of the page and font sizes scale with the height.
 
 ## Data conventions
 

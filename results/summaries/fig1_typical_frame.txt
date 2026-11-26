@@ -1,0 +1,1 @@
+zurich_city_11_b/001876: frame D1 3.14%, 61.0th percentile of 6444 day frames (median 2.73%)

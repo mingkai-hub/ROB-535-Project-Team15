@@ -43,7 +43,7 @@ COLUMN_IN, TEXT_IN = 3.4, 7.0
 CASES = [
     ("dsec", "dsec_train/vitl_s1_h0_it32_dsec_cases", "zurich_city_11_b/001876", "(a) DSEC day, typical"),
     ("dsec", "dsec_train/vitl_s1_h0_it32_dsec_worst45", "zurich_city_09_d/001288", "(b) DSEC night"),
-    ("dsec", "dsec_train/vitl_s0.75_h0_it16_dsec_worst45", "zurich_city_09_d/001288", "(c) (b) at scale 0.75"),
+    ("dsec", "dsec_train/vitl_s0.75_h0_it16_dsec_worst45", "zurich_city_09_d/001288", "(c) same, scale 0.75"),
     ("dsec", "dsec_train/vitl_s1_h0_it32_dsec_worst45", "interlaken_00_d/000584", "(d) DSEC day, branches"),
     ("argoverse", "argoverse_trainval/vitl_s1_h0_it32_argoverse_worst20",
      "15c802a9-0f0e-3c87-b516-a3fa02f1ecb0/315970756157055488", "(e) Argoverse, fence"),
@@ -68,18 +68,24 @@ def report_style():
 
 
 # ----------------------------------------------------------------------------- figures
-def crop(img, top):
-    """Crop to TILE_ASPECT starting at row fraction `top` and resize to TILE_PX wide."""
+def crop(img, top, px=TILE_PX):
+    """Crop to TILE_ASPECT starting at row fraction `top` and resize to `px` wide."""
     h, w = img.shape[:2]
     keep = int(round(w / TILE_ASPECT))
     y0 = min(int(round(top * h)), h - keep)
-    return cv2.resize(img[y0:y0 + keep], (TILE_PX, int(round(TILE_PX / TILE_ASPECT))), interpolation=cv2.INTER_AREA)
+    return cv2.resize(img[y0:y0 + keep], (px, int(round(px / TILE_ASPECT))), interpolation=cv2.INTER_AREA)
 
 
-def qualitative(out_root, data_dir, path):
-    """Rows: predicted disparity (turbo, 0 to the 99th ground-truth percentile), errors over the image."""
+def qualitative(out_root, data_dir, path, width=TEXT_IN, title_fs=7, stats_fs=6, gap=0.05, title_h=0.15,
+                tile_px=TILE_PX, ink=None, face="white", titles=None):
+    """Rows: predicted disparity (turbo, 0 to the 99th ground-truth percentile), errors over the image.
+
+    width (in), font sizes (pt), tile resolution and colours are parameters so that the poster can
+    reuse the figure at a larger size on a dark background (scripts/poster_assets.py)."""
+    ink = ink or pr.INK
     datasets, columns = {}, []
-    for name, run, key, title in CASES:
+    for i, (name, run, key, title) in enumerate(CASES):
+        title = titles[i] if titles else title
         if name not in datasets:
             extra = {"conditions_csv": CONDITIONS_CSV} if name == "dsec" else {}
             datasets[name] = build_dataset(name, data_dir, "train" if name == "dsec" else "trainval", **extra)
@@ -101,29 +107,28 @@ def qualitative(out_root, data_dir, path):
         n = max(int(valid.sum()), 1)
         stats = f"D1 {100 * d1.sum() / n:.1f}%, BAD10R10 {100 * bad10.sum() / n:.1f}%"
         top = CROP_TOP[name]
-        columns.append((title, stats, [crop(disp_img, top), crop(err_img, top)]))
+        columns.append((title, stats, [crop(disp_img, top, tile_px), crop(err_img, top, tile_px)]))
         print(f"{title} {key}: {stats}")
 
-    ncol, gap = len(columns), 0.05
-    tile_w = (TEXT_IN - gap * (ncol - 1)) / ncol
+    ncol = len(columns)
+    tile_w = (width - gap * (ncol - 1)) / ncol
     tile_h = tile_w / TILE_ASPECT
-    title_h = 0.15
     rows = len(columns[0][2])
     fig_h = title_h + rows * tile_h + (rows - 1) * gap
-    fig = plt.figure(figsize=(TEXT_IN, fig_h))
+    fig = plt.figure(figsize=(width, fig_h))
     for c, (title, stats, tiles) in enumerate(columns):
-        x0 = c * (tile_w + gap) / TEXT_IN
+        x0 = c * (tile_w + gap) / width
         for r, img in enumerate(tiles):
             y0 = (fig_h - title_h - (r + 1) * tile_h - r * gap) / fig_h
-            ax = fig.add_axes([x0, y0, tile_w / TEXT_IN, tile_h / fig_h])
+            ax = fig.add_axes([x0, y0, tile_w / width, tile_h / fig_h])
             ax.imshow(img, interpolation="none")
             ax.set_axis_off()
             if r == 0:
-                ax.set_title(title, fontsize=7, loc="left", pad=2, color=pr.INK)
+                ax.set_title(title, fontsize=title_fs, loc="left", pad=title_fs / 3.5, color=ink)
             if r == rows - 1:  # error rates in a box at the bottom left of the error map
-                ax.text(0.015, 0.03, stats, transform=ax.transAxes, fontsize=6, color="white",
-                        va="bottom", bbox=dict(facecolor="black", alpha=0.75, pad=1.2, linewidth=0))
-    fig.savefig(path, dpi=300, facecolor="white")
+                ax.text(0.015, 0.03, stats, transform=ax.transAxes, fontsize=stats_fs, color="white",
+                        va="bottom", bbox=dict(facecolor="black", alpha=0.75, pad=stats_fs / 5, linewidth=0))
+    fig.savefig(path, dpi=300, facecolor=face)
     plt.close(fig)
     print(f"wrote {path}")
 
@@ -157,12 +162,11 @@ def table_main(S, path):
     ci_dsec = pd.read_csv(os.path.join(S, "ci_dsec_main.csv"))
     for cond in pr.DSEC_CONDITIONS:
         rows.append((f"DSEC {cond}", by_cond.loc[cond], metric_rows(ci_dsec, cond)))
-    rows.append(("DSEC all", gap.loc["dsec"], metric_rows(pd.read_csv(os.path.join(S, "ci_dsec_all.csv")))))
     rows.append(("Argoverse 1.1", gap.loc["argoverse"], metric_rows(pd.read_csv(os.path.join(S, "ci_argoverse_main.csv")))))
     lines = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
              r"Data & Frames & EPE (px) & D1 (\%) & BAD10R10 (\%) \\", r"\midrule"]
     for label, summary, cis in rows:
-        if label in ("DSEC all", "Argoverse 1.1"):
+        if label == "Argoverse 1.1":
             lines.append(r"\addlinespace[2pt]")
         lines.append(f"{label} & {thousands(summary['frames'])} & {cis.loc['EPE', 'value']:.2f} & "
                      f"{ci(cis.loc['D1'])} & {ci(cis.loc['BAD10R10'])} \\\\")
@@ -305,16 +309,16 @@ def main():
     os.makedirs(tab_dir, exist_ok=True)
 
     report_style()
-    pr.fig_distance(pr.load_main(args.summaries), fig_dir, figsize=(COLUMN_IN, 1.4), name="distance",
+    pr.fig_distance(pr.load_main(args.summaries), fig_dir, figsize=(COLUMN_IN, 1.15), name="distance",
                     title=False, fs=6.5, markersize=4, xlim=(4, 420), legend=False)
-    pr.fig_label_coverage(args.summaries, fig_dir, figsize=(TEXT_IN, 1.3), name="coverage", fs=6.5,
+    pr.fig_label_coverage(args.summaries, fig_dir, figsize=(TEXT_IN, 1.55), name="coverage", fs=6.5,
                           markersize=4, titles=("(a) Ground-truth coverage", "(b) D1 on labeled pixels",
                                                 "(c) Measured vs. coverage-adjusted D1"),
                           ylabels=("labeled share of FOV (%)", "D1 (%)"),
                           xlabel="left-image luma", tick_rotation=30,
                           proxy_labels=("adjusted (scale)", "adjusted (ViT-S)"),
                           legend_panel=1, legend_loc="outside right", cond_label="{}",
-                          adjusted_legend_loc="outside right", adjusted_xmax=15, width_ratios=(1, 1, 0.8))
+                          adjusted_legend_loc="outside right", adjusted_xmax=15, width_ratios=(0.9, 0.9, 1.2))
     for f in os.listdir(fig_dir):  # the report uses the PDFs only
         if f.endswith(".png"):
             os.remove(os.path.join(fig_dir, f))

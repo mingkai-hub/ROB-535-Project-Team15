@@ -104,20 +104,44 @@ def bin_mid(metric):
 
 
 def label_line_ends(ax, ends, gap_pt=10.5, near_pt=80, fontsize=8.5):
-    """Direct labels right of each line's last point, nudged apart vertically where they
-    would overlap (labels closer than near_pt horizontally keep gap_pt between them)."""
+    """Direct labels right of each line's last point. Labels that would overlap (closer than
+    near_pt horizontally and gap_pt vertically) are spread symmetrically around the mean of
+    their line ends, so each stays as close as possible to its own line; a thin leader line
+    joins a moved label to its line end."""
     ax.figure.canvas.draw()  # fix limits and transforms first
     to_pt = 72 / ax.figure.dpi
-    pts = [(ax.transData.transform((x, y)) * to_pt, x, y, text) for x, y, text in ends]
-    placed = []  # (x_pt, y_pt) of labels already placed
-    for (xp, yp), x, y, text in sorted(pts, key=lambda p: p[0][1]):
-        y_new = yp
-        for px, py in placed:
-            if abs(px - xp) < near_pt and y_new < py + gap_pt:
-                y_new = py + gap_pt
-        placed.append((xp, y_new))
-        ax.annotate(text, (x, y), xytext=(6, y_new - yp), textcoords="offset points",
-                    va="center", fontsize=fontsize, color=INK2)
+    pts = sorted([(ax.transData.transform((x, y)) * to_pt, x, y, text) for x, y, text in ends],
+                 key=lambda p: p[0][1])
+    # Groups of mutually close labels, merged until no two neighbouring groups overlap.
+    groups = [[i] for i in range(len(pts))]
+    target = [p[0][1] for p in pts]
+
+    def layout(g):
+        centre = sum(target[i] for i in g) / len(g)
+        return [centre + (k - (len(g) - 1) / 2) * gap_pt for k in range(len(g))]
+
+    merged = True
+    while merged:
+        merged = False
+        for a_, b_ in zip(groups, groups[1:]):
+            top_a, bottom_b = layout(a_)[-1], layout(b_)[0]
+            near = any(abs(pts[i][0][0] - pts[j][0][0]) < near_pt for i in a_ for j in b_)
+            if near and bottom_b - top_a < gap_pt:
+                groups[groups.index(a_)] = a_ + b_
+                groups.remove(b_)
+                merged = True
+                break
+    floor = ax.transAxes.transform((0, 0))[1] * to_pt + gap_pt / 2  # keep labels inside the axes
+    for g in groups:
+        ys = layout(g)
+        shift = max(0.0, floor - ys[0])
+        for i, y_new in zip(g, ys):
+            (xp, yp), x, y, text = pts[i]
+            dy = y_new + shift - yp
+            ax.annotate(text, (x, y), xytext=(6, dy), textcoords="offset points", va="center",
+                        fontsize=fontsize, color=INK2,
+                        arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.4, shrinkA=0, shrinkB=2)
+                        if abs(dy) > fontsize * 0.4 else None)
 
 
 def fig_distance(main, out_dir, figsize=(5.8, 3.6), name="fig_absrel_vs_distance", title=True, fs=8.5,

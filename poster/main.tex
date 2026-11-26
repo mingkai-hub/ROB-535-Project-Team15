@@ -1,0 +1,207 @@
+% ROB 535 Team 15 poster. Build: cd poster && make   (pdflatex, two passes)
+% Layout after the University of Michigan ICRA poster template: header band, three columns,
+% dark centre column with the main message. Figures and tables: python scripts/poster_assets.py
+\documentclass{article}
+
+% ---------------------------------------------------------------- poster size (inches)
+% Change these two numbers to resize. Positions are fractions of the page; font sizes and rules
+% scale with the height (design size 30 x 18 in).
+\newcommand{\posterwidth}{30}
+\newcommand{\posterheight}{18}
+
+\usepackage[paperwidth=\posterwidth in, paperheight=\posterheight in, margin=0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{sansmath}
+\sansmath
+\usepackage{xfp}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{url}
+\urlstyle{same}
+
+\definecolor{mblue}{HTML}{00274C}   % Michigan blue
+\definecolor{maize}{HTML}{FFCB05}   % Michigan maize
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{muted}{HTML}{5A5A5A}
+\definecolor{paleblue}{HTML}{C9D6E6}
+
+% Font size in points at the design height, scaled to the actual height.
+\newcommand{\psc}{\fpeval{\posterheight/18}}
+\newcommand{\fs}[1]{\fontsize{\fpeval{#1*\psc}pt}{\fpeval{#1*\psc*1.22}pt}\selectfont}
+\newcommand{\len}[1]{\fpeval{#1*\psc}pt}
+
+% Column geometry (fractions of the page width / height).
+\newcommand{\headh}{0.150}      % header band
+\newcommand{\stripeh}{0.006}    % maize stripe under the header
+\newcommand{\leftx}{0.287}      % left / centre boundary
+\newcommand{\rightx}{0.713}     % centre / right boundary
+\newcommand{\padx}{0.0125}      % horizontal padding inside a column
+\newcommand{\topy}{0.828}       % top of the column content
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\pagestyle{empty}
+
+% Section heading: bold, coloured, with a rule underneath.
+\newcommand{\sect}[2][mblue]{%
+  \par\vspace{\len{12}}{\fs{30}\bfseries\color{#1}#2\par}%
+  \vspace{\len{4}}{\color{maize}\rule{\linewidth}{\len{3}}}\par\vspace{\len{8}}}
+\newlist{pts}{itemize}{1}
+\setlist[pts]{label={\color{maize}\rule[0.18em]{0.42em}{0.42em}}, leftmargin=1.0em, labelsep=0.45em,
+  itemsep=\len{5}, topsep=0pt, parsep=0pt}
+\renewcommand{\cite}[1]{{\color{muted}[#1]}}
+\newcommand{\pp}{\,pp}
+
+% Big number with a short label, for the centre column.
+\newcommand{\stat}[2]{%
+  \begin{minipage}[t]{0.235\linewidth}\centering
+    {\fs{54}\bfseries\color{maize}#1\par}\vspace{\len{4}}
+    {\fs{19}\color{white}#2\par}
+  \end{minipage}}
+
+\begin{document}
+\fs{21}\color{ink}
+\begin{tikzpicture}[remember picture, overlay, x=\paperwidth, y=\paperheight]
+  \coordinate (O) at (current page.south west);
+  % ------------------------------------------------------------------ background
+  \fill[mblue] ($(O)+(0,1-\headh)$) rectangle ($(O)+(1,1)$);
+  \fill[maize] ($(O)+(0,1-\headh-\stripeh)$) rectangle ($(O)+(1,1-\headh)$);
+  \fill[mblue] ($(O)+(\leftx,0)$) rectangle ($(O)+(\rightx,1-\headh-\stripeh)$);
+
+  % ------------------------------------------------------------------ header
+  \node[anchor=west, inner sep=0] at ($(O)+(0.012,1-\headh/2)$)
+    {\includegraphics[height=0.122\paperheight]{img/michigan_logo.png}};
+  \node[anchor=center, align=center, inner sep=0, text width=0.74\paperwidth] at ($(O)+(0.5,1-\headh/2)$) {%
+    {\fs{54}\bfseries\color{white}Evaluating FoundationStereo on Unseen Driving Domains\par}
+    \vspace{\len{8}}
+    {\fs{32}\color{maize}Illumination, depth range and failure modes on DSEC and Argoverse\par}
+    \vspace{\len{12}}
+    {\fs{26}\color{white}Mingkai Xia, Naike Wu, Alfred Huang, Ken Minh Han\par}
+    \vspace{\len{3}}
+    {\fs{21}\color{paleblue}University of Michigan, Ann Arbor \quad$\cdot$\quad ROB 535, Fall 2026, Team 15
+      \quad$\cdot$\quad Code: \url{github.com/mingkai-hub/ROB535-Project}\par}};
+
+  % ------------------------------------------------------------------ left column
+  \node[anchor=north west, inner sep=0, text width=\fpeval{\leftx-2*\padx}\paperwidth]
+      at ($(O)+(\padx,\topy)$) {%
+    \sect{Motivation}
+    \begin{pts}
+      \item Stereo: metric depth at a fraction of LiDAR's cost.
+      \item FoundationStereo \cite{1} claims strong \emph{zero-shot} accuracy; its only driving test is daytime KITTI.
+      \item Does it hold on a new rig, at night, to 200\,m? Where does it fail?
+    \end{pts}
+
+    \sect{Setup}
+    \begin{pts}
+      \item Released ViT-L, no fine-tuning, native resolution.
+    \end{pts}
+    \vspace{\len{10}}
+    {\centering\fs{20}\setlength{\tabcolsep}{\len{7}}%
+    \begin{tabular}{@{}lrll@{}}
+      \toprule
+      Data & Frames & Labels & Conditions \\
+      \midrule
+      KITTI 2015 & 200 & to 80\,m & day (pipeline check) \\
+      DSEC \cite{2} & 13{,}202 & 4.5--50\,m & day, dusk, night \\
+      Argoverse 1.1 \cite{3} & 2{,}765 & to 200\,m & day, 5\,MP \\
+      \bottomrule
+    \end{tabular}\par}
+    \vspace{\len{10}}
+    \begin{pts}
+      \item \textbf{D1}: $>$3\,px and $>$5\%; \textbf{BAD10R10}: $>$10\,px and $>$10\%; \textbf{AbsRel}, \textbf{RMSE} per distance; 95\% intervals over sequences.
+    \end{pts}
+
+    \sect{Domain gap}
+    {\centering\fs{21}\setlength{\tabcolsep}{\len{9}}\input{tables/gap}\par}
+    \vspace{\len{10}}
+    \begin{pts}
+      \item Reproduces KITTI D1 (2.83\% vs.\ 2.8\% published).
+      \item New daytime rig almost as easy (SGM-filtered labels).
+      \item Argoverse: BAD10R10 $5\times$ KITTI's; a 7\,px label offset explains little.
+      \item Classical SGM \cite{4}: 2--6$\times$ the outliers, also worse at night.
+    \end{pts}
+
+    \vspace{\len{26}}
+    {\fs{14}\color{muted}%
+      [1] B.~Wen et al., FoundationStereo, CVPR 2025.
+      [2] M.~Gehrig et al., DSEC, RA-L 2021.
+      [3] M.-F.~Chang et al., Argoverse, CVPR 2019.
+      [4] H.~Hirschm\"uller, SGM, TPAMI 2008.\par}
+  };
+
+  % ------------------------------------------------------------------ centre column
+  \node[anchor=north west, inner sep=0, text width=\fpeval{\rightx-\leftx-2*\padx}\paperwidth]
+      at ($(O)+(\leftx+\padx,\topy+0.004)$) {%
+    {\centering\fs{38}\bfseries\color{white}Zero-shot depth transfers to a new daytime rig, but error
+      \textcolor{maize}{doubles at night}, grows with range, and sparse night labels likely
+      \textcolor{maize}{hide as much again}.\par}
+    \vspace{\len{18}}
+    \includegraphics[width=\linewidth]{figures/qualitative.pdf}\par
+    \vspace{\len{4}}
+    {\fs{17}\color{paleblue}Top: predicted disparity. Bottom: errors on labeled pixels (blue correct, yellow D1 outlier,
+      orange also BAD10R10). (b) collapses to one smooth, wrong surface.\par}
+    \vspace{\len{18}}
+    \stat{2.2$\times$}{night vs.\ day D1\\(6.2\% vs.\ 2.9\%)}\hfill
+    \stat{$\approx$2$\times$}{night D1 re-weighted\\to all pixels}\hfill
+    \stat{5$\times$}{Argoverse vs.\ KITTI\\BAD10R10}\hfill
+    \stat{$-$1.1\pp}{night D1 with\\hierarchical inference}\par
+    \vspace{\len{22}}
+    {\fs{30}\bfseries\color{maize}Speed vs.\ accuracy\par}
+    \vspace{\len{8}}
+    {\centering\fs{20}\color{white}\arrayrulecolor{paleblue}\setlength{\tabcolsep}{\len{14}}%
+      \input{tables/speed}\par}
+    \vspace{\len{6}}
+    {\fs{17}\color{paleblue}Fixed subsets (DSEC 200, Argoverse 150 frames); changes in pp vs.\ the reference;
+      \textbf{bold}: 95\% interval excludes zero. Time: median per DSEC frame on an A40.\par}
+    \vspace{\len{10}}
+    {\fs{21}\color{white}A single full-resolution pass sometimes collapses at night. \textbf{Hierarchical inference}
+      (the authors' advice for large images) or \textbf{scale 0.75 with 16 iterations} (2.4$\times$ faster)
+      removed all 13 collapses we reran.\par}
+    \vspace{\len{16}}
+    {\fs{30}\bfseries\color{maize}Take-aways\par}
+    \vspace{\len{8}}
+    {\color{white}\fs{22}%
+    \begin{pts}
+      \item Test zero-shot claims per condition: daytime KITTI hides the night drop.
+      \item Filtered labels flatter every DSEC number, most of all at night.
+      \item On large images, use hierarchical inference or downscaling.
+    \end{pts}}
+  };
+
+  % ------------------------------------------------------------------ right column
+  \node[anchor=north west, inner sep=0, text width=\fpeval{1-\rightx-2*\padx}\paperwidth]
+      at ($(O)+(\rightx+\padx,\topy)$) {%
+    \sect{What night labels hide}
+    \vspace{\len{4}}
+    \includegraphics[width=\linewidth]{figures/coverage.pdf}\par
+    \vspace{\len{14}}
+    \begin{pts}
+      \item At night, dark pixels lose labels (left): DSEC keeps LiDAR only where SGM \cite{4} agrees.
+      \item Re-weighting to all pixels within 50\,m roughly doubles night D1 (right).
+    \end{pts}
+
+    \sect{Error vs.\ distance}
+    \vspace{\len{4}}
+    \includegraphics[width=\linewidth]{figures/distance.pdf}\par
+    \vspace{\len{14}}
+    \begin{pts}
+      \item Argoverse: EPE stays at 3.0--3.6\,px, yet AbsRel reaches 0.21 and RMSE 35\,m at 100--150\,m.
+    \end{pts}
+
+    \sect{Failure modes (65 worst frames)}
+    \begin{pts}
+      \item Day, dusk: thin structures, e.g.\ bare branches (d).
+      \item Night: low light, often a collapse (b).
+      \item Argoverse: see-through fences (e), spurious blobs, low light.
+      \item Only 6 mainly show suspected label errors.
+    \end{pts}
+  };
+\end{tikzpicture}
+\end{document}

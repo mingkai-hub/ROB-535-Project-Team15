@@ -1,0 +1,8 @@
+Frame BAD10R10 (%) per run, median over the frames of each primary cause (20 frames)
+
+                 frames  vitl_s1_h0_it32_argoverse_worst20  vits_s1_h0_it32_argoverse_worst20  vitl_s0.75_h0_it16_argoverse_worst20  vitl_s1_h1_it32_argoverse_worst20
+primary                                                                                                                                                               
+gt_artifact           2                              22.12                              20.93                                 21.02                              21.38
+low_light             4                              16.87                              16.59                                  8.82                               7.80
+spurious_blob         6                              17.97                              17.17                                  7.64                               8.22
+thin_structures       8                              19.83                              21.11                                 21.36                              20.31
