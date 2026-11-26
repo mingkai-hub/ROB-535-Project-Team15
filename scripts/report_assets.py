@@ -81,7 +81,7 @@ def qualitative(out_root, data_dir, path, width=TEXT_IN, title_fs=7, stats_fs=6,
     """Rows: predicted disparity (turbo, 0 to the 99th ground-truth percentile), errors over the image.
 
     width (in), font sizes (pt), tile resolution and colours are parameters so that the poster can
-    reuse the figure at a larger size on a dark background (scripts/poster_assets.py)."""
+    reuse the figure at a larger size on its own background (scripts/poster_assets.py)."""
     ink = ink or pr.INK
     datasets, columns = {}, []
     for i, (name, run, key, title) in enumerate(CASES):

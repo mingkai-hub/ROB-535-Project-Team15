@@ -309,10 +309,11 @@ python scripts/poster_assets.py   # poster/figures/*, poster/tables/* from the s
 cd poster && make                 # pdflatex (two passes) -> poster/main.pdf
 ```
 
-The layout follows the University of Michigan ICRA poster template (header band, three
-columns, dark centre column). It is designed at 30 x 18 in; to resize, change
-`\posterwidth` / `\posterheight` (inches) at the top of `poster/main.tex`: positions are
-fractions of the page and font sizes scale with the height.
+The layout is loosely based on the University of Michigan ICRA poster template
+(Michigan-blue header band, three columns, a lightly tinted centre column with the main
+message). It is designed at 30 x 18 in; to resize, change `\posterwidth` /
+`\posterheight` (inches) at the top of `poster/main.tex`: positions are fractions of the
+page and font sizes scale with the height.
 
 ## Data conventions
 

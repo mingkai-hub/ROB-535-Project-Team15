@@ -1,6 +1,7 @@
 % ROB 535 Team 15 poster. Build: cd poster && make   (pdflatex, two passes)
-% Layout after the University of Michigan ICRA poster template: header band, three columns,
-% dark centre column with the main message. Figures and tables: python scripts/poster_assets.py
+% Layout: Michigan-blue header band, three columns, a lightly tinted centre column with the main
+% message. Figures and tables: python scripts/poster_assets.py
+\RequirePackage{fix-cm}   % scalable math symbols (x, minus) at poster font sizes
 \documentclass{article}
 
 % ---------------------------------------------------------------- poster size (inches)
@@ -31,6 +32,7 @@
 \definecolor{ink}{HTML}{1A1A1A}
 \definecolor{muted}{HTML}{5A5A5A}
 \definecolor{paleblue}{HTML}{C9D6E6}
+\definecolor{centrebg}{HTML}{F0F3F8}   % centre column; also the background of figures/qualitative.pdf
 
 % Font size in points at the design height, scaled to the actual height.
 \newcommand{\psc}{\fpeval{\posterheight/18}}
@@ -58,12 +60,14 @@
   itemsep=\len{5}, topsep=0pt, parsep=0pt}
 \renewcommand{\cite}[1]{{\color{muted}[#1]}}
 \newcommand{\pp}{\,pp}
+% Maize highlighter behind a key phrase (does not break across lines; keep phrases short).
+\newcommand{\hl}[1]{{\setlength{\fboxsep}{\len{2}}\colorbox{maize}{\vphantom{dg}#1}}}
 
 % Big number with a short label, for the centre column.
 \newcommand{\stat}[2]{%
   \begin{minipage}[t]{0.235\linewidth}\centering
-    {\fs{54}\bfseries\color{maize}#1\par}\vspace{\len{4}}
-    {\fs{19}\color{white}#2\par}
+    {\fs{54}\bfseries\boldmath\color{mblue}#1\par}\vspace{\len{4}}
+    {\fs{19}\color{muted}#2\par}
   \end{minipage}}
 
 \begin{document}
@@ -73,7 +77,7 @@
   % ------------------------------------------------------------------ background
   \fill[mblue] ($(O)+(0,1-\headh)$) rectangle ($(O)+(1,1)$);
   \fill[maize] ($(O)+(0,1-\headh-\stripeh)$) rectangle ($(O)+(1,1-\headh)$);
-  \fill[mblue] ($(O)+(\leftx,0)$) rectangle ($(O)+(\rightx,1-\headh-\stripeh)$);
+  \fill[centrebg] ($(O)+(\leftx,0)$) rectangle ($(O)+(\rightx,1-\headh-\stripeh)$);
 
   % ------------------------------------------------------------------ header
   \node[anchor=west, inner sep=0] at ($(O)+(0.012,1-\headh/2)$)
@@ -139,13 +143,13 @@
   % ------------------------------------------------------------------ centre column
   \node[anchor=north west, inner sep=0, text width=\fpeval{\rightx-\leftx-2*\padx}\paperwidth]
       at ($(O)+(\leftx+\padx,\topy+0.004)$) {%
-    {\centering\fs{38}\bfseries\color{white}Zero-shot depth transfers to a new daytime rig, but error
-      \textcolor{maize}{doubles at night}, grows with range, and sparse night labels likely
-      \textcolor{maize}{hide as much again}.\par}
+    {\centering\fs{38}\bfseries\color{mblue}Zero-shot depth transfers to a new daytime rig, but error
+      \hl{doubles at night}, grows with range, and sparse night labels likely
+      \hl{hide as much again}.\par}
     \vspace{\len{18}}
     \includegraphics[width=\linewidth]{figures/qualitative.pdf}\par
     \vspace{\len{4}}
-    {\fs{17}\color{paleblue}Top: predicted disparity. Bottom: errors on labeled pixels (blue correct, yellow D1 outlier,
+    {\fs{17}\color{muted}Top: predicted disparity. Bottom: errors on labeled pixels (blue correct, yellow D1 outlier,
       orange also BAD10R10). (b) collapses to one smooth, wrong surface.\par}
     \vspace{\len{18}}
     \stat{2.2$\times$}{night vs.\ day D1\\(6.2\% vs.\ 2.9\%)}\hfill
@@ -153,21 +157,21 @@
     \stat{5$\times$}{Argoverse vs.\ KITTI\\BAD10R10}\hfill
     \stat{$-$1.1\pp}{night D1 with\\hierarchical inference}\par
     \vspace{\len{22}}
-    {\fs{30}\bfseries\color{maize}Speed vs.\ accuracy\par}
+    {\fs{30}\bfseries\color{mblue}Speed vs.\ accuracy\par}
     \vspace{\len{8}}
-    {\centering\fs{20}\color{white}\arrayrulecolor{paleblue}\setlength{\tabcolsep}{\len{14}}%
+    {\centering\fs{20}\setlength{\tabcolsep}{\len{14}}%
       \input{tables/speed}\par}
     \vspace{\len{6}}
-    {\fs{17}\color{paleblue}Fixed subsets (DSEC 200, Argoverse 150 frames); changes in pp vs.\ the reference;
+    {\fs{17}\color{muted}Fixed subsets (DSEC 200, Argoverse 150 frames); changes in pp vs.\ the reference;
       \textbf{bold}: 95\% interval excludes zero. Time: median per DSEC frame on an A40.\par}
     \vspace{\len{10}}
-    {\fs{21}\color{white}A single full-resolution pass sometimes collapses at night. \textbf{Hierarchical inference}
+    {\fs{21}A single full-resolution pass sometimes collapses at night. \textbf{Hierarchical inference}
       (the authors' advice for large images) or \textbf{scale 0.75 with 16 iterations} (2.4$\times$ faster)
       removed all 13 collapses we reran.\par}
     \vspace{\len{16}}
-    {\fs{30}\bfseries\color{maize}Take-aways\par}
+    {\fs{30}\bfseries\color{mblue}Take-aways\par}
     \vspace{\len{8}}
-    {\color{white}\fs{22}%
+    {\fs{22}%
     \begin{pts}
       \item Test zero-shot claims per condition: daytime KITTI hides the night drop.
       \item Filtered labels flatter every DSEC number, most of all at night.

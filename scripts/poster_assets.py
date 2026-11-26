@@ -6,7 +6,7 @@ with poster-sized fonts; if the poster size changes, the LaTeX scales them with 
 they need not be regenerated unless the column proportions change.
 
 Outputs:
-  poster/figures/qualitative.pdf   Fig. 1 of the report, white titles on the dark centre column
+  poster/figures/qualitative.pdf   Fig. 1 of the report, on the tinted centre-column background
   poster/figures/coverage.pdf      label coverage by brightness and coverage-adjusted D1
   poster/figures/distance.pdf      depth AbsRel per distance bin
   poster/tables/gap.tex            zero-shot accuracy per dataset / condition
@@ -34,7 +34,7 @@ import plot_results as pr  # noqa: E402
 import report_assets as ra  # noqa: E402
 from summarize import load_run  # noqa: E402
 
-MICHIGAN_BLUE = "#00274C"
+CENTRE_BG = "#F0F3F8"   # centre-column tint, must match \definecolor{centrebg} in poster/main.tex
 CENTRE_W = 12.0   # usable width of the centre column (in) at the design size
 SIDE_W = 7.9      # usable width of a side column (in)
 
@@ -189,9 +189,9 @@ def main():
             os.remove(os.path.join(fig_dir, f))
     if not args.skip_qualitative:
         ra.qualitative(args.out_root, args.data_dir, os.path.join(fig_dir, "qualitative.pdf"), width=CENTRE_W,
-                       title_fs=16, stats_fs=11, gap=0.08, title_h=0.36, tile_px=720, ink="white",
-                       face=MICHIGAN_BLUE, titles=("(a) DSEC day", "(b) DSEC night", "(c) (b), scale 0.75",
-                                                   "(d) day, branches", "(e) Argoverse, fence"))
+                       title_fs=16, stats_fs=11, gap=0.08, title_h=0.36, tile_px=720,
+                       face=CENTRE_BG, titles=("(a) DSEC day", "(b) DSEC night", "(c) (b), scale 0.75",
+                                               "(d) day, branches", "(e) Argoverse, fence"))
     table_gap(args.summaries, os.path.join(tab_dir, "gap.tex"))
     table_speed(args.summaries, args.out_root, os.path.join(tab_dir, "speed.tex"))
 
