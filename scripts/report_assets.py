@@ -48,7 +48,7 @@ CASES = [
     ("argoverse", "argoverse_trainval/vitl_s1_h0_it32_argoverse_worst20",
      "15c802a9-0f0e-3c87-b516-a3fa02f1ecb0/315970756157055488", "(e) Argoverse, fence"),
 ]
-TILE_ASPECT = 1.9  # width / height; crops sky and the bottom margin
+TILE_ASPECT = 2.1  # width / height; crops sky and the bottom margin
 TILE_PX = 420      # tile width in pixels, about 300 dpi at the printed width
 CROP_TOP = {"dsec": 0.12, "argoverse": 0.2}  # first kept row, as a fraction of the image height
 GROW_PX = {"dsec": 5, "argoverse": 11}        # enlarge sparse ground truth so it survives downscaling
@@ -62,7 +62,9 @@ def report_style():
     plt.rcParams.update({"figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
                          "font.size": 7, "axes.labelsize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5,
                          "axes.linewidth": 0.6, "grid.linewidth": 0.4, "lines.linewidth": 1.2,
-                         "xtick.major.width": 0.6, "ytick.major.width": 0.6})
+                         "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+                         "savefig.pad_inches": 0.02,  # tight crop: the page budget is full
+                         "pdf.fonttype": 42})  # TrueType instead of Type 3 fonts in the PDFs
 
 
 # ----------------------------------------------------------------------------- figures
@@ -200,10 +202,12 @@ def table_datasets(S, out_root, path):
     write(path, lines)
 
 
-EFF_ROWS = [("vitl", 1.0, 32, "ViT-L, 1.0, 32 (ref.)"), ("vitl", 1.0, 16, "ViT-L, 1.0, 16"),
-            ("vitl", 1.0, 8, "ViT-L, 1.0, 8"), ("vitl", 0.75, 16, "ViT-L, 0.75, 16"),
-            ("vitl", 0.5, 16, "ViT-L, 0.5, 16"), ("vits", 1.0, 32, "ViT-S, 1.0, 32"),
-            ("sgm", 1.0, 0, "SGM (CPU, 8 threads)")]  # classical baseline, scripts/run_sgm.py
+# (vit, scale, iterations, hierarchical, label); rows missing from the summaries are skipped.
+EFF_ROWS = [("vitl", 1.0, 32, 0, "ViT-L, 1.0, 32 (ref.)"), ("vitl", 1.0, 16, 0, "ViT-L, 1.0, 16"),
+            ("vitl", 1.0, 8, 0, "ViT-L, 1.0, 8"), ("vitl", 1.0, 32, 1, "ViT-L, 1.0, 32, hierarchical"),
+            ("vitl", 0.75, 16, 0, "ViT-L, 0.75, 16"), ("vitl", 0.5, 16, 0, "ViT-L, 0.5, 16"),
+            ("vits", 1.0, 32, 0, "ViT-S, 1.0, 32"),
+            ("sgm", 1.0, 0, 0, "SGM (CPU, 8 threads)")]  # classical baseline, scripts/run_sgm.py
 EFF_GROUPS = [("dsec", "day"), ("dsec", "dusk"), ("dsec", "night"), ("argoverse", None)]
 
 
@@ -214,29 +218,33 @@ def table_efficiency(S, out_root, path):
         cis = pd.read_csv(os.path.join(S, f"ci_efficiency_{name}.csv"))
         data[name] = (eff, cis)
 
-    def lookup(name, cond, vit, scale, iters):
+    def lookup(name, cond, vit, scale, iters, hiera):
         eff, cis = data[name]
-        e = eff[(eff["vit"] == vit) & (eff["scale"] == scale) & (eff["iters"] == iters)]
+        e = eff[(eff["vit"] == vit) & (eff["scale"] == scale) & (eff["iters"] == iters) & (eff["hiera"] == hiera)]
         c = cis[cis["run"] == e["run"].iloc[0]]
         if cond is not None:
             e, c = e[e["condition"] == cond], c[c["condition"] == cond]
         return e.iloc[0], c.set_index("metric")
 
     lines = [r"\begin{tabular}{@{}lrrr@{\hspace{10pt}}rrrr@{\hspace{10pt}}rrrr@{}}", r"\toprule",
-             r" & \multicolumn{2}{c}{s / frame} & GiB & \multicolumn{4}{c}{$\Delta$D1 (pp)} & "
+             r" & \multicolumn{2}{c}{time (s)} & GiB & \multicolumn{4}{c}{$\Delta$D1 (pp)} & "
              r"\multicolumn{4}{c}{$\Delta$BAD10R10 (pp)} \\",
              r"\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(lr){5-8}\cmidrule(l){9-12}",
              r"ViT, scale, iterations & DSEC & Argo & Argo & day & dusk & night & Argo & day & dusk & night & Argo \\",
              r"\midrule"]
-    for vit, scale, iters, label in EFF_ROWS:
-        e_dsec, _ = lookup("dsec", "day", vit, scale, iters)
-        e_argo, _ = lookup("argoverse", None, vit, scale, iters)
+    for vit, scale, iters, hiera, label in EFF_ROWS:
+        if not all(((d[0]["vit"] == vit) & (d[0]["scale"] == scale) & (d[0]["iters"] == iters)
+                    & (d[0]["hiera"] == hiera)).any() for d in data.values()):
+            print(f"skipped Table row {label}: not in the efficiency summaries")
+            continue
+        e_dsec, _ = lookup("dsec", "day", vit, scale, iters, hiera)
+        e_argo, _ = lookup("argoverse", None, vit, scale, iters, hiera)
         _, frames = load_run(os.path.join(out_root, "dsec_train", e_dsec["run"]))  # median over all conditions
         gib = "--" if vit == "sgm" else f"{e_argo['peak_mem_max_gib']:.1f}"  # SGM runs on the CPU
         cells = [label, f"{frames['runtime_s'].median():.2f}", f"{e_argo['runtime_med_s']:.2f}", gib]
         for metric in ("D1", "BAD10R10"):
             for name, cond in EFF_GROUPS:
-                e, c = lookup(name, cond, vit, scale, iters)
+                e, c = lookup(name, cond, vit, scale, iters, hiera)
                 if pd.isna(c.loc[metric, "diff"]):  # the reference run: absolute value
                     cells.append(f"\\textit{{{e[metric]:.2f}}}")
                 else:
@@ -244,7 +252,7 @@ def table_efficiency(S, out_root, path):
                     s = "0.00" if abs(d["diff"]) < 0.005 else f"{d['diff']:+.2f}".replace("-", "$-$")
                     cells.append(f"\\textbf{{{s}}}" if d["diff_lo"] > 0 or d["diff_hi"] < 0 else s)
         lines.append(" & ".join(cells) + r" \\")
-        if (vit, scale, iters) in (("vitl", 1.0, 32), ("vits", 1.0, 32)):
+        if (vit, scale, iters, hiera) in (("vitl", 1.0, 32, 0), ("vits", 1.0, 32, 0)):
             lines.append(r"\midrule")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write(path, lines)
@@ -272,8 +280,8 @@ def table_taxonomy(S, path):
             cells.append((str(n) if n else "--") + (f" (+{extra})" if extra else ""))
         if any(c != "--" for c in cells):
             lines.append(f"{label} & " + " & ".join(cells) + r" \\")
-    lines += [r"\midrule", "Frames & " + " & ".join(str(int(primary.loc[g].sum())) for g, _ in TAX_GROUPS) + r" \\",
-              r"\bottomrule", r"\end{tabular}"]
+    # Frame counts per group (15 / 15 / 15 / 20) are in the caption, which saves a row.
+    lines += [r"\bottomrule", r"\end{tabular}"]
     write(path, lines)
 
 
@@ -297,17 +305,16 @@ def main():
     os.makedirs(tab_dir, exist_ok=True)
 
     report_style()
-    pr.fig_distance(pr.load_main(args.summaries), fig_dir, figsize=(COLUMN_IN, 1.6), name="distance",
+    pr.fig_distance(pr.load_main(args.summaries), fig_dir, figsize=(COLUMN_IN, 1.4), name="distance",
                     title=False, fs=6.5, markersize=4, xlim=(4, 420), legend=False)
-    pr.fig_label_coverage(args.summaries, fig_dir, figsize=(TEXT_IN, 1.5), name="coverage", fs=6.5,
+    pr.fig_label_coverage(args.summaries, fig_dir, figsize=(TEXT_IN, 1.3), name="coverage", fs=6.5,
                           markersize=4, titles=("(a) Ground-truth coverage", "(b) D1 on labeled pixels",
                                                 "(c) Measured vs. coverage-adjusted D1"),
                           ylabels=("labeled share of FOV (%)", "D1 (%)"),
                           xlabel="left-image luma", tick_rotation=30,
-                          proxy_labels=("adjusted (scale proxy)", "adjusted (ViT-S proxy)"),
-                          legend_panel=0, legend_loc="upper center", legend_headroom=1.6,
-                          legend_ncol=3, cond_label="{}",
-                          adjusted_legend_loc="upper right", adjusted_xmax=27)
+                          proxy_labels=("adjusted (scale)", "adjusted (ViT-S)"),
+                          legend_panel=1, legend_loc="outside right", cond_label="{}",
+                          adjusted_legend_loc="outside right", adjusted_xmax=15, width_ratios=(1, 1, 0.8))
     for f in os.listdir(fig_dir):  # the report uses the PDFs only
         if f.endswith(".png"):
             os.remove(os.path.join(fig_dir, f))

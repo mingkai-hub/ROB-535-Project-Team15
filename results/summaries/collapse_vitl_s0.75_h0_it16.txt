@@ -1,0 +1,28 @@
+note: vitl_s1_h0_it32: condition relabelled from dsec_conditions.csv for 3849 frames (day->dusk 3849)
+## vitl_s1_h0_it32: frames with D1 > 20%
+day       0 of  6444 frames; 0.0% of the outliers; D1 2.89% -> 2.89% without them
+dusk      1 of  3849 frames; most in zurich_city_02_d (1); 0.1% of the outliers; D1 4.05% -> 4.05% without them
+night    82 of  2909 frames; most in zurich_city_09_d (57); 10.1% of the outliers; D1 6.23% -> 5.71% without them
+note: vitl_s1_h0_it32_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vitl_s0.75_h0_it16_dsec_eff200: condition relabelled from dsec_conditions.csv for 38 frames (day->dusk 38)
+note: vitl_s1_h0_it32_dsec_cases: condition relabelled from dsec_conditions.csv for 9 frames (day->dusk 9)
+note: vitl_s0.75_h0_it16_dsec_cases: condition relabelled from dsec_conditions.csv for 9 frames (day->dusk 9)
+
+## reruns: 458 distinct frames from 4 run pairs (vitl_s0.75_h0_it16_dsec_cases, vitl_s0.75_h0_it16_dsec_cov300, vitl_s0.75_h0_it16_dsec_eff200, vitl_s0.75_h0_it16_dsec_worst45)
+collapsed under the reference: 13 ({'night': 12, 'dusk': 1}); at or below 20% after the rerun: 13; highest D1 after the rerun: 19.54%
+                        condition     D1  D1_alt
+key                                             
+zurich_city_09_d/001288     night  63.37    4.97
+zurich_city_09_d/001396     night  58.70    6.06
+zurich_city_09_e/000060     night  50.00   19.54
+zurich_city_09_c/000808     night  38.02    3.73
+zurich_city_09_e/000056     night  36.02   12.38
+zurich_city_10_a/001880     night  29.28    3.32
+zurich_city_10_a/001888     night  28.36    3.26
+zurich_city_09_c/000816     night  27.70    3.66
+zurich_city_10_a/001872     night  25.96    7.04
+zurich_city_09_b/000032     night  22.78    5.99
+zurich_city_10_b/000236     night  22.44    6.01
+zurich_city_10_b/000664     night  21.33    5.57
+zurich_city_02_d/000940      dusk  20.61   11.92
+new collapses (reference <= 20%, rerun > 20%): 0 of 445 frames

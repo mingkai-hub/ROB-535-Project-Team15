@@ -10,6 +10,7 @@ vitl_s0.75_h0_it32_argoverse_eff150              D1        59 16.569 14.057 19.4
    vitl_s1_h0_it16_argoverse_eff150              D1        59 16.989 14.332 19.863  0.099   -0.001    0.245    
    vitl_s1_h0_it32_argoverse_eff150              D1        59 16.890 14.256 19.745    NaN      NaN      NaN NaN
     vitl_s1_h0_it8_argoverse_eff150              D1        59 17.581 14.739 20.617  0.691    0.267    1.176   *
+   vitl_s1_h1_it32_argoverse_eff150              D1        59 16.612 14.083 19.381 -0.278   -0.570   -0.020   *
  vits_s0.5_h0_it16_argoverse_eff150              D1        59 16.836 14.373 19.594 -0.054   -1.252    0.830    
  vits_s0.5_h0_it32_argoverse_eff150              D1        59 16.769 14.299 19.519 -0.121   -1.329    0.768    
   vits_s0.5_h0_it8_argoverse_eff150              D1        59 16.913 14.449 19.685  0.023   -1.179    0.912    
@@ -29,6 +30,7 @@ vitl_s0.75_h0_it32_argoverse_eff150        BAD10R10        59  4.888  4.283  5.5
    vitl_s1_h0_it16_argoverse_eff150        BAD10R10        59  5.157  4.288  6.124  0.047   -0.030    0.135    
    vitl_s1_h0_it32_argoverse_eff150        BAD10R10        59  5.110  4.282  6.030    NaN      NaN      NaN NaN
     vitl_s1_h0_it8_argoverse_eff150        BAD10R10        59  5.601  4.481  6.877  0.490    0.108    1.011   *
+   vitl_s1_h1_it32_argoverse_eff150        BAD10R10        59  4.770  4.145  5.436 -0.340   -0.689   -0.052   *
  vits_s0.5_h0_it16_argoverse_eff150        BAD10R10        59  5.167  4.685  5.664  0.057   -0.767    0.727    
  vits_s0.5_h0_it32_argoverse_eff150        BAD10R10        59  5.159  4.677  5.655  0.048   -0.767    0.718    
   vits_s0.5_h0_it8_argoverse_eff150        BAD10R10        59  5.152  4.671  5.651  0.041   -0.778    0.706    
@@ -48,6 +50,7 @@ vitl_s0.75_h0_it32_argoverse_eff150    AbsRel_0-10m        59  0.057  0.034  0.0
    vitl_s1_h0_it16_argoverse_eff150    AbsRel_0-10m        59  0.054  0.035  0.078  0.000   -0.001    0.001    
    vitl_s1_h0_it32_argoverse_eff150    AbsRel_0-10m        59  0.054  0.035  0.077    NaN      NaN      NaN NaN
     vitl_s1_h0_it8_argoverse_eff150    AbsRel_0-10m        59  0.057  0.036  0.082  0.002   -0.001    0.006    
+   vitl_s1_h1_it32_argoverse_eff150    AbsRel_0-10m        59  0.057  0.036  0.082  0.003    0.000    0.006   *
  vits_s0.5_h0_it16_argoverse_eff150    AbsRel_0-10m        59  0.063  0.038  0.095  0.009    0.001    0.020   *
  vits_s0.5_h0_it32_argoverse_eff150    AbsRel_0-10m        59  0.063  0.038  0.095  0.009    0.001    0.020   *
   vits_s0.5_h0_it8_argoverse_eff150    AbsRel_0-10m        59  0.063  0.038  0.095  0.009    0.001    0.020   *
@@ -67,6 +70,7 @@ vitl_s0.75_h0_it32_argoverse_eff150   AbsRel_10-25m        59  0.109  0.090  0.1
    vitl_s1_h0_it16_argoverse_eff150   AbsRel_10-25m        59  0.100  0.082  0.123 -0.000   -0.000    0.000    
    vitl_s1_h0_it32_argoverse_eff150   AbsRel_10-25m        59  0.100  0.082  0.123    NaN      NaN      NaN NaN
     vitl_s1_h0_it8_argoverse_eff150   AbsRel_10-25m        59  0.102  0.084  0.124  0.002    0.000    0.004   *
+   vitl_s1_h1_it32_argoverse_eff150   AbsRel_10-25m        59  0.105  0.087  0.129  0.006    0.003    0.009   *
  vits_s0.5_h0_it16_argoverse_eff150   AbsRel_10-25m        59  0.118  0.098  0.141  0.018    0.012    0.024   *
  vits_s0.5_h0_it32_argoverse_eff150   AbsRel_10-25m        59  0.117  0.098  0.141  0.018    0.012    0.024   *
   vits_s0.5_h0_it8_argoverse_eff150   AbsRel_10-25m        59  0.118  0.098  0.141  0.018    0.012    0.024   *
@@ -86,6 +90,7 @@ vitl_s0.75_h0_it32_argoverse_eff150   AbsRel_25-50m        59  0.143  0.125  0.1
    vitl_s1_h0_it16_argoverse_eff150   AbsRel_25-50m        59  0.140  0.121  0.160  0.000   -0.000    0.001    
    vitl_s1_h0_it32_argoverse_eff150   AbsRel_25-50m        59  0.140  0.121  0.160    NaN      NaN      NaN NaN
     vitl_s1_h0_it8_argoverse_eff150   AbsRel_25-50m        59  0.140  0.122  0.161  0.001   -0.001    0.003    
+   vitl_s1_h1_it32_argoverse_eff150   AbsRel_25-50m        59  0.139  0.121  0.160 -0.000   -0.006    0.004    
  vits_s0.5_h0_it16_argoverse_eff150   AbsRel_25-50m        59  0.153  0.133  0.174  0.013    0.006    0.019   *
  vits_s0.5_h0_it32_argoverse_eff150   AbsRel_25-50m        59  0.152  0.133  0.174  0.013    0.006    0.018   *
   vits_s0.5_h0_it8_argoverse_eff150   AbsRel_25-50m        59  0.153  0.133  0.174  0.013    0.006    0.019   *
@@ -105,6 +110,7 @@ vitl_s0.75_h0_it32_argoverse_eff150  AbsRel_50-100m        59  0.168  0.150  0.1
    vitl_s1_h0_it16_argoverse_eff150  AbsRel_50-100m        59  0.175  0.153  0.199  0.002   -0.000    0.005    
    vitl_s1_h0_it32_argoverse_eff150  AbsRel_50-100m        59  0.173  0.152  0.196    NaN      NaN      NaN NaN
     vitl_s1_h0_it8_argoverse_eff150  AbsRel_50-100m        59  0.178  0.154  0.205  0.005   -0.000    0.013    
+   vitl_s1_h1_it32_argoverse_eff150  AbsRel_50-100m        59  0.169  0.150  0.189 -0.005   -0.013    0.001    
  vits_s0.5_h0_it16_argoverse_eff150  AbsRel_50-100m        59  0.167  0.148  0.189 -0.006   -0.022    0.005    
  vits_s0.5_h0_it32_argoverse_eff150  AbsRel_50-100m        59  0.167  0.148  0.189 -0.006   -0.022    0.005    
   vits_s0.5_h0_it8_argoverse_eff150  AbsRel_50-100m        59  0.167  0.148  0.189 -0.006   -0.022    0.005    
@@ -124,6 +130,7 @@ vitl_s0.75_h0_it32_argoverse_eff150 AbsRel_100-150m        59  0.205  0.176  0.2
    vitl_s1_h0_it16_argoverse_eff150 AbsRel_100-150m        59  0.216  0.184  0.253  0.000   -0.000    0.001    
    vitl_s1_h0_it32_argoverse_eff150 AbsRel_100-150m        59  0.216  0.183  0.253    NaN      NaN      NaN NaN
     vitl_s1_h0_it8_argoverse_eff150 AbsRel_100-150m        59  0.216  0.184  0.254  0.000   -0.001    0.002    
+   vitl_s1_h1_it32_argoverse_eff150 AbsRel_100-150m        59  0.215  0.183  0.251 -0.001   -0.004    0.002    
  vits_s0.5_h0_it16_argoverse_eff150 AbsRel_100-150m        59  0.201  0.172  0.234 -0.015   -0.042    0.001    
  vits_s0.5_h0_it32_argoverse_eff150 AbsRel_100-150m        59  0.201  0.171  0.234 -0.015   -0.043    0.001    
   vits_s0.5_h0_it8_argoverse_eff150 AbsRel_100-150m        59  0.201  0.172  0.234 -0.015   -0.042    0.001    
@@ -143,6 +150,7 @@ vitl_s0.75_h0_it32_argoverse_eff150 AbsRel_150-200m        59  0.165  0.145  0.1
    vitl_s1_h0_it16_argoverse_eff150 AbsRel_150-200m        59  0.171  0.147  0.197 -0.000   -0.001    0.000    
    vitl_s1_h0_it32_argoverse_eff150 AbsRel_150-200m        59  0.171  0.147  0.198    NaN      NaN      NaN NaN
     vitl_s1_h0_it8_argoverse_eff150 AbsRel_150-200m        59  0.171  0.147  0.197 -0.000   -0.001    0.000    
+   vitl_s1_h1_it32_argoverse_eff150 AbsRel_150-200m        59  0.170  0.147  0.195 -0.001   -0.003    0.000    
  vits_s0.5_h0_it16_argoverse_eff150 AbsRel_150-200m        59  0.165  0.146  0.187 -0.006   -0.015    0.001    
  vits_s0.5_h0_it32_argoverse_eff150 AbsRel_150-200m        59  0.165  0.146  0.187 -0.006   -0.015    0.001    
   vits_s0.5_h0_it8_argoverse_eff150 AbsRel_150-200m        59  0.166  0.147  0.188 -0.005   -0.013    0.002    

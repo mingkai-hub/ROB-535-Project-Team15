@@ -252,7 +252,9 @@ def main():
         near = near.groupby("sequence").sum(numeric_only=True).reindex(cseqs, fill_value=0)
         ncol = lambda c: near[c].to_numpy(float)  # noqa: E731
         for k, alt in enumerate(alt_names):
-            add(cond, "unstable_lab_pct", "all", "<50m", alt, 100 * ratio(w, col(f"u{k}_lab"), col("n_lab")), len(cseqs))
+            # Labelled and unlabelled pixels on the same footing: both predicted closer than 50 m.
+            add(cond, "unstable_lab_pct", "all", "<50m", alt, 100 * ratio(w, ncol(f"u{k}_lab"), ncol("n_lab")),
+                len(cseqs))
             add(cond, "unstable_unlab_pct", "all", "<50m", alt,
                 100 * ratio(w, ncol(f"u{k}_unlab_near"), ncol("n_unlab_near")), len(cseqs))
             add(cond, "d1_given_unstable_pct", "all", "all", alt,

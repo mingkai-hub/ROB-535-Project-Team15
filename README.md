@@ -27,6 +27,7 @@ scripts/
   select_cases.py       worst / best / typical frames for case studies -> --frames-file
   plot_results.py       poster / report figures from the summary CSVs
   label_coverage.py     DSEC label coverage: where ground truth is missing and what it may hide
+  collapse_stats.py     collapsed frames (D1 > 20%) and whether other settings fix them
   failure_taxonomy.py   per-frame outlier attributes and category counts for the failure taxonomy
   report_assets.py      figures and LaTeX tables of the report, generated from the results
   gt_stats.py           ground-truth statistics (density, disparity range, depth histogram)
@@ -89,24 +90,39 @@ python scripts/visualize.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --worst 
 ```
 
 Other configurations use `--scale`, `--iters`, `--ckpt 11-33-40` (ViT-S) or `--hiera 1`
-(hierarchical inference; not used in the report).
+(hierarchical inference, which the FoundationStereo authors suggest for images over
+1000 px; one row of the speed / accuracy table).
 
 `visualize.py` needs a run made with `--save-pred`; figures go to `<run dir>/vis/`.
 
 ### Speed / accuracy study
 
-ViT-S and ViT-L x input scale {0.5, 0.75, 1} x GRU iterations {8, 16, 32} on fixed frame
-subsets (DSEC: 100 night + 100 daytime frames, the latter drawn before dusk was split off,
-so 62 day + 38 dusk; Argoverse: 150 frames of the stride-2 main run), one GPU job per
-dataset so that runtimes are measured on the same GPU:
+ViT-S and ViT-L x input scale {0.5, 0.75, 1} x GRU iterations {8, 16, 32}, plus ViT-L with
+hierarchical inference, on fixed frame subsets (DSEC: 100 night + 100 daytime frames, the
+latter drawn before dusk was split off, so 62 day + 38 dusk; Argoverse: 150 frames of the
+stride-2 main run), one GPU job per dataset so that runtimes are measured on the same GPU.
+The frame lists are committed; do not redraw them (with three DSEC conditions,
+`--per-condition 100` would now give 300 frames):
 
 ```bash
-python scripts/make_subset.py --dataset dsec --per-condition 100 --out configs/subsets/dsec_eff200.txt
-python scripts/make_subset.py --dataset argoverse --stride 2 --count 150 --out configs/subsets/argoverse_eff150.txt
+# done once, lists committed:
+# python scripts/make_subset.py --dataset dsec --per-condition 100 --out configs/subsets/dsec_eff200.txt   (day/night labels then)
+# python scripts/make_subset.py --dataset argoverse --stride 2 --count 150 --out configs/subsets/argoverse_eff150.txt
 bash slurm/submit_efficiency.sh dsec configs/subsets/dsec_eff200.txt --time=04:00:00
 bash slurm/submit_efficiency.sh argoverse configs/subsets/argoverse_eff150.txt
-python scripts/efficiency_table.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition
-python scripts/efficiency_table.py $OUTPUT_DIR/argoverse_trainval/*_argoverse_eff150
+# hierarchical inference (Table II) on the same subsets and on the frames of the collapse / blob analyses
+sbatch --job-name=fs_hiera --time=04:00:00 slurm/run_eval_multi.sbatch \
+    "--dataset dsec --frames-file configs/subsets/dsec_eff200.txt --hiera 1" \
+    "--dataset argoverse --frames-file configs/subsets/argoverse_eff150.txt --hiera 1" \
+    "--dataset dsec --frames-file configs/subsets/dsec_worst45.txt --hiera 1" \
+    "--dataset dsec --frames-file configs/subsets/dsec_cases.txt --hiera 1" \
+    "--dataset dsec --frames-file configs/subsets/dsec_cov300.txt --hiera 1" \
+    "--dataset argoverse --frames-file configs/subsets/argoverse_worst20.txt --hiera 1"
+S=$OUTPUT_DIR/summaries
+python scripts/efficiency_table.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition \
+    --csv $S/efficiency_dsec.csv > $S/efficiency_dsec.txt
+python scripts/efficiency_table.py $OUTPUT_DIR/argoverse_trainval/*_argoverse_eff150 \
+    --csv $S/efficiency_argoverse.csv > $S/efficiency_argoverse.txt
 ```
 
 A run on a `--frames-file` subset is named after the file (`..._dsec_eff200`), so it never
@@ -126,9 +142,11 @@ python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by conditi
 python scripts/bootstrap_ci.py $OUTPUT_DIR/argoverse_trainval/*_argoverse_eff150 --metrics D1 BAD10R10 --absrel --csv $S/ci_efficiency_argoverse.csv
 python scripts/plot_results.py                      # -> $OUTPUT_DIR/figures/*.png|pdf
 
-# Case studies: pick frames from the main runs, rerun them with --save-pred, render
-python scripts/select_cases.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --metric d1 \
-    --worst 8 --best 4 --typical 4 --min-density 0.5 --out configs/subsets/dsec_cases
+# Case studies: pick frames from the main runs, rerun them with --save-pred, render.
+# dsec_cases was drawn once with the earlier day / night labels and is committed; rerunning
+# this line now would draw 48 frames instead of 32:
+# python scripts/select_cases.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition --metric d1 \
+#     --worst 8 --best 4 --typical 4 --min-density 0.5 --out configs/subsets/dsec_cases
 python scripts/select_cases.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --metric bad10r10 \
     --worst 10 --best 5 --typical 5 --min-density 0.5 --out configs/subsets/argoverse_cases
 sbatch --job-name=fs_cases --time=01:30:00 slurm/run_eval_multi.sbatch \
@@ -194,7 +212,7 @@ Category definitions are in the `failure_taxonomy.py` docstring; the labels are 
 
 SGM (OpenCV SGBM, CPU) on the frames of the GPU runs; the `*_dsec_eff200` /
 `*_argoverse_eff150` globs of the speed / accuracy commands above then include it as one
-more run (Table III of the report). The registration check moves the ground truth by
+more run (Table II of the report). The registration check moves the ground truth by
 -30..30 px against saved predictions; KITTI and DSEC are the controls.
 
 ```bash
@@ -221,6 +239,25 @@ python scripts/bootstrap_ci.py $A/sgm_b5_nd256_argoverse_eff150 $A/sgm_b5_nd256_
     --ref sgm:1:0:0 --metrics D1 BAD10R10 EPE --csv $S/ci_gtshift_argoverse_sgm.csv
 ```
 
+### Numbers quoted in the text
+
+Collapsed frames (frame D1 above 20%) in the full DSEC run, and what happens to them when
+the same frames are rerun at scale 0.75 / 16 iterations or with hierarchical inference;
+ViT-L vs. ViT-S on the 100 night frames of the speed subset (nPE, EPE):
+
+```bash
+D=$OUTPUT_DIR/dsec_train; S=$OUTPUT_DIR/summaries
+for alt in vitl_s0.75_h0_it16 vitl_s1_h1_it32; do
+  pairs=""
+  for sub in dsec_eff200 dsec_cov300 dsec_worst45 dsec_cases; do
+    pairs="$pairs $D/vitl_s1_h0_it32_$sub:$D/${alt}_$sub"
+  done
+  python scripts/collapse_stats.py $D/vitl_s1_h0_it32 --pairs $pairs --out $S/collapse_${alt}
+done
+python scripts/summarize.py $D/vitl_s1_h0_it32_dsec_eff200 $D/vits_s1_h0_it32_dsec_eff200 --by condition \
+    > $S/night_subset_vitl_vits.txt
+```
+
 ### Report
 
 ```bash
@@ -231,9 +268,9 @@ cd report && make                 # pdflatex + bibtex -> report/main.pdf (4 page
 Every number in the tables is generated; numbers quoted in the text come from the
 summary files listed above, copied to `results/summaries/` so that they can be checked
 without the cluster (regenerating the figures and tables also needs the run directories
-under `$OUTPUT_DIR`). For submission, upload the PDF and a zip of the whole
-`report/` folder (main.tex needs `tables/`, `figures/`, `refs.bib`, `ieeeconf.cls` and
-`IEEEtran.bst`).
+under `$OUTPUT_DIR`). Depth RMSE per distance bin is in the `range_m` tables of
+`domain_gap_all.txt` and `dsec_main_by_condition.txt`. For submission, upload the PDF and
+the source zip built by `cd report && make dist` (`report/report_sources.zip`).
 
 ## Data conventions
 

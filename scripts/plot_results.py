@@ -226,7 +226,7 @@ def fig_label_coverage(summaries, out_dir, figsize=(13, 3.6), name="fig_label_co
                        xlabel="image brightness (left-image luma; saturated 250+ omitted)", tick_rotation=0,
                        proxy_labels=("adjusted, scale-disagreement proxy", "adjusted, ViT-S-disagreement proxy"),
                        legend_panel=0, legend_loc="upper right", legend_headroom=1.0, adjusted_legend_loc="upper right",
-                       adjusted_xmax=None, legend_ncol=1, cond_label="DSEC {}"):
+                       adjusted_xmax=None, legend_ncol=1, cond_label="DSEC {}", width_ratios=(1, 1, 1.05)):
     """Coverage and D1 vs. brightness per DSEC condition; measured vs. coverage-adjusted D1."""
     path = os.path.join(summaries, "coverage_summary.csv")
     if not os.path.exists(path):
@@ -235,7 +235,7 @@ def fig_label_coverage(summaries, out_dir, figsize=(13, 3.6), name="fig_label_co
     t = pd.read_csv(path, keep_default_na=False, na_values=[""])
     colors = {d[2]: d[3] for d in DATASETS if d[2]}
     markers = {d[2]: d[4] for d in DATASETS if d[2]}
-    fig, axes = plt.subplots(1, 3, figsize=figsize, gridspec_kw={"width_ratios": [1, 1, 1.05]})
+    fig, axes = plt.subplots(1, 3, figsize=figsize, gridspec_kw={"width_ratios": list(width_ratios)})
     for ax, quantity, ylabel, title in zip(axes, ("coverage_pct", "d1_pct"), ylabels, titles):
         # Saturated pixels (250+) are < 1% of the field of view in every condition: omitted.
         q = t[(t["factor"] == "luma") & (t["quantity"] == quantity) & (t["bin"] != "250+")]
@@ -253,9 +253,14 @@ def fig_label_coverage(summaries, out_dir, figsize=(13, 3.6), name="fig_label_co
         ax.set_ylim(0, None)
         ax.set_title(title, loc="left", fontsize=fs + 1.5, color=INK)
     legend_ax = axes[legend_panel]
-    legend_ax.set_ylim(0, legend_ax.get_ylim()[1] * legend_headroom)  # room for the legend above the data
-    legend_ax.legend(handles=axes[0].get_legend_handles_labels()[0], loc=legend_loc, fontsize=fs,
-                     ncol=legend_ncol, handlelength=1.5, columnspacing=1.0)
+    handles = axes[0].get_legend_handles_labels()[0]
+    if legend_loc == "outside right":  # beside the panel, so the axis ranges fit the data
+        legend_ax.legend(handles=handles, loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=fs,
+                         ncol=legend_ncol, handlelength=1.5, frameon=False, borderaxespad=0)
+    else:
+        legend_ax.set_ylim(0, legend_ax.get_ylim()[1] * legend_headroom)  # room for the legend above the data
+        legend_ax.legend(handles=handles, loc=legend_loc, fontsize=fs, ncol=legend_ncol, handlelength=1.5,
+                         columnspacing=1.0)
 
     ax = axes[2]
     q = t[t["factor"] == "all"]
@@ -271,14 +276,18 @@ def fig_label_coverage(summaries, out_dir, figsize=(13, 3.6), name="fig_label_co
                     ecolor=edge, elinewidth=1, capsize=markersize / 3)
         ax.scatter(sel["value"], y, marker=marker, s=markersize ** 2, facecolor=face, edgecolor=edge,
                    linewidth=markersize / 5, zorder=3, label=label)
-    ax.set_yticks(y0, [f"DSEC {c}" for c in DSEC_CONDITIONS])
+    ax.set_yticks(y0, [cond_label.format(c) for c in DSEC_CONDITIONS])
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="y", visible=False)
     ax.set_xlim(0, adjusted_xmax)  # adjusted_xmax: room for the legend beside the rows
     ax.set_xlabel("D1 (%), pixels predicted closer than 50 m")
     ax.set_title(titles[2], loc="left", fontsize=fs + 1.5, color=INK)
-    # Framed, so that its markers are not read as data points next to the rows.
-    ax.legend(loc=adjusted_legend_loc, fontsize=fs - 0.5, frameon=True, edgecolor=AXIS, framealpha=1, fancybox=False)
+    if adjusted_legend_loc == "outside right":
+        ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=fs, frameon=False, borderaxespad=0,
+                  handletextpad=0.3)
+    else:  # framed, so that its markers are not read as data points next to the rows
+        ax.legend(loc=adjusted_legend_loc, fontsize=fs - 0.5, frameon=True, edgecolor=AXIS, framealpha=1,
+                  fancybox=False)
     fig.tight_layout()
     save(fig, out_dir, name)
 
