@@ -77,11 +77,12 @@ def crop(img, top, px=TILE_PX):
 
 
 def qualitative(out_root, data_dir, path, width=TEXT_IN, title_fs=7, stats_fs=6, gap=0.05, title_h=0.15,
-                tile_px=TILE_PX, ink=None, face="white", titles=None):
+                tile_px=TILE_PX, ink=None, face="white", titles=None, stats_fmt=None, stats_weight="normal"):
     """Rows: predicted disparity (turbo, 0 to the 99th ground-truth percentile), errors over the image.
 
     width (in), font sizes (pt), tile resolution and colours are parameters so that the poster can
-    reuse the figure at a larger size on its own background (scripts/poster_assets.py)."""
+    reuse the figure at a larger size on its own background (scripts/poster_assets.py);
+    stats_fmt(d1_pct, bad10r10_pct) -> str replaces the per-tile label."""
     ink = ink or pr.INK
     datasets, columns = {}, []
     for i, (name, run, key, title) in enumerate(CASES):
@@ -105,10 +106,11 @@ def qualitative(out_root, data_dir, path, width=TEXT_IN, title_fs=7, stats_fs=6,
             err_img[grow(m)] = ERROR_COLORS[c]
         disp_img = cv2.cvtColor(colorize(pred, vmax), cv2.COLOR_BGR2RGB)
         n = max(int(valid.sum()), 1)
-        stats = f"D1 {100 * d1.sum() / n:.1f}%, BAD10R10 {100 * bad10.sum() / n:.1f}%"
+        d1_pct, bad10_pct = 100 * d1.sum() / n, 100 * bad10.sum() / n
+        stats = stats_fmt(d1_pct, bad10_pct) if stats_fmt else f"D1 {d1_pct:.1f}%, BAD10R10 {bad10_pct:.1f}%"
         top = CROP_TOP[name]
         columns.append((title, stats, [crop(disp_img, top, tile_px), crop(err_img, top, tile_px)]))
-        print(f"{title} {key}: {stats}")
+        print(f"{title} {key}: D1 {d1_pct:.1f}%, BAD10R10 {bad10_pct:.1f}%")
 
     ncol = len(columns)
     tile_w = (width - gap * (ncol - 1)) / ncol
@@ -126,7 +128,7 @@ def qualitative(out_root, data_dir, path, width=TEXT_IN, title_fs=7, stats_fs=6,
             if r == 0:
                 ax.set_title(title, fontsize=title_fs, loc="left", pad=title_fs / 3.5, color=ink)
             if r == rows - 1:  # error rates in a box at the bottom left of the error map
-                ax.text(0.015, 0.03, stats, transform=ax.transAxes, fontsize=stats_fs, color="white",
+                ax.text(0.015, 0.03, stats, transform=ax.transAxes, fontsize=stats_fs, color="white", fontweight=stats_weight,
                         va="bottom", bbox=dict(facecolor="black", alpha=0.75, pad=stats_fs / 5, linewidth=0))
     fig.savefig(path, dpi=300, facecolor=face)
     plt.close(fig)

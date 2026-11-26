@@ -2,15 +2,18 @@
 """Figures and LaTeX tables of the poster (poster/), from the same summaries and runs as the report.
 
 The poster is designed at 30 x 18 in (poster/main.tex). Figures are made at their printed size
-with poster-sized fonts; if the poster size changes, the LaTeX scales them with the page, so
-they need not be regenerated unless the column proportions change.
+with poster-sized fonts (Nimbus Sans, the poster's Helvetica; labels 20 pt, ticks 18 pt); if the
+poster size changes, the LaTeX scales them with the page, so they need not be regenerated unless
+the column proportions change. Figures are saved at a fixed size (no tight bounding box), so equal
+font sizes print equally large.
 
 Outputs:
   poster/figures/qualitative.pdf   Fig. 1 of the report, on the tinted centre-column background
-  poster/figures/coverage.pdf      label coverage by brightness and coverage-adjusted D1
-  poster/figures/distance.pdf      depth AbsRel per distance bin
-  poster/tables/gap.tex            zero-shot accuracy per dataset / condition
-  poster/tables/speed.tex          speed / accuracy settings (paired changes vs. the reference)
+  poster/figures/speed.pdf         speed / accuracy settings: time and paired changes vs. the reference
+  poster/figures/coverage.pdf      label coverage by brightness; measured vs. coverage-adjusted D1
+  poster/figures/distance.pdf      relative depth error (AbsRel) per distance bin
+  poster/figures/failures.pdf      primary cause of the worst frames per group
+  poster/tables/gap.tex            data and zero-shot accuracy per dataset / condition
 
 Example:
   python scripts/poster_assets.py            # needs $OUTPUT_DIR and $DATA_DIR (source slurm/common.sh)
@@ -21,10 +24,12 @@ import os
 import sys
 
 import matplotlib
+import numpy as np
 import pandas as pd
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
@@ -35,73 +40,174 @@ import report_assets as ra  # noqa: E402
 from summarize import load_run  # noqa: E402
 
 CENTRE_BG = "#F0F3F8"   # centre-column tint, must match \definecolor{centrebg} in poster/main.tex
+MBLUE = "#00274C"       # Michigan blue (poster navy)
+MAIZE = "#FFCB05"       # Michigan maize
+MAIZE_PALE = "#FFEFB0"  # row highlight
+REF_GREY = "#7d7c78"    # references and baselines: KITTI, measured D1, SGM
+ORANGE = "#d55e00"      # error / adjusted error (same hue as BAD10R10 in the error maps)
 CENTRE_W = 12.0   # usable width of the centre column (in) at the design size
 SIDE_W = 7.9      # usable width of a side column (in)
+FS = 20           # label size (pt) at print; body text is 21 pt
+FS_TICK = 18
 
 
 def poster_style():
     pr.style()
     plt.rcParams.update({"figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
-                         "font.size": 16, "axes.labelsize": 16, "xtick.labelsize": 15, "ytick.labelsize": 15,
-                         "axes.linewidth": 1.2, "grid.linewidth": 0.8, "lines.linewidth": 2.6,
+                         "font.family": "Nimbus Sans", "font.size": FS, "axes.labelsize": FS,
+                         "xtick.labelsize": FS_TICK, "ytick.labelsize": FS_TICK, "legend.fontsize": FS - 1,
+                         "axes.linewidth": 1.2, "grid.linewidth": 0.8, "lines.linewidth": 2.8,
                          "xtick.major.width": 1.2, "ytick.major.width": 1.2, "xtick.major.size": 5,
-                         "ytick.major.size": 5, "savefig.pad_inches": 0.03, "pdf.fonttype": 42})
+                         "ytick.major.size": 5, "pdf.fonttype": 42})
 
 
-def fig_coverage(S, fig_dir, figsize=(SIDE_W, 3.2), fs=16, ms=10):
+def save(fig, fig_dir, name):
+    path = os.path.join(fig_dir, f"{name}.pdf")
+    fig.savefig(path)
+    plt.close(fig)
+    print(f"wrote {path}")
+
+
+# ----------------------------------------------------------------------------- right column
+def fig_coverage(S, fig_dir, figsize=(SIDE_W, 3.3), ms=11):
     """Two panels: labelled share of the LiDAR FOV by brightness; measured vs. coverage-adjusted D1.
 
-    A poster-sized subset of the report's Fig. 2 (plot_results.fig_label_coverage), same data."""
-    import numpy as np
+    A poster-sized subset of the report's Fig. 2 (plot_results.fig_label_coverage), same data. The
+    adjusted D1 is the mean of the two stability proxies (scale 0.75, ViT-S); its bar spans both
+    95% intervals."""
     t = pd.read_csv(os.path.join(S, "coverage_summary.csv"), keep_default_na=False, na_values=[""])
     colors = {d[2]: d[3] for d in pr.DATASETS if d[2]}
     markers = {d[2]: d[4] for d in pr.DATASETS if d[2]}
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=figsize, gridspec_kw={"width_ratios": [1.15, 1]})
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=figsize, gridspec_kw={"width_ratios": [1.2, 1]})
     q = t[(t["factor"] == "luma") & (t["quantity"] == "coverage_pct") & (t["bin"] != "250+")]
     bins = list(dict.fromkeys(q["bin"]))
     x = np.arange(len(bins))
     for cond in pr.DSEC_CONDITIONS:
         d = q[q["condition"] == cond].set_index("bin").loc[bins]
         ax.fill_between(x, d["lo"], d["hi"], color=colors[cond], alpha=0.15, linewidth=0)
-        ax.plot(x, d["value"], color=colors[cond], marker=markers[cond], markeredgecolor=pr.SURFACE,
+        ax.plot(x, d["value"], color=colors[cond], marker=markers[cond], markeredgecolor="white",
                 markeredgewidth=ms / 5, markersize=ms, label=cond)
-    ax.set_xticks(x, [b.split("-")[0] for b in bins])  # bins start at 0, 8, 16, ...: short, unrotated
-    ax.set_xlabel("left-image luma (bin start)")
-    ax.set_ylabel("labeled (%)")
-    ax.set_ylim(0, None)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=3, frameon=False, fontsize=fs - 1,
-              handlelength=1.6, columnspacing=1.0, borderaxespad=0)
+    ax.set_xticks(x, [b.split("-")[0] for b in bins])  # doubling bins starting at 0, 8, 16, ...
+    ax.set_xlabel("image brightness (0–255)")
+    ax.set_ylabel("labeled pixels (%)")
+    ax.set_ylim(0, 30)
+    ax.set_yticks([0, 10, 20, 30])
+    ax.legend(loc="lower left", bbox_to_anchor=(-0.04, 1.02), ncol=3, frameon=False, fontsize=FS_TICK,
+              handlelength=1.5, handletextpad=0.3, columnspacing=0.6, borderaxespad=0)
 
     q = t[t["factor"] == "all"]
-    rows = [("measured", "d1_measured_lt50m_pct", None, "o", pr.INK2, pr.INK2),
-            ("adjusted (scale)", "d1_adjusted_lt50m_pct", "vitl_s0.75_it16", "D", "#eb6834", "#eb6834"),
-            ("adjusted (ViT-S)", "d1_adjusted_lt50m_pct", "vits_s1_it32", "s", "#eb6834", pr.SURFACE)]
-    y0 = np.arange(len(pr.DSEC_CONDITIONS))[::-1]
-    for k, (label, quantity, alt, marker, edge, face) in enumerate(rows):
-        sel = q[q["quantity"] == quantity]
-        sel = sel[sel["alt"] == (alt or sel["alt"].iloc[0])].set_index("condition").loc[list(pr.DSEC_CONDITIONS)]
-        y = y0 + (1 - k) * 0.24
-        bx.errorbar(sel["value"], y, xerr=[sel["value"] - sel["lo"], sel["hi"] - sel["value"]], fmt="none",
-                    ecolor=edge, elinewidth=1.6, capsize=ms / 3)
-        bx.scatter(sel["value"], y, marker=marker, s=ms ** 2, facecolor=face, edgecolor=edge, linewidth=ms / 5,
-                   zorder=3, label=label)
-    bx.set_yticks(y0, list(pr.DSEC_CONDITIONS))
+    conds = list(pr.DSEC_CONDITIONS)
+    y0 = np.arange(len(conds))[::-1].astype(float)
+    for y, cond in zip(y0, conds):
+        c = q[q["condition"] == cond]
+        meas = c[c["quantity"] == "d1_measured_lt50m_pct"].iloc[0]
+        adj = c[c["quantity"] == "d1_adjusted_lt50m_pct"]
+        a, a_lo, a_hi = adj["value"].mean(), adj["lo"].min(), adj["hi"].max()
+        bx.plot([meas["value"], a], [y, y], color=pr.AXIS, lw=4, zorder=1, solid_capstyle="butt")
+        bx.errorbar(meas["value"], y, xerr=[[meas["value"] - meas["lo"]], [meas["hi"] - meas["value"]]],
+                    fmt="none", ecolor=REF_GREY, elinewidth=1.8, capsize=ms / 3, zorder=2)
+        bx.errorbar(a, y, xerr=[[a - a_lo], [a_hi - a]], fmt="none", ecolor=ORANGE, elinewidth=1.8,
+                    capsize=ms / 3, zorder=2)
+        bx.scatter(meas["value"], y, marker="o", s=ms ** 2, color=REF_GREY, edgecolor="white", linewidth=1.5, zorder=3)
+        bx.scatter(a, y, marker="D", s=ms ** 2, color=ORANGE, edgecolor="white", linewidth=1.5, zorder=3)
+        bx.text(a_hi + 0.5, y, f"×{a / meas['value']:.1f}", va="center", ha="left", color=pr.INK,
+                fontsize=FS, fontweight="bold" if cond == "night" else "normal")
+    bx.set_yticks(y0, conds)
     bx.tick_params(axis="y", length=0)
     bx.grid(axis="y", visible=False)
-    bx.set_xlim(0, 15)
-    bx.set_ylim(-1.05, 2.55)
-    bx.set_xlabel("D1 (%), predicted < 50 m")
-    # Direct labels on the night row instead of a legend (filled / open markers: see the poster text).
-    night = q[(q["condition"] == "night")]
-    meas = night[night["quantity"] == "d1_measured_lt50m_pct"]["value"].iloc[0]
-    adj = night[(night["quantity"] == "d1_adjusted_lt50m_pct")]["value"].mean()
-    bx.text(meas + 1.0, -0.5, "measured", ha="right", va="top", fontsize=fs - 1, color=pr.INK2)
-    bx.text(adj - 1.5, -0.5, "adjusted", ha="left", va="top", fontsize=fs - 1, color="#c4501f")
-    fig.tight_layout(w_pad=3.0)
-    path = os.path.join(fig_dir, "coverage.pdf")
-    fig.savefig(path)
-    plt.close(fig)
-    print(f"wrote {path}")
+    bx.set_xlim(0, 17)
+    bx.set_xticks([0, 5, 10, 15])
+    bx.set_ylim(-0.6, 2.6)
+    bx.set_xlabel("D1 (%), within 50 m")
+    handles = [Line2D([], [], ls="none", marker="o", ms=ms, color=REF_GREY, label="labeled"),
+               Line2D([], [], ls="none", marker="D", ms=ms * 0.9, color=ORANGE, label="all (est.)")]
+    bx.legend(handles=handles, loc="lower right", bbox_to_anchor=(1.02, 1.02), ncol=2, frameon=False,
+              fontsize=FS_TICK, handletextpad=0.1, columnspacing=0.6, borderaxespad=0)
+    fig.tight_layout(pad=0.2, w_pad=2.0)
+    save(fig, fig_dir, "coverage")
+
+
+def fig_distance(S, fig_dir, figsize=(SIDE_W, 3.3), ms=11):
+    """Relative depth error (AbsRel, %) per ground-truth distance bin, 95% bands over sequences.
+
+    The poster version of plot_results.fig_distance: KITTI (the pipeline reference) in grey so that
+    orange only means error, DSEC markers dodged sideways, the Argoverse peak annotated."""
+    main = pr.load_main(S)
+    t = main[main["metric"].str.startswith("AbsRel_")].copy()
+    t["mid"] = t["metric"].map(pr.bin_mid)
+    dodge = {"DSEC day": 0.95, "DSEC dusk": 1.0, "DSEC night": 1.05}
+    fig, ax = plt.subplots(figsize=figsize)
+    ends = []
+    for label, _, _, color, marker in pr.DATASETS:
+        color = REF_GREY if label == "KITTI 2015" else color
+        d = t[t["label"] == label].sort_values("mid")
+        xs = d["mid"] * dodge.get(label, 1.0)
+        ax.fill_between(xs, 100 * d["lo"], 100 * d["hi"], color=color, alpha=0.15, linewidth=0)
+        ax.plot(xs, 100 * d["value"], color=color, marker=marker, markeredgecolor="white",
+                markeredgewidth=ms / 5, markersize=ms)
+        ends.append((xs.iloc[-1], 100 * d["value"].iloc[-1], label))
+        if label == "Argoverse 1.1":
+            peak = d.loc[d["value"].idxmax()]
+            lo, hi = peak["metric"][len("AbsRel_"):-1].split("-")
+            ax.annotate(f"{100 * peak['value']:.0f}% at {lo}–{hi} m", (peak["mid"], 100 * peak["value"]),
+                        xytext=(-6, 8), textcoords="offset points", ha="right", va="bottom", fontsize=FS - 1,
+                        color=pr.INK)
+    ax.set_xscale("log")
+    ticks = [5, 10, 20, 50, 100, 200]
+    ax.set_xticks(ticks, [str(v) for v in ticks])
+    ax.minorticks_off()
+    ax.set_xlim(4, 470)
+    ax.set_ylim(0, 27)
+    pr.label_line_ends(ax, ends, gap_pt=FS * 1.15, fontsize=FS - 1, leader_lw=1.2)
+    ax.text(0.02, 0.98, "bands: 95% CI", transform=ax.transAxes, ha="left", va="top", fontsize=FS - 2,
+            color=pr.INK2)
+    ax.set_xlabel("ground-truth distance (m, log scale)")
+    ax.set_ylabel("depth error (%)")
+    fig.tight_layout(pad=0.2)
+    save(fig, fig_dir, "distance")
+
+
+# ----------------------------------------------------------------------------- left column
+FAILURE_GROUPS = [  # (label, taxonomy categories, colour, text colour); colour only the two main causes
+    ("thin / see-through", ["thin_structures"], MBLUE, "white"),
+    ("low light, glare", ["low_light", "glare_lights"], MAIZE, pr.INK),
+    ("spurious blob", ["spurious_blob"], REF_GREY, "white"),
+    ("other", ["reflective", "occlusion_boundary"], "#c3c2b7", pr.INK),
+    ("label error", ["gt_artifact"], "#e9e8e2", pr.INK),
+]
+
+
+def fig_failures(S, fig_dir, figsize=(SIDE_W, 2.6)):
+    """Stacked bars: primary cause of the worst frames (15 per DSEC condition, 20 on Argoverse)."""
+    primary = pd.read_csv(os.path.join(S, "taxonomy_primary.csv"), index_col=0)
+    rows = ["DSEC day", "DSEC dusk", "DSEC night", "Argoverse"]
+    primary = primary.reindex(rows).fillna(0)
+    known = {c for _, cats, _, _ in FAILURE_GROUPS for c in cats}
+    if set(primary.columns) - known:
+        raise ValueError(f"unmapped taxonomy categories: {set(primary.columns) - known}")
+    fig, ax = plt.subplots(figsize=figsize)
+    y = np.arange(len(rows))[::-1]
+    left = np.zeros(len(rows))
+    for label, cats, color, ink in FAILURE_GROUPS:
+        n = primary[cats].sum(axis=1).to_numpy()
+        ax.barh(y, n, left=left, height=0.68, color=color, edgecolor="white", linewidth=2, label=label)
+        for yi, li, ni in zip(y, left, n):
+            if ni >= 2:
+                ax.text(li + ni / 2, yi, f"{ni:.0f}", ha="center", va="center", fontsize=FS - 2, color=ink,
+                        fontweight="bold")
+        left += n
+    ax.set_yticks(y, rows)
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(0, 20.3)
+    ax.xaxis.set_visible(False)
+    ax.grid(False)
+    ax.spines["bottom"].set_visible(False)
+    fig.legend(loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=3, frameon=False, fontsize=FS_TICK,
+               handlelength=1.0, handleheight=0.9, columnspacing=0.8, handletextpad=0.35, borderaxespad=0.1)
+    h = figsize[1]  # the legend (two rows) takes a fixed height in inches
+    fig.subplots_adjust(left=0.2, right=0.98, top=1 - 0.82 / h, bottom=0.04)
+    save(fig, fig_dir, "failures")
 
 
 def write(path, lines):
@@ -111,60 +217,135 @@ def write(path, lines):
 
 
 def table_gap(S, path):
-    """Frames, D1 and BAD10R10 (pooled) per dataset and DSEC condition."""
+    """Frames, label range, D1 and BAD10R10 (pooled) per dataset and DSEC condition.
+
+    \\cite numbers follow the poster's reference list (poster/main.tex)."""
     gap = pd.read_csv(os.path.join(S, "domain_gap_all.csv"))
     gap = gap[(gap["mask"] == "all") & (gap["agg"] == "pooled")].set_index("dataset")
     by_cond = pd.read_csv(os.path.join(S, "dsec_main_by_condition.csv"))
     by_cond = by_cond[(by_cond["mask"] == "all") & (by_cond["agg"] == "pooled")].set_index("condition")
-    rows = [("KITTI 2015", gap.loc["kitti2015"])]
-    rows += [(f"DSEC {c}", by_cond.loc[c]) for c in pr.DSEC_CONDITIONS]
-    rows += [("Argoverse 1.1", gap.loc["argoverse"])]
-    lines = [r"\begin{tabular}{@{}lrrr@{}}", r"\toprule", r"Data & Frames & D1 (\%) & BAD10R10 (\%) \\", r"\midrule"]
-    for label, r in rows:
-        lines.append(f"{label} & {ra.thousands(r['frames'])} & {r['D1']:.2f} & {r['BAD10R10']:.2f} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}"]
+    rows = [("KITTI 2015", gap.loc["kitti2015"], r"to 80\,m")]
+    rows += [(r"DSEC \cite{2}, day" if c == "day" else rf"\quad {c}", by_cond.loc[c],
+              r"4.5--50\,m" if c == "day" else "") for c in pr.DSEC_CONDITIONS]
+    rows += [(r"Argoverse 1.1 \cite{3}", gap.loc["argoverse"], r"to 200\,m")]
+    lines = [r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrr@{}}", r"\toprule",
+             r"Data & Frames & Labels & D1 (\%) & BAD10R10 (\%) \\", r"\midrule"]
+    for label, r, labels in rows:
+        lines.append(f"{label} & {ra.thousands(r['frames'])} & {labels} & {r['D1']:.2f} & {r['BAD10R10']:.2f} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular*}"]
     write(path, lines)
 
 
-SPEED_ROWS = [("vitl", 1.0, 32, 0, "ViT-L, full res., 32 it. (ref.)"), ("vitl", 1.0, 16, 0, "16 iterations"),
-              ("vitl", 1.0, 32, 1, "hierarchical"), ("vitl", 0.75, 16, 0, "scale 0.75, 16 it."),
-              ("vits", 1.0, 32, 0, "ViT-S"), ("sgm", 1.0, 0, 0, "SGM (CPU)")]
+# ----------------------------------------------------------------------------- centre column
+SPEED_REF = ("vitl", 1.0, 32, 0)
+SPEED_ROWS = [(("vitl", 1.0, 16, 0), "16 iterations"), (("vitl", 1.0, 32, 1), "hierarchical"),
+              (("vitl", 0.75, 16, 0), "scale 0.75, 16 it."), (("vits", 1.0, 32, 0), "ViT-S"),
+              (("sgm", 1.0, 0, 0), "SGM (CPU)")]
+SPEED_HIGHLIGHT = {"hierarchical", "scale 0.75, 16 it."}  # the two settings that removed the collapses
+SPEED_PANELS = [("dsec", "day", "D1", "DSEC day", "D1"), ("dsec", "night", "D1", "DSEC night", "D1"),
+                ("argoverse", None, "BAD10R10", "Argoverse", "BAD10R10")]
 
 
-def table_speed(S, out_root, path):
-    """Time and paired changes of D1 (DSEC day / night) and BAD10R10 (Argoverse) vs. the reference."""
+def speed_data(S, out_root):
+    """Per setting: median time per DSEC frame and paired changes (diff, lo, hi) per panel; reference values."""
     data = {n: (pd.read_csv(os.path.join(S, f"efficiency_{n}.csv")), pd.read_csv(os.path.join(S, f"ci_efficiency_{n}.csv")))
             for n in ("dsec", "argoverse")}
 
-    def lookup(name, cond, vit, scale, iters, hiera):
+    def lookup(name, cond, key):
         eff, cis = data[name]
+        vit, scale, iters, hiera = key
         e = eff[(eff["vit"] == vit) & (eff["scale"] == scale) & (eff["iters"] == iters) & (eff["hiera"] == hiera)]
         c = cis[cis["run"] == e["run"].iloc[0]]
         if cond is not None:
             e, c = e[e["condition"] == cond], c[c["condition"] == cond]
         return e.iloc[0], c.set_index("metric")
 
-    def cell(name, cond, metric, key):
-        e, c = lookup(name, cond, *key)
-        if pd.isna(c.loc[metric, "diff"]):  # the reference: absolute value
-            return f"\\textit{{{e[metric]:.2f}}}"
-        d = c.loc[metric]
-        s = "0.00" if abs(d["diff"]) < 0.005 else f"{d['diff']:+.2f}".replace("-", "$-$")
-        return f"\\textbf{{{s}}}" if d["diff_lo"] > 0 or d["diff_hi"] < 0 else s
+    def runtime(key):
+        e, _ = lookup("dsec", "day", key)
+        _, frames = load_run(os.path.join(out_root, "dsec_train", e["run"]))  # median over all 200 frames
+        return frames["runtime_s"].median()
 
-    lines = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
-             r" & time & \multicolumn{2}{c}{D1 change, DSEC} & BAD10R10 change \\",
-             r"Setting & (s) & day & night & Argoverse \\", r"\midrule"]
-    for vit, scale, iters, hiera, label in SPEED_ROWS:
-        key = (vit, scale, iters, hiera)
-        e_dsec, _ = lookup("dsec", "day", *key)
-        _, frames = load_run(os.path.join(out_root, "dsec_train", e_dsec["run"]))  # median over all 200 frames
-        lines.append(" & ".join([label, f"{frames['runtime_s'].median():.2f}", cell("dsec", "day", "D1", key),
-                                 cell("dsec", "night", "D1", key), cell("argoverse", None, "BAD10R10", key)]) + r" \\")
-        if key == ("vitl", 1.0, 32, 0):
-            lines.append(r"\midrule")
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    write(path, lines)
+    ref = {"time": runtime(SPEED_REF)}
+    for name, cond, metric, _, _ in SPEED_PANELS:
+        ref[(name, cond)] = lookup(name, cond, SPEED_REF)[0][metric]
+    rows = []
+    for key, label in SPEED_ROWS:
+        row = {"label": label, "time": runtime(key), "sgm": key[0] == "sgm"}
+        for name, cond, metric, _, _ in SPEED_PANELS:
+            d = lookup(name, cond, key)[1].loc[metric]
+            row[(name, cond)] = (d["diff"], d["diff_lo"], d["diff_hi"])
+        rows.append(row)
+    return ref, rows
+
+
+def panel_title(ax, title, subtitle):
+    """Title with a smaller grey subtitle line underneath, both above the axes."""
+    ax.annotate(title, (0.5, 1), xycoords="axes fraction", xytext=(0, 24), textcoords="offset points",
+                ha="center", va="bottom", fontsize=FS, color=pr.INK)
+    ax.annotate(subtitle, (0.5, 1), xycoords="axes fraction", xytext=(0, 5), textcoords="offset points",
+                ha="center", va="bottom", fontsize=FS_TICK - 1, color=pr.INK2)
+
+
+def fig_speed(S, out_root, fig_dir, figsize=(CENTRE_W, 3.1), xlim=(-2.4, 1.6), ms=12):
+    """Forest plot: time per frame, then paired changes (95% CI) of D1 / BAD10R10 vs. the reference.
+
+    Filled dot: the interval excludes zero. Values beyond xlim (SGM) are drawn as an arrow with
+    the value. The rows of the two settings that removed the night collapses are highlighted."""
+    ref, rows = speed_data(S, out_root)
+    plt.rcParams.update({"figure.facecolor": CENTRE_BG, "savefig.facecolor": CENTRE_BG})
+    fig, axes = plt.subplots(1, 4, figsize=figsize, sharey=True,
+                             gridspec_kw={"width_ratios": [0.8, 1, 1, 1], "wspace": 0.10})
+    ys = np.arange(len(rows))[::-1]
+    for ax in axes:
+        for y, row in zip(ys, rows):
+            if row["label"] in SPEED_HIGHLIGHT:
+                ax.axhspan(y - 0.46, y + 0.46, color=MAIZE_PALE, zorder=0, lw=0)
+        ax.set_ylim(-0.6, len(rows) - 0.4)
+        ax.grid(axis="y", visible=False)
+        ax.tick_params(axis="y", length=0)
+
+    ax = axes[0]
+    tmax = 4.4
+    for y, row in zip(ys, rows):
+        color = REF_GREY if row["sgm"] else MBLUE
+        ax.barh(y, row["time"], height=0.56, color=color, zorder=2)
+        inside = row["time"] > 1.5
+        ax.text(row["time"] - 0.08 if inside else row["time"] + 0.08, y, f"{row['time']:.2f}",
+                ha="right" if inside else "left", va="center", fontsize=FS_TICK,
+                color="white" if inside else pr.INK, zorder=3)
+    ax.axvline(ref["time"], color=pr.INK2, lw=1.8, zorder=3)
+    ax.set_xlim(0, tmax)
+    ax.set_xticks([0, 1, 2, 3, 4])
+    panel_title(ax, "time per frame (s)", f"ref. {ref['time']:.2f} s (line)")
+    ax.set_yticks(ys, [r["label"] for r in rows], fontsize=FS)
+
+    for ax, (name, cond, metric, title, metric_label) in zip(axes[1:], SPEED_PANELS):
+        ax.axvline(0, color=pr.INK2, lw=1.8, zorder=1)
+        for y, row in zip(ys, rows):
+            d, lo, hi = row[(name, cond)]
+            color = REF_GREY if row["sgm"] else MBLUE
+            if d > xlim[1]:  # off scale
+                ax.annotate("", xy=(xlim[1] - 0.03, y), xytext=(xlim[1] - 0.32, y),
+                            arrowprops=dict(arrowstyle="-|>", color=REF_GREY, lw=2.4, mutation_scale=22))
+                ax.text(xlim[1] - 0.38, y, f"+{d:.1f}", ha="right", va="center", fontsize=FS_TICK, color=pr.INK)
+                continue
+            sig = lo > 0 or hi < 0
+            ax.plot([lo, hi], [y, y], color=color, lw=2.8, solid_capstyle="round", zorder=3)
+            ax.plot(d, y, marker="o", ms=ms, mew=2.4, mec=color, mfc=color if sig else "white", zorder=4)
+        ax.set_xlim(*xlim)
+        ax.set_xticks([-2, -1, 0, 1])
+        ax.set_xticklabels(["−2", "−1", "0", "+1"])
+        panel_title(ax, title, f"{metric_label}, ref. {ref[(name, cond)]:.2f}%")
+    axes[2].set_xlabel("change vs. reference (pp); left is better")
+    h = figsize[1]  # titles and x labels take fixed heights in inches
+    fig.subplots_adjust(left=0.18, right=0.99, top=1 - 0.68 / h, bottom=0.66 / h)
+    save(fig, fig_dir, "speed")
+    plt.rcParams.update({"figure.facecolor": "white", "savefig.facecolor": "white"})
+
+
+def d1_only(d1, bad10):
+    """Per-tile label of the poster's qualitative figure: D1 only, large enough to read at 1-2 m."""
+    return f"D1 {d1:.0f}%" if d1 >= 10 else f"D1 {d1:.1f}%"
 
 
 def main():
@@ -181,19 +362,17 @@ def main():
     os.makedirs(tab_dir, exist_ok=True)
 
     poster_style()
-    pr.fig_distance(pr.load_main(args.summaries), fig_dir, figsize=(SIDE_W, 3.1), name="distance",
-                    title=False, fs=16, markersize=10, xlim=(4, 420), legend=False)
     fig_coverage(args.summaries, fig_dir)
-    for f in os.listdir(fig_dir):  # the poster uses the PDFs only
-        if f.endswith(".png"):
-            os.remove(os.path.join(fig_dir, f))
+    fig_distance(args.summaries, fig_dir)
+    fig_failures(args.summaries, fig_dir)
+    fig_speed(args.summaries, args.out_root, fig_dir)
     if not args.skip_qualitative:
         ra.qualitative(args.out_root, args.data_dir, os.path.join(fig_dir, "qualitative.pdf"), width=CENTRE_W,
-                       title_fs=16, stats_fs=11, gap=0.08, title_h=0.36, tile_px=720,
-                       face=CENTRE_BG, titles=("(a) DSEC day", "(b) DSEC night", "(c) (b), scale 0.75",
-                                               "(d) day, branches", "(e) Argoverse, fence"))
+                       title_fs=FS - 2, stats_fs=FS - 1, gap=0.08, title_h=0.42, tile_px=720, face=CENTRE_BG,
+                       stats_fmt=d1_only, stats_weight="bold",
+                       titles=("(a) DSEC day", "(b) DSEC night", "(c) night, scale 0.75",
+                               "(d) day, branches", "(e) Argoverse, fence"))
     table_gap(args.summaries, os.path.join(tab_dir, "gap.tex"))
-    table_speed(args.summaries, args.out_root, os.path.join(tab_dir, "speed.tex"))
 
 
 if __name__ == "__main__":

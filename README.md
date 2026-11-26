@@ -313,7 +313,9 @@ The layout is loosely based on the University of Michigan ICRA poster template
 (Michigan-blue header band, three columns, a lightly tinted centre column with the main
 message). It is designed at 30 x 18 in; to resize, change `\posterwidth` /
 `\posterheight` (inches) at the top of `poster/main.tex`: positions are fractions of the
-page and font sizes scale with the height.
+page and font sizes scale with the height. Each column has a fixed height that ends 0.45 in
+above the paper edge (printer margin); after editing text, `grep Overfull poster/main.log`
+must print nothing, otherwise a column runs into that margin.
 
 ## Data conventions
 

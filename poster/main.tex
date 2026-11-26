@@ -32,7 +32,7 @@
 \definecolor{ink}{HTML}{1A1A1A}
 \definecolor{muted}{HTML}{5A5A5A}
 \definecolor{paleblue}{HTML}{C9D6E6}
-\definecolor{centrebg}{HTML}{F0F3F8}   % centre column; also the background of figures/qualitative.pdf
+\definecolor{centrebg}{HTML}{F0F3F8}   % centre column; also the background of the centre figures
 
 % Font size in points at the design height, scaled to the actual height.
 \newcommand{\psc}{\fpeval{\posterheight/18}}
@@ -40,33 +40,41 @@
 \newcommand{\len}[1]{\fpeval{#1*\psc}pt}
 
 % Column geometry (fractions of the page width / height).
-\newcommand{\headh}{0.150}      % header band
+\newcommand{\headh}{0.140}      % header band
 \newcommand{\stripeh}{0.006}    % maize stripe under the header
 \newcommand{\leftx}{0.287}      % left / centre boundary
 \newcommand{\rightx}{0.713}     % centre / right boundary
 \newcommand{\padx}{0.0125}      % horizontal padding inside a column
-\newcommand{\topy}{0.828}       % top of the column content
+\newcommand{\topy}{\fpeval{1-\headh-\stripeh-0.016}}  % top of the column content
+\newcommand{\boty}{0.025}       % bottom of the column content (0.45 in at 18 in: printer margin)
+% A column: fixed height, glue marked "plus 1fill" absorbs the slack so all columns end at \boty.
+\newenvironment{column}{\begin{minipage}[t][\fpeval{\topy-\boty}\paperheight][s]{\linewidth}\raggedright}%
+  {\end{minipage}}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
 \pagestyle{empty}
 
-% Section heading: bold, coloured, with a rule underneath.
-\newcommand{\sect}[2][mblue]{%
-  \par\vspace{\len{12}}{\fs{30}\bfseries\color{#1}#2\par}%
-  \vspace{\len{4}}{\color{maize}\rule{\linewidth}{\len{3}}}\par\vspace{\len{8}}}
+% Section heading: bold, coloured, with a rule close underneath. \firstsect starts a column.
+\newcommand{\secthead}[2]{{\fs{30}\bfseries\color{#1}#2\par}\nointerlineskip\vspace{\len{6}}%
+  {\color{maize}\hrule height \len{3}}\vspace{\len{12}}}
+\newcommand{\sect}[2][mblue]{\par\vspace{\len{22} plus 1fill}\secthead{#1}{#2}}
+\newcommand{\firstsect}[2][mblue]{\secthead{#1}{#2}}
+% Centre-column heading: no rule (the tint sets the column apart).
+\newcommand{\csect}[1]{\par\vspace{\len{14} plus 1fill}{\fs{30}\bfseries\color{mblue}#1\par}\vspace{\len{6}}}
 \newlist{pts}{itemize}{1}
 \setlist[pts]{label={\color{maize}\rule[0.18em]{0.42em}{0.42em}}, leftmargin=1.0em, labelsep=0.45em,
   itemsep=\len{5}, topsep=0pt, parsep=0pt}
 \renewcommand{\cite}[1]{{\color{muted}[#1]}}
 \newcommand{\pp}{\,pp}
+\newcommand{\figcap}[1]{\par\vspace{\len{5}}{\fs{17}\color{muted}#1\par}}
 % Maize highlighter behind a key phrase (does not break across lines; keep phrases short).
 \newcommand{\hl}[1]{{\setlength{\fboxsep}{\len{2}}\colorbox{maize}{\vphantom{dg}#1}}}
 
 % Big number with a short label, for the centre column.
 \newcommand{\stat}[2]{%
   \begin{minipage}[t]{0.235\linewidth}\centering
-    {\fs{54}\bfseries\boldmath\color{mblue}#1\par}\vspace{\len{4}}
+    {\fs{48}\bfseries\boldmath\color{mblue}#1\par}\vspace{\len{4}}
     {\fs{19}\color{muted}#2\par}
   \end{minipage}}
 
@@ -80,132 +88,115 @@
   \fill[centrebg] ($(O)+(\leftx,0)$) rectangle ($(O)+(\rightx,1-\headh-\stripeh)$);
 
   % ------------------------------------------------------------------ header
-  \node[anchor=west, inner sep=0] at ($(O)+(0.012,1-\headh/2)$)
-    {\includegraphics[height=0.122\paperheight]{img/michigan_logo.png}};
+  \node[anchor=west, inner sep=0] at ($(O)+(0.014,1-\headh/2)$)
+    {\includegraphics[height=0.114\paperheight]{img/michigan_logo.png}};
   \node[anchor=center, align=center, inner sep=0, text width=0.74\paperwidth] at ($(O)+(0.5,1-\headh/2)$) {%
     {\fs{54}\bfseries\color{white}Evaluating FoundationStereo on Unseen Driving Domains\par}
-    \vspace{\len{8}}
+    \vspace{\len{4}}
     {\fs{32}\color{maize}Illumination, depth range and failure modes on DSEC and Argoverse\par}
-    \vspace{\len{12}}
+    \vspace{\len{8}}
     {\fs{26}\color{white}Mingkai Xia, Naike Wu, Alfred Huang, Ken Minh Han\par}
-    \vspace{\len{3}}
+    \vspace{\len{2}}
     {\fs{21}\color{paleblue}University of Michigan, Ann Arbor \quad$\cdot$\quad ROB 535, Fall 2026, Team 15
       \quad$\cdot$\quad Code: \url{github.com/mingkai-hub/ROB535-Project}\par}};
 
   % ------------------------------------------------------------------ left column
   \node[anchor=north west, inner sep=0, text width=\fpeval{\leftx-2*\padx}\paperwidth]
-      at ($(O)+(\padx,\topy)$) {%
-    \sect{Motivation}
+      at ($(O)+(\padx,\topy)$) {\begin{column}
+    \firstsect{Motivation}
     \begin{pts}
       \item Stereo: metric depth at a fraction of LiDAR's cost.
       \item FoundationStereo \cite{1} claims strong \emph{zero-shot} accuracy; its only driving test is daytime KITTI.
       \item Does it hold on a new rig, at night, to 200\,m? Where does it fail?
     \end{pts}
 
-    \sect{Setup}
+    \sect{Setup and zero-shot accuracy}
     \begin{pts}
       \item Released ViT-L, no fine-tuning, native resolution.
+      \item Error rates: \% of labeled pixels, \textbf{lower is better}. \textbf{D1}: $>$3\,px and $>$5\% off;
+        \textbf{BAD10R10} (Argoverse's official): $>$10\,px and $>$10\%. pp: percentage points.
     \end{pts}
     \vspace{\len{10}}
-    {\centering\fs{20}\setlength{\tabcolsep}{\len{7}}%
-    \begin{tabular}{@{}lrll@{}}
-      \toprule
-      Data & Frames & Labels & Conditions \\
-      \midrule
-      KITTI 2015 & 200 & to 80\,m & day (pipeline check) \\
-      DSEC \cite{2} & 13{,}202 & 4.5--50\,m & day, dusk, night \\
-      Argoverse 1.1 \cite{3} & 2{,}765 & to 200\,m & day, 5\,MP \\
-      \bottomrule
-    \end{tabular}\par}
-    \vspace{\len{10}}
-    \begin{pts}
-      \item \textbf{D1}: $>$3\,px and $>$5\%; \textbf{BAD10R10}: $>$10\,px and $>$10\%; \textbf{AbsRel}, \textbf{RMSE} per distance; 95\% intervals over sequences.
-    \end{pts}
-
-    \sect{Domain gap}
-    {\centering\fs{21}\setlength{\tabcolsep}{\len{9}}\input{tables/gap}\par}
+    {\fs{20}\setlength{\tabcolsep}{\len{6}}\input{tables/gap}\par}
     \vspace{\len{10}}
     \begin{pts}
       \item Reproduces KITTI D1 (2.83\% vs.\ 2.8\% published).
-      \item New daytime rig almost as easy (SGM-filtered labels).
-      \item Argoverse: BAD10R10 $5\times$ KITTI's; a 7\,px label offset explains little.
-      \item Classical SGM \cite{4}: 2--6$\times$ the outliers, also worse at night.
+      \item New daytime rig almost as easy, but on SGM-filtered labels.
+      \item Argoverse (5\,MP, mostly day): BAD10R10 $5\times$ KITTI's; a 7\,px label offset explains little.
+      \item Classical SGM \cite{4}: 2--6$\times$ the outliers; its night D1 is also 1.8$\times$ its day.
     \end{pts}
 
-    \vspace{\len{26}}
+    \sect{Failure modes (65 worst frames)}
+    \includegraphics[width=\linewidth]{figures/failures.pdf}\par
+
+    \vspace{\len{16} plus 1fill}
     {\fs{14}\color{muted}%
       [1] B.~Wen et al., FoundationStereo, CVPR 2025.
       [2] M.~Gehrig et al., DSEC, RA-L 2021.
       [3] M.-F.~Chang et al., Argoverse, CVPR 2019.
       [4] H.~Hirschm\"uller, SGM, TPAMI 2008.\par}
-  };
+  \end{column}};
 
   % ------------------------------------------------------------------ centre column
   \node[anchor=north west, inner sep=0, text width=\fpeval{\rightx-\leftx-2*\padx}\paperwidth]
-      at ($(O)+(\leftx+\padx,\topy+0.004)$) {%
+      at ($(O)+(\leftx+\padx,\topy)$) {\begin{column}
     {\centering\fs{38}\bfseries\color{mblue}Zero-shot depth transfers to a new daytime rig, but error
       \hl{doubles at night}, grows with range, and sparse night labels likely
       \hl{hide as much again}.\par}
-    \vspace{\len{18}}
+    \vspace{\len{14} plus 1fill}
     \includegraphics[width=\linewidth]{figures/qualitative.pdf}\par
-    \vspace{\len{4}}
-    {\fs{17}\color{muted}Top: predicted disparity. Bottom: errors on labeled pixels (blue correct, yellow D1 outlier,
-      orange also BAD10R10). (b) collapses to one smooth, wrong surface.\par}
-    \vspace{\len{18}}
+    \figcap{Top: disparity (warm = near). Bottom: errors on labeled pixels (blue correct, yellow D1 outlier,
+      orange also BAD10R10). (b) collapses to one smooth, wrong surface, fixed at scale 0.75 (c); (e) sees
+      through a fence.}
+    \vspace{\len{14} plus 1fill}
     \stat{2.2$\times$}{night vs.\ day D1\\(6.2\% vs.\ 2.9\%)}\hfill
-    \stat{$\approx$2$\times$}{night D1 re-weighted\\to all pixels}\hfill
+    \stat{$\approx$2$\times$}{night D1 counting\\unlabeled pixels}\hfill
     \stat{5$\times$}{Argoverse vs.\ KITTI\\BAD10R10}\hfill
-    \stat{$-$1.1\pp}{night D1 with\\hierarchical inference}\par
-    \vspace{\len{22}}
-    {\fs{30}\bfseries\color{mblue}Speed vs.\ accuracy\par}
-    \vspace{\len{8}}
-    {\centering\fs{20}\setlength{\tabcolsep}{\len{14}}%
-      \input{tables/speed}\par}
-    \vspace{\len{6}}
-    {\fs{17}\color{muted}Fixed subsets (DSEC 200, Argoverse 150 frames); changes in pp vs.\ the reference;
-      \textbf{bold}: 95\% interval excludes zero. Time: median per DSEC frame on an A40.\par}
-    \vspace{\len{10}}
-    {\fs{21}A single full-resolution pass sometimes collapses at night. \textbf{Hierarchical inference}
-      (the authors' advice for large images) or \textbf{scale 0.75 with 16 iterations} (2.4$\times$ faster)
-      removed all 13 collapses we reran.\par}
-    \vspace{\len{16}}
-    {\fs{30}\bfseries\color{mblue}Take-aways\par}
-    \vspace{\len{8}}
+    \stat{$-$1.1\pp}{night D1 (6.2$\to$5.1\%),\\hierarchical inference}\par
+    \csect{Speed vs.\ accuracy}
+    \includegraphics[width=\linewidth]{figures/speed.pdf}\par
+    \figcap{Subsets: DSEC 200, Argoverse 150 frames; time: median per DSEC frame on an A40. Filled dot:
+      the 95\% interval excludes 0. Shaded: the settings that removed every night collapse we reran.}
+    \vspace{\len{10} plus 1fill}
+    {\fs{21}82 of 2{,}909 night frames collapse (D1 $>$ 20\%); without them night D1 is still 5.7\%.
+      \textbf{Hierarchical inference} or \textbf{scale 0.75, 16 iterations} removed all 13 we reran.\par}
+    \csect{Take-aways}
     {\fs{22}%
     \begin{pts}
       \item Test zero-shot claims per condition: daytime KITTI hides the night drop.
       \item Filtered labels flatter every DSEC number, most of all at night.
       \item On large images, use hierarchical inference or downscaling.
     \end{pts}}
-  };
+  \end{column}};
 
   % ------------------------------------------------------------------ right column
   \node[anchor=north west, inner sep=0, text width=\fpeval{1-\rightx-2*\padx}\paperwidth]
-      at ($(O)+(\rightx+\padx,\topy)$) {%
-    \sect{What night labels hide}
-    \vspace{\len{4}}
+      at ($(O)+(\rightx+\padx,\topy)$) {\begin{column}
+    \firstsect{What night labels hide}
     \includegraphics[width=\linewidth]{figures/coverage.pdf}\par
-    \vspace{\len{14}}
+    \vspace{\len{8}}
     \begin{pts}
-      \item At night, dark pixels lose labels (left): DSEC keeps LiDAR only where SGM \cite{4} agrees.
-      \item Re-weighting to all pixels within 50\,m roughly doubles night D1 (right).
+      \item At night, dark pixels lose labels (left): DSEC keeps LiDAR only where classical matching
+        (SGM \cite{4}) agrees.
+      \item Unlabeled pixels are 3--5$\times$ more often \emph{unstable} (configurations disagree), a strong
+        error cue; re-weighting to all pixels doubles night D1 (right; 300 frames, $<$50\,m).
     \end{pts}
 
     \sect{Error vs.\ distance}
-    \vspace{\len{4}}
     \includegraphics[width=\linewidth]{figures/distance.pdf}\par
-    \vspace{\len{14}}
+    \vspace{\len{8}}
     \begin{pts}
-      \item Argoverse: EPE stays at 3.0--3.6\,px, yet AbsRel reaches 0.21 and RMSE 35\,m at 100--150\,m.
+      \item Argoverse: pixel error stays 3.0--3.6\,px, but at 100--150\,m disparity is only $\sim$9\,px:
+        21\% depth error, RMSE 35\,m. Last bins dip: predictions are clipped to the range.
     \end{pts}
 
-    \sect{Failure modes (65 worst frames)}
+    \sect{Strengths and limitations}
     \begin{pts}
-      \item Day, dusk: thin structures, e.g.\ bare branches (d).
-      \item Night: low light, often a collapse (b).
-      \item Argoverse: see-through fences (e), spurious blobs, low light.
-      \item Only 6 mainly show suspected label errors.
+      \item \textbf{Strengths:} zero-shot, near-KITTI accuracy on a new daytime rig; 16 iterations suffice;
+        ViT-S within 0.3\pp\ of ViT-L on DSEC; disagreement flags hard pixels without labels.
+      \item \textbf{Limitations:} night/dusk from 3/2 recordings; adjusted D1 assumes labels missing at
+        random; only a classical baseline.
     \end{pts}
-  };
+  \end{column}};
 \end{tikzpicture}
 \end{document}

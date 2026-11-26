@@ -103,7 +103,7 @@ def bin_mid(metric):
     return (float(lo) + float(hi)) / 2
 
 
-def label_line_ends(ax, ends, gap_pt=10.5, near_pt=80, fontsize=8.5):
+def label_line_ends(ax, ends, gap_pt=10.5, near_pt=80, fontsize=8.5, leader_lw=0.4):
     """Direct labels right of each line's last point. Labels that would overlap (closer than
     near_pt horizontally and gap_pt vertically) are spread symmetrically around the mean of
     their line ends, so each stays as close as possible to its own line; a thin leader line
@@ -140,7 +140,7 @@ def label_line_ends(ax, ends, gap_pt=10.5, near_pt=80, fontsize=8.5):
             dy = y_new + shift - yp
             ax.annotate(text, (x, y), xytext=(6, dy), textcoords="offset points", va="center",
                         fontsize=fontsize, color=INK2,
-                        arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.4, shrinkA=0, shrinkB=2)
+                        arrowprops=dict(arrowstyle="-", color=MUTED, lw=leader_lw, shrinkA=0, shrinkB=2)
                         if abs(dy) > fontsize * 0.4 else None)
 
 
