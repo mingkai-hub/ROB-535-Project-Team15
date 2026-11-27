@@ -18,7 +18,7 @@ Example (the report's numbers; see README):
   D=$OUTPUT_DIR/dsec_train
   python scripts/collapse_stats.py $D/vitl_s1_h0_it32 \\
       --pairs $D/vitl_s1_h0_it32_dsec_eff200:$D/vitl_s0.75_h0_it16_dsec_eff200 ... \\
-      --out $OUTPUT_DIR/summaries/collapse_s0.75_it16
+      --out $OUTPUT_DIR/summaries/collapse_vitl_s0.75_h0_it16
 """
 import argparse
 import io

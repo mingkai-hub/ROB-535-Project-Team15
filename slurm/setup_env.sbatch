@@ -1,12 +1,11 @@
 #!/bin/bash
-# Build the shared conda environment and download the pretrained weights.
-# CPU-only job: no GPU is needed to install packages or download files.
+# Build the conda environment and download the pretrained weights (CPU-only job).
 #
 # Usage (from the repository root):
 #   sbatch slurm/setup_env.sbatch
 #
 # Note: the official README also installs `flash-attn`, but the model code only
-# uses torch.nn.functional.scaled_dot_product_attention, so we skip it.
+# uses torch.nn.functional.scaled_dot_product_attention, so it is not installed.
 
 #SBATCH --job-name=fs_setup_env
 #SBATCH --account=rob535_navarch565_f26_class
@@ -55,13 +54,11 @@ if (( n_ckpt < 2 )); then
 else
   echo "[setup] weights already present, skipping download"
 fi
-# gdown writes files with mode 0600, which sets the ACL mask to --- and silently locks
-# teammates out. Re-open the group bits (= ACL mask) so the named-user entries apply.
+# gdown creates files with mode 0600; give the group read/write access as well.
 chmod -R g+rwX "$WEIGHTS_DIR"
 find "$WEIGHTS_DIR" -mindepth 2 -maxdepth 2 -type f -exec ls -lh {} +
 
-# 3) Drop the conda/pip caches: the env works without them, and they cost >10k inodes
-#    of the class-wide scratch file quota.
+# 3) Drop the conda/pip caches: the env works without them, and they hold >10k files.
 rm -rf "$CONDA_PKGS_DIRS" "$PIP_CACHE_DIR"
 echo "[setup] env file count: $(find "$ENV_PREFIX" -xdev | wc -l)"
 

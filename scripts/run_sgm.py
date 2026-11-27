@@ -6,14 +6,14 @@ SGBM runs on the grayscale rectified pair (3-way mode, block size --block, P1 = 
 P2 = 32 b^2, uniqueness / left-right / speckle filtering). Pixels it rejects are filled
 along each row with the smaller (farther) of the nearest valid disparities to the left and
 right, as the KITTI development kit does for sparse methods, so the result is dense and
-directly comparable to FoundationStereo. The share of ground-truth pixels that SGBM itself
-kept is stored per frame (sgm_valid_gt, sgm_valid_gt_d1).
+directly comparable to FoundationStereo. The fraction of ground-truth pixels that SGBM itself
+kept (sgm_valid_gt) and the D1 fraction on them (sgm_valid_gt_d1) are stored per frame.
 
 Caveat: DSEC ground truth keeps a LiDAR point only where it agrees with an SGM disparity,
 so its labels favour pixels where SGM-like matching works; scores on DSEC are optimistic
 for this baseline.
 
-Output: <out-root>/<dataset>_<split>/sgm_b<block>_nd<num-disp>[_stride<n>][_<frames-file stem>]/
+Output: <out-root>/<dataset>_<split>/sgm_b<block>_nd<num-disp>[_stride<n>][_limit<n>][_<frames-file stem>]/
         config.json, metrics_shard<K>of<N>.csv, pred_shard<K>of<N>.zip (with --save-pred)
 
 Example:
@@ -137,8 +137,8 @@ def main():
     n_total = len(dataset)
     dataset.records = dataset.records[args.shard::args.num_shards]
 
-    # vit_size / scale / iters / hiera keep bootstrap_ci.py's reference matching working
-    # (this run never matches the FoundationStereo reference).
+    # Placeholder model fields for bootstrap_ci.py: never its default --ref (vitl:1:32:0),
+    # but selectable with --ref sgm:1:0:0.
     config = dict(vars(args), run_name=run_name, method="opencv_sgbm", vit_size="sgm", scale=1.0,
                   iters=0, hiera=0, max_disp=args.num_disp, n_frames_total=n_total,
                   depth_bins=list(dataset.depth_bins), gpu=f"CPU ({platform.processor() or platform.machine()}, "

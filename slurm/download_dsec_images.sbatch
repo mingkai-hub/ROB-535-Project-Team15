@@ -2,7 +2,7 @@
 # Download rectified DSEC train images, but only for frames that have image-frame
 # ground-truth disparity, optionally subsampled. Uses HTTP range requests, so the
 # full 231 GB image archive is never downloaded, and writes the frames straight into
-# one uncompressed zip per (sequence, side) to keep the inode count low.
+# one uncompressed zip per (sequence, side) to keep the file count low.
 #
 # Prerequisites: slurm/download_data.sbatch and slurm/pack_data.sbatch
 # (the frame list comes from dsec/train/<sequence>/disparity/image.zip).
@@ -21,12 +21,12 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=8G
-#SBATCH --time=08:00:00   # class account limit: 8 h per job (rerun to resume if it times out)
+#SBATCH --time=08:00:00   # rerun to resume if it times out (finished zips are skipped)
 #SBATCH --output=/scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/logs/%x_%j.out
 
 set -euo pipefail
 source "${SLURM_SUBMIT_DIR}/slurm/common.sh"
-PY=/sw/pkgs/arc/python3.10-anaconda/2023.03/bin/python3
+PY=/sw/pkgs/arc/python3.10-anaconda/2023.03/bin/python3   # any Python 3, stdlib only (adapt the path)
 REMOTE_ZIP="${SLURM_SUBMIT_DIR}/tools/remote_zip.py"
 STRIDE="${STRIDE:?set STRIDE, e.g. sbatch --export=ALL,STRIDE=2 ...}"
 PARALLEL="${PARALLEL:-4}"   # concurrent (sequence, side) downloads

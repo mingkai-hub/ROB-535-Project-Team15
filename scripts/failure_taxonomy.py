@@ -29,9 +29,9 @@ Categories (primary = the cause of most outlier pixels; secondary = another visi
   other
 
 Examples:
-  python scripts/failure_taxonomy.py attributes $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32_dsec_worst45 \
+  python scripts/failure_taxonomy.py attributes $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32_dsec_worst45 \\
       --out $OUTPUT_DIR/summaries/taxonomy_attributes_dsec.csv
-  python scripts/failure_taxonomy.py summarize configs/failure_taxonomy_labels.csv \
+  python scripts/failure_taxonomy.py summarize configs/failure_taxonomy_labels.csv \\
       --attributes $OUTPUT_DIR/summaries/taxonomy_attributes_*.csv --out $OUTPUT_DIR/summaries/taxonomy
 """
 import argparse
@@ -54,7 +54,7 @@ from summarize import CONDITIONS_CSV  # noqa: E402
 CATEGORIES = ["low_light", "glare_lights", "overexposure", "reflective", "thin_structures",
               "textureless", "occlusion_boundary", "spurious_blob", "gt_artifact", "other"]
 DARK_LUMA = 16          # "dark" pixel
-BRIGHT_LUMA = 245       # light source / saturated pixel; its 15 px neighbourhood is "near bright"
+BRIGHT_LUMA = 245       # light source / saturated pixel; pixels within BRIGHT_RADIUS_PX are "near bright"
 BRIGHT_RADIUS_PX = 15
 FAR_M = {"dsec": 30.0, "argoverse": 50.0, "kitti2015": 30.0}
 

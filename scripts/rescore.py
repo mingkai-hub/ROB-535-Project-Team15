@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Recompute the per-frame metrics of a finished run from its saved predictions.
 
-Used when fseval/metrics.py gains new statistics after a run was made (e.g. the
-Argoverse bad{T}r10 counts): no GPU and no new inference are needed, but the run must
-have been made with --save-pred. Metadata, runtime and memory columns are kept from the
-original CSV; every metric column is recomputed on the CPU.
+Use it after adding statistics to fseval/metrics.py: no GPU and no new inference are
+needed, but the run must have been made with --save-pred. Metadata, runtime and memory
+columns are kept from the original CSV; every metric column is recomputed on the CPU.
 
 Safety: metric columns that already existed are compared with the original values
 (counts must match exactly, float sums to a relative 1e-4). On any mismatch nothing is

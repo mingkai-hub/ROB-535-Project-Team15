@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Ground-truth statistics without running the model (CPU only).
 
-Answers questions to settle before the full runs:
-  * How often does the true disparity exceed the model's search range (max_disp = 416 px)?
-  * How dense is the ground truth (per frame, per condition), and over which depth range?
+Reports:
+  * how often the true disparity exceeds the model's search range (max_disp = 416 px);
+  * how dense the ground truth is (per frame, per condition), and over which depth range.
 
 Writes one CSV row per frame and prints a per-group summary.
 

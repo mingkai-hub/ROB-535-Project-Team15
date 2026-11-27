@@ -7,13 +7,13 @@
 #
 # Output layout under $DATA_DIR:
 #   argoverse/rectified_stereo_images_v1.1/{train,val}/<log_id>/stereo_front_{left,right}_rect/*.jpg
+#   argoverse/rectified_stereo_images_v1.1/{train,val}/<log_id>/vehicle_calibration_stereo_info.json
 #   argoverse/disparity_maps_v1.1/{train,val}/<log_id>/stereo_front_left_rect[_objects]_disparity/*.png
 #   dsec/train/<sequence>/disparity/{timestamps.txt,image/*.png}
 #   dsec/train/<sequence>/calibration/{cam_to_cam,cam_to_lidar}.yaml
 #
-# Storage note: the class scratch quota (10 TB, ~1M files) is shared by the whole class,
-# so we skip what we do not evaluate: the Argoverse test split (no ground truth) and
-# DSEC event-camera disparity maps.
+# Parts that are not evaluated are skipped to save space: the Argoverse test split
+# (no ground truth) and the DSEC event-camera disparity maps.
 
 #SBATCH --job-name=fs_download_data
 #SBATCH --account=rob535_navarch565_f26_class
@@ -27,7 +27,7 @@
 
 set -euo pipefail
 source "${SLURM_SUBMIT_DIR}/slurm/common.sh"
-# Base Anaconda Python (3.10, stdlib only) is enough for tools/remote_zip.py.
+# Any Python 3 with only the standard library runs tools/*.py (adapt the path).
 PY=/sw/pkgs/arc/python3.10-anaconda/2023.03/bin/python3
 REMOTE_ZIP="${SLURM_SUBMIT_DIR}/tools/remote_zip.py"
 

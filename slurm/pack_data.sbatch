@@ -1,7 +1,8 @@
 #!/bin/bash
 # Pack the loose files produced by slurm/download_data.sbatch into uncompressed zips
-# (one per Argoverse log and tree, one per DSEC sequence for disparity), verify them,
-# and delete the loose copies. Keeps the shared class scratch inode count low.
+# (one per Argoverse log in each of the two trees, images and disparity; one per DSEC
+# sequence for disparity), verify them, and delete the loose copies, which keeps the
+# file count low.
 #
 # Usage (from the repository root, after download_data has finished):
 #   sbatch slurm/pack_data.sbatch
@@ -27,7 +28,7 @@
 
 set -euo pipefail
 source "${SLURM_SUBMIT_DIR}/slurm/common.sh"
-PY=/sw/pkgs/arc/python3.10-anaconda/2023.03/bin/python3
+PY=/sw/pkgs/arc/python3.10-anaconda/2023.03/bin/python3   # any Python 3, stdlib only (adapt the path)
 PACK="${SLURM_SUBMIT_DIR}/tools/pack_dirs.py"
 
 echo "[pack-data] host=$(hostname) start=$(date)"

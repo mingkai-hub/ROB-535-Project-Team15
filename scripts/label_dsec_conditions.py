@@ -12,7 +12,7 @@ Summaries re-read the labels from configs/dsec_conditions.csv (scripts/summarize
 relabelling sequences does not require rerunning the evaluation.
 
 Outputs:
-  configs/dsec_conditions.csv             sequence,condition,mean_luma,source  (read by Dsec)
+  configs/dsec_conditions.csv             sequence,condition,mean_luma,frames,source  (read by Dsec)
   <out-root>/dsec_conditions_sheet.jpg    one thumbnail per sequence with its label, to verify
 
 Example:

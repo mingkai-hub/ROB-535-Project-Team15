@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
 """Ground-truth registration check: shift the ground truth against saved predictions.
 
-A pilot check suggested that the Argoverse LiDAR ground truth is offset vertically from
-the images. For every frame of a run made with --save-pred and every integer shift s in
+Tests whether the ground truth is misregistered with the images (e.g. a vertical offset of
+the Argoverse LiDAR labels). For every frame of a run made with --save-pred and every integer shift s in
 --shifts, the ground truth is moved by s pixels along --axis (positive = down for y, right
 for x) and the disparity outliers are counted on the shifted labels. Pooled curves show
 which shift fits best; datasets with trusted registration (KITTI, DSEC) are the control,
 and a run of a different method (e.g. SGM) shows whether the offset is in the labels
 rather than in one model.
 
-Leave-one-sequence-out: each sequence is scored at the shift that is best on the other
-sequences, so the reported gain is not fitted to the data it is measured on.
+Leave-one-sequence-out (single frames when there are fewer than 3 sequences): each sequence
+is scored at the shift that is best on the other sequences, so the reported gain is not
+fitted to the data it is measured on.
 
 With --write-run S the run is rescored at shift S with the full metrics of run_eval.py
-and written as a new run directory <run>_gtshift_<axis><S> on the same frames, which
+and written as a new run directory <run>_gtshift_<axis><+-S> (e.g. _gtshift_y+7) on the same frames, which
 bootstrap_ci.py can compare (paired) with the original run.
 
 Outputs (--out PREFIX): PREFIX_frames.csv (per frame x shift counts), PREFIX_curve.csv
-(pooled EPE, D1, BAD10R10 per shift) and a printed summary.
+(pooled EPE, D1, BAD10R10 per shift), PREFIX_summary.csv (best shifts, leave-one-out
+scores) and a printed summary.
 
 Example:
-  python scripts/gt_shift.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_argoverse_eff150_pred \
+  python scripts/gt_shift.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_argoverse_eff150_pred \\
       --shifts -30 30 --out $OUTPUT_DIR/summaries/gtshift_argoverse_vitl
 """
 import argparse

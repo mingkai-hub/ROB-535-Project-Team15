@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Poster / report figures from the summary CSVs in $OUTPUT_DIR/summaries.
+"""Overview figures from the summary CSVs in $OUTPUT_DIR/summaries.
+
+The report and poster figures are made by scripts/report_assets.py and scripts/poster_assets.py,
+which reuse the plotting functions of this module at their own sizes.
 
   fig_headline_bad10r10   BAD10R10 per dataset (KITTI, DSEC day / dusk / night, Argoverse), 95% CI
   fig_absrel_vs_distance  depth AbsRel per ground-truth distance bin, 95% CI bands
@@ -12,7 +15,8 @@
 Inputs (written by scripts/bootstrap_ci.py and scripts/efficiency_table.py):
   ci_kitti_main.csv, ci_dsec_main.csv, ci_argoverse_main.csv,
   efficiency_dsec.csv, efficiency_argoverse.csv, ci_efficiency_dsec.csv, ci_efficiency_argoverse.csv,
-  coverage_summary.csv (scripts/label_coverage.py)
+  coverage_summary.csv (scripts/label_coverage.py),
+  taxonomy_primary.csv (scripts/failure_taxonomy.py summarize)
 Each figure is written as PNG (300 dpi) and PDF. The CSVs are the table view of every
 plotted value.
 
@@ -30,14 +34,12 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
-# Validated reference palette (light mode). DSEC day / dusk / night use the blue ordinal
-# ramp (lighter = brighter scene); KITTI and Argoverse use categorical orange and aqua.
-# The five colours pass the colour-vision-deficiency and normal-vision separation checks;
-# the light blue and aqua are below 3:1 contrast, so every line is also labelled directly.
 SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
-ORDINAL = {0.5: "#86b6ef", 0.75: "#2a78d6", 1.0: "#104281"}
+ORDINAL = {0.5: "#86b6ef", 0.75: "#2a78d6", 1.0: "#104281"}  # input scale, light to dark
 
-# (label, CSV, condition filter, colour, marker) for the main runs, in plotting order.
+# (label, CSV, condition filter, colour, marker) for the main runs, in plotting order. DSEC
+# conditions use a light-to-dark blue ramp; lines are also labelled directly because the
+# light colours have low contrast on white.
 DATASETS = [
     ("KITTI 2015", "ci_kitti_main.csv", None, "#eb6834", "s"),
     ("DSEC day", "ci_dsec_main.csv", "day", "#86b6ef", "o"),

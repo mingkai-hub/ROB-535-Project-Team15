@@ -4,15 +4,16 @@
 Figures (report/figures/), sized for the IEEE conference template (column 3.4 in, text 7.0 in):
   distance.pdf       depth AbsRel per distance bin, all datasets (column width)
   coverage.pdf       DSEC label coverage and D1 vs. brightness; measured vs. adjusted D1
-  qualitative.pdf    prediction / errors for a typical frame and four failures
+  qualitative.pdf    prediction / errors for a typical frame, three failures, and one failure
+                     rerun at scale 0.75 / 16 iterations
 Tables (report/tables/):
-  datasets.tex       evaluated frames, resolution, ground truth, focal length x baseline, cost
-  main.tex           EPE, D1, BAD10R10 with 95% sequence-bootstrap intervals
+  main.tex           frames, EPE, D1 / BAD10R10 with 95% bootstrap intervals (sequences; KITTI:
+                     frames), and the DSEC condition differences
   efficiency.tex     paired changes over the ViT size x scale x iterations grid
   taxonomy.tex       primary (+ secondary) failure categories of the worst frames
 
 Inputs: the summary CSVs in $OUTPUT_DIR/summaries (see README) and, for the qualitative
-figure, the saved predictions of the *_worst45 / *_worst20 runs.
+figure, the saved predictions of the *_dsec_cases, *_worst45 and *_worst20 runs.
 
 Example:
   python scripts/report_assets.py
@@ -63,7 +64,7 @@ def report_style():
                          "font.size": 7, "axes.labelsize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5,
                          "axes.linewidth": 0.6, "grid.linewidth": 0.4, "lines.linewidth": 1.2,
                          "xtick.major.width": 0.6, "ytick.major.width": 0.6,
-                         "savefig.pad_inches": 0.02,  # tight crop: the page budget is full
+                         "savefig.pad_inches": 0.02,
                          "pdf.fonttype": 42})  # TrueType instead of Type 3 fonts in the PDFs
 
 
@@ -81,13 +82,13 @@ def qualitative(out_root, data_dir, path, width=TEXT_IN, title_fs=7, stats_fs=6,
                 group=None, stats_below=0.0):
     """Rows: predicted disparity (turbo, 0 to the 99th ground-truth percentile), errors over the image.
 
-    width (in), font sizes (pt), tile resolution and colours are parameters so that the poster can
-    reuse the figure at a larger size on its own background (scripts/poster_assets.py);
-    stats_fmt(d1_pct, bad10r10_pct) -> str replaces the per-tile label. group = (first column, last
-    column, text) draws a shared header with a bracket over those columns at the top of the title area
-    (title_h must leave room for it above the column titles, which may span several lines).
-    stats_below > 0 puts the per-tile label under the error map instead of over it, in a band of that
-    height (in) added at the bottom of the figure."""
+    The defaults make the report figure; scripts/poster_assets.py overrides them for the poster.
+      width, gap, title_h   inches; title_h is the title area above the tiles
+      stats_fmt             (d1_pct, bad10r10_pct) -> str, the per-tile label
+      group                 (first column, last column, text): a shared header with a bracket
+                            over those columns, at the top of the title area
+      stats_below           > 0: the per-tile label goes under the error map, in a band of
+                            this height (in) added at the bottom"""
     ink = ink or pr.INK
     datasets, columns = {}, []
     for i, (name, run, key, title) in enumerate(CASES):
@@ -203,30 +204,6 @@ def table_main(S, path):
     write(path, lines)
 
 
-def table_datasets(S, out_root, path):
-    gap = pd.read_csv(os.path.join(S, "domain_gap_all.csv"))
-    gap = gap[(gap["mask"] == "all") & (gap["agg"] == "pooled")].set_index("dataset")
-    runs = {"kitti2015": "kitti2015_train/vitl_s1_h0_it32", "dsec": "dsec_train/vitl_s1_h0_it32",
-            "argoverse": "argoverse_trainval/vitl_s1_h0_it32_stride2"}
-    static = {"kitti2015": ("KITTI'15", "LiDAR+CAD", "80"),
-              "dsec": ("DSEC", "LiDAR$\\cap$SGM", "50"),
-              "argoverse": ("Argo 1.1", "LiDAR", "200")}
-    lines = [r"\begin{tabular}{@{}lrrlrrrr@{}}", r"\toprule",
-             r"Data & Frames & Size & GT & m & $fB$ & s & GiB \\", r"\midrule"]
-    for name, run in runs.items():
-        _, f = load_run(os.path.join(out_root, run))
-        fb = (f["focal"] * f["baseline"]).median()
-        label, gt, rng = static[name]
-        frames = len(f)
-        units = "" if name == "kitti2015" else f" ({f['sequence'].nunique()})"
-        w, h = f.groupby(["width", "height"]).size().idxmax()  # most common size (KITTI varies slightly)
-        lines.append(f"{label} & {thousands(frames)}{units} & {int(w)}$\\times${int(h)} & "
-                     f"{gt} & {rng} & {thousands(round(fb))} & {gap.loc[name, 'runtime_med_s']:.2f} & "
-                     f"{gap.loc[name, 'peak_mem_max_gib']:.1f} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    write(path, lines)
-
-
 # (vit, scale, iterations, hierarchical, label); rows missing from the summaries are skipped.
 EFF_ROWS = [("vitl", 1.0, 32, 0, "ViT-L, 1.0, 32 (ref.)"), ("vitl", 1.0, 16, 0, "ViT-L, 1.0, 16"),
             ("vitl", 1.0, 8, 0, "ViT-L, 1.0, 8"), ("vitl", 1.0, 32, 1, "ViT-L, 1.0, 32, hierarchical"),
@@ -305,7 +282,7 @@ def table_taxonomy(S, path):
             cells.append((str(n) if n else "--") + (f" (+{extra})" if extra else ""))
         if any(c != "--" for c in cells):
             lines.append(f"{label} & " + " & ".join(cells) + r" \\")
-    # Frame counts per group (15 / 15 / 15 / 20) are in the caption, which saves a row.
+    # Frame counts per group (15 / 15 / 15 / 20) are given in the caption.
     lines += [r"\bottomrule", r"\end{tabular}"]
     write(path, lines)
 
@@ -346,7 +323,6 @@ def main():
     if not args.skip_qualitative:
         qualitative(args.out_root, args.data_dir, os.path.join(fig_dir, "qualitative.pdf"))
 
-    table_datasets(args.summaries, args.out_root, os.path.join(tab_dir, "datasets.tex"))
     table_main(args.summaries, os.path.join(tab_dir, "main.tex"))
     table_efficiency(args.summaries, args.out_root, os.path.join(tab_dir, "efficiency.tex"))
     table_taxonomy(args.summaries, os.path.join(tab_dir, "taxonomy.tex"))

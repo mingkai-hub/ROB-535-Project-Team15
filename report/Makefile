@@ -5,7 +5,7 @@ main.pdf: main.tex refs.bib ieeeconf.cls IEEEtran.bst $(wildcard tables/*.tex fi
 	pdflatex -interaction=nonstopmode -halt-on-error main
 	pdflatex -interaction=nonstopmode -halt-on-error main
 
-# Sources + PDF for the course submission ("only papers submitted with .tex sources are evaluated")
+# make dist: zip the PDF with every file needed to rebuild it (report_sources.zip)
 dist: main.pdf
 	rm -f report_sources.zip
 	zip -q -r report_sources.zip main.pdf main.tex refs.bib ieeeconf.cls IEEEtran.bst Makefile tables figures

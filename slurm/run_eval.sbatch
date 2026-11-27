@@ -3,10 +3,11 @@
 #
 # Usage (from the repository root):
 #   sbatch slurm/run_eval.sbatch --dataset kitti2015 --save-pred
-#   sbatch --array=0-7 slurm/run_eval.sbatch --dataset dsec          # 8 shards in parallel
+#   sbatch --array=0-7 slurm/run_eval.sbatch --dataset dsec          # 8 shards
 #   sbatch --time=02:00:00 slurm/run_eval.sbatch --dataset argoverse --hiera 1 --limit 50
 #
-# Inside a job array, each task processes its own shard (SLURM_ARRAY_TASK_ID).
+# Inside a job array, each task processes its own shard (SLURM_ARRAY_TASK_ID). To rerun a
+# single shard as a plain job, pass --num-shards N --shard K explicitly.
 
 #SBATCH --job-name=fs_eval
 #SBATCH --account=rob535_navarch565_f26_class

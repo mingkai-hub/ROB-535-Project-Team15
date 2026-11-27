@@ -28,7 +28,7 @@
 
 set -euo pipefail
 source "${SLURM_SUBMIT_DIR}/slurm/common.sh"
-PY=/sw/pkgs/arc/python3.10-anaconda/2023.03/bin/python3
+PY=/sw/pkgs/arc/python3.10-anaconda/2023.03/bin/python3   # any Python 3, stdlib only (adapt the path)
 REMOTE_ZIP="${SLURM_SUBMIT_DIR}/tools/remote_zip.py"
 : "${KITTI_DATA_URL:?pass KITTI_DATA_URL via --export (see header)}"
 : "${KITTI_CALIB_URL:?pass KITTI_CALIB_URL via --export (see header)}"

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Run several scripts/run_eval.py configurations back to back in ONE GPU job.
-# Saves queue time under the class limits (1 GPU, 2 running jobs per user) and keeps
-# runtime comparisons on the same GPU. Each quoted argument is one configuration;
-# a failing configuration (e.g. out of memory) is reported and the next one still runs.
+# Keeps all runtimes on the same GPU and waits in the queue only once. Each quoted
+# argument is one configuration; a failing configuration (e.g. out of memory) is
+# reported and the next one still runs.
 #
 # Usage (from the repository root):
 #   sbatch slurm/run_eval_multi.sbatch \

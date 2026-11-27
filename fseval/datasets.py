@@ -1,4 +1,4 @@
-"""Stereo datasets with ground-truth disparity, read from the zipped team data folder.
+"""Stereo datasets with ground-truth disparity, read from uncompressed zip archives under DATA_DIR.
 
 Every sample is a dict:
     left, right  HxWx3 uint8 RGB, rectified
@@ -73,7 +73,7 @@ class Kitti2015(StereoDataset):
     """KITTI 2015 training set: 200 scenes with semi-dense LiDAR + CAD-model ground truth.
 
     Masks: "all" (disp_occ_0 > 0), "noc" (disp_noc_0 > 0, non-occluded),
-           "fg"/"bg" (all & / & not obj_map, for D1-fg / D1-bg).
+           "fg"/"bg" (valid pixels on / off obj_map, for D1-fg / D1-bg).
     """
 
     name = "kitti2015"
@@ -135,8 +135,8 @@ class Dsec(StereoDataset):
     (accumulated and SGM-filtered by the dataset authors, up to ~50 m).
 
     Ground-truth file names equal the image indices (verified against the timestamps).
-    Only frames present in images/left.zip are used (they were downloaded at 5 Hz).
-    Day/night labels come from configs/dsec_conditions.csv when it exists.
+    Only frames present in the left, right and disparity zips are used (images downloaded at 5 Hz).
+    Day / dusk / night labels come from configs/dsec_conditions.csv when it exists.
     """
 
     name = "dsec"

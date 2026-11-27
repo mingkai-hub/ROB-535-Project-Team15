@@ -1,1 +1,1 @@
-"""Zero-shot evaluation of FoundationStereo on driving datasets (ROB 535 F26, Team 15)."""
+"""Zero-shot evaluation of FoundationStereo on driving datasets (KITTI 2015, DSEC, Argoverse 1.1)."""

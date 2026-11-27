@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Pack directories into uncompressed ZIP archives to save inodes on shared scratch.
+"""Pack directories into uncompressed ZIP archives to keep the file count low.
 
 Every directory matching one of the glob patterns (relative to ROOT) is written to
 `<dir>.zip` with member names relative to that directory, verified (CRC check, file
 count and sizes), and only then deleted. Images are already compressed (PNG/JPG), so
 members are stored without compression: bytes are identical and reads stay fast.
 
-The class scratch quota (~1M files) is shared by the whole class, which is why the
-datasets are kept as a few hundred archives instead of ~100k loose files.
+Packed, the datasets take a few hundred archives instead of ~100k loose files.
 
 Examples:
   python tools/pack_dirs.py DATA/argoverse 'rectified_stereo_images_v1.1/*/*' 'disparity_maps_v1.1/*/*'

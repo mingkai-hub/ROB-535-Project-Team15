@@ -15,7 +15,7 @@ import torch.nn.functional as F
 
 
 def load_model(fs_repo, ckpt_path, device="cuda"):
-    """Return (model, cfg) for a checkpoint folder holding model_best_bp2.pth + cfg.yaml."""
+    """Return (model, cfg) for a .pth checkpoint; cfg.yaml is read from the same folder."""
     if fs_repo not in sys.path:
         sys.path.insert(0, fs_repo)
     from omegaconf import OmegaConf

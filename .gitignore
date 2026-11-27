@@ -1,4 +1,4 @@
-# Large artifacts live in the team scratch folder, never in git.
+# Large artifacts live in $TEAM_DIR (slurm/common.sh), never in git.
 data/
 outputs/
 pretrained_models/
@@ -11,10 +11,10 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Slurm logs
+# Slurm and LaTeX .out files
 *.out
 
-# LaTeX build files (report/)
+# LaTeX build files (report/, poster/)
 *.aux
 *.bbl
 *.blg

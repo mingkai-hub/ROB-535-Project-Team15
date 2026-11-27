@@ -2,7 +2,7 @@
 # Submit the speed / accuracy grid on a fixed frame subset:
 #   ViT-S (11-33-40) and ViT-L (23-51-11)  x  input scale {0.5, 0.75, 1}  x  GRU iterations {8, 16, 32}
 # as ONE GPU job per dataset (slurm/run_eval_multi.sbatch), so that all runtimes of a
-# dataset are measured on the same GPU. Cheapest configurations run first.
+# dataset are measured on the same GPU. Order: ViT-S, then ViT-L, each by scale, then iterations.
 #
 # Usage (from the repository root; extra arguments go to sbatch):
 #   bash slurm/submit_efficiency.sh dsec configs/subsets/dsec_eff200.txt --time=04:00:00

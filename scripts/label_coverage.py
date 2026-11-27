@@ -28,8 +28,8 @@ within each condition. Outputs (with --out PREFIX):
   PREFIX_fov.png       the field-of-view mask used
 
 Example:
-  python scripts/label_coverage.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32_dsec_cov300 \
-      --alt $OUTPUT_DIR/dsec_train/vitl_s0.75_h0_it16_dsec_cov300 $OUTPUT_DIR/dsec_train/vits_s1_h0_it32_dsec_cov300 \
+  python scripts/label_coverage.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32_dsec_cov300 \\
+      --alt $OUTPUT_DIR/dsec_train/vitl_s0.75_h0_it16_dsec_cov300 $OUTPUT_DIR/dsec_train/vits_s1_h0_it32_dsec_cov300 \\
       --out $OUTPUT_DIR/summaries/coverage
 """
 import argparse
@@ -124,7 +124,7 @@ def frame_counts(gt, ref, alts, luma, fov, fb):
 
 
 def boot_weights(n, n_boot, rng):
-    """Bootstrap weights (n_boot x n), first row = the point estimate (all ones)."""
+    """Bootstrap weights ((n_boot + 1) x n); row 0 is all ones (the point estimate)."""
     w = rng.multinomial(n, np.full(n, 1.0 / n), size=n_boot).astype(float)
     return np.vstack([np.ones(n), w])
 
@@ -135,9 +135,10 @@ def ratio(w, num, den):
 
 
 def adjusted_d1(w, strata, min_px):
-    """Adjusted D1 (%) per bootstrap row. strata: (seqs, 3, cells) labelled n / D1 / unlabelled n.
+    """(adjusted D1, measured D1) in % per bootstrap row.
 
-    Cells with fewer than min_px labelled pixels borrow the rate of their stability class.
+    strata: (seqs, 3, cells) labelled n / D1 / unlabelled n. Cells with fewer than min_px
+    labelled pixels borrow the rate of their stability class.
     """
     lab, d1, unl = (np.einsum("bs,sc->bc", w, strata[:, j]) for j in range(3))
     with np.errstate(invalid="ignore", divide="ignore"):

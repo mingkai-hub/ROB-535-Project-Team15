@@ -19,7 +19,7 @@ Few sequences (e.g. 8 DSEC night sequences) give coarse intervals that tend to b
 narrow; report the number of sequences alongside.
 
 Examples:
-  python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition \
+  python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition \\
       --contrast night day --contrast dusk day --contrast night dusk --absrel
   python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/*_dsec_eff200 --by condition --metrics D1 BAD10R10
 """

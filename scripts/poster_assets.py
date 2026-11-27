@@ -137,7 +137,7 @@ def fig_coverage(S, fig_dir, figsize=(SIDE_W, 3.6), ms=11):
 
 
 def fig_distance(S, fig_dir, figsize=(SIDE_W, 3.3), ms=11):
-    """Relative depth error (AbsRel, %) per ground-truth distance bin, 95% bands over sequences.
+    """Relative depth error (AbsRel, %) per ground-truth distance bin, 95% bands (sequences; KITTI: frames).
 
     The poster version of plot_results.fig_distance: KITTI (the pipeline reference) in grey so that
     orange only means error, DSEC markers dodged sideways, the Argoverse peak annotated."""

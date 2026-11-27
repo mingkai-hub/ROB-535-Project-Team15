@@ -1,4 +1,4 @@
-% ROB 535 Team 15 poster. Build: cd poster && make   (pdflatex, two passes)
+% Poster. Build: cd poster && make   (pdflatex, two passes)
 % Layout: Michigan-blue header band, three columns, a lightly tinted centre column with the main
 % message. Figures and tables: python scripts/poster_assets.py
 \RequirePackage{fix-cm}   % scalable math symbols (x, minus) at poster font sizes
@@ -30,8 +30,8 @@
 \definecolor{ink}{HTML}{1A1A1A}
 \definecolor{muted}{HTML}{5A5A5A}
 \definecolor{paleblue}{HTML}{C9D6E6}
-\definecolor{centrebg}{HTML}{F0F3F8}   % centre column; also the background of the centre figures
-% Error-map colours of figures/qualitative.pdf (report_assets.ERROR_COLORS).
+\definecolor{centrebg}{HTML}{F0F3F8}   % centre column; must match CENTRE_BG in scripts/poster_assets.py
+% Error-map colours of figures/qualitative.pdf (ERROR_COLORS in scripts/report_assets.py).
 \definecolor{errok}{RGB}{86,180,233}
 \definecolor{errdone}{RGB}{240,228,66}
 \definecolor{errbad}{RGB}{213,94,0}
@@ -69,7 +69,8 @@
   itemsep=\len{5}, topsep=0pt, parsep=0pt}
 \renewcommand{\cite}[1]{{\color{muted}[#1]}}
 \newcommand{\figcap}[1]{\par\vspace{\len{5}}{\fs{17}\color{muted}#1\par}}
-% Pale maize note box; the same colour as the highlighted rows of figures/speed.pdf (MAIZE_PALE).
+% Pale maize note box; the same colour as the highlighted rows of figures/speed.pdf
+% (MAIZE_PALE in scripts/poster_assets.py).
 \definecolor{maizepale}{HTML}{FFEFB0}
 \newcommand{\note}[1]{{\setlength{\fboxsep}{\len{7}}%
   \colorbox{maizepale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright #1}}\par}}

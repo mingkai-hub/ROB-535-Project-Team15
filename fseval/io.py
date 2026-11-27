@@ -1,7 +1,7 @@
 """Read images and disparity maps stored inside zip archives.
 
-All datasets are kept as uncompressed zips on scratch (see tools/pack_dirs.py), so the
-loaders read members by name instead of opening loose files.
+All datasets are kept as uncompressed zips (tools/remote_zip.py --zip, tools/pack_dirs.py),
+so the loaders read members by name instead of opening loose files.
 """
 import os
 import zipfile

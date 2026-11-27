@@ -3,12 +3,12 @@
 
 Frames are taken in dataset order (sequence, then frame), so the subset covers every
 sequence in proportion to its length. With --per-condition, each condition (e.g. DSEC
-day / night) contributes the same number of frames; otherwise --count frames are drawn
+day / dusk / night) contributes the same number of frames; otherwise --count frames are drawn
 from the whole dataset. Apply the same --stride as the main run to keep the subset a
 subset of the main run's frames (useful to check that it is representative).
 
 Examples:
-  python scripts/make_subset.py --dataset dsec --per-condition 100 --out configs/subsets/dsec_eff200.txt
+  python scripts/make_subset.py --dataset dsec --per-condition 100 --out configs/subsets/dsec_cov300.txt
   python scripts/make_subset.py --dataset argoverse --stride 2 --count 150 --out configs/subsets/argoverse_eff150.txt
 """
 import argparse

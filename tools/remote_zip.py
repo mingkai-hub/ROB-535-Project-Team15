@@ -69,7 +69,7 @@ class HttpRangeFile(io.RawIOBase):
     def _connection(self):
         """Open (or reuse) the connection, honouring $https_proxy / $http_proxy / $no_proxy.
 
-        Cluster compute nodes may reach the internet only through an HTTP proxy. urllib
+        Some hosts reach the internet only through an HTTP proxy. urllib
         (used for the HEAD request) applies it automatically, http.client does not, so
         without this a direct connect just times out.
         """

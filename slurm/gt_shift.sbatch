@@ -1,5 +1,6 @@
 #!/bin/bash
-# Ground-truth shift check (CPU): one scripts/gt_shift.py call per "run_dir:prefix" argument.
+# Ground-truth shift check (CPU). Each "<run>:<prefix>" argument runs scripts/gt_shift.py on
+# $OUTPUT_DIR/<run> (a --save-pred run) and writes $OUTPUT_DIR/summaries/<prefix>_*.csv.
 #
 # Usage (from the repository root):
 #   sbatch slurm/gt_shift.sbatch argoverse_trainval/sgm_b5_nd256_argoverse_eff150:gtshift_argoverse_sgm

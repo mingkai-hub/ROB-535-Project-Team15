@@ -10,8 +10,8 @@ Writes <out>.txt (a --frames-file for run_eval.py / visualize.py) and <out>.csv 
 each frame was selected).
 
 Example:
-  python scripts/select_cases.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition \
-      --metric d1 --worst 8 --best 4 --typical 4 --out configs/subsets/dsec_cases
+  python scripts/select_cases.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --metric bad10r10 \\
+      --worst 10 --best 5 --typical 5 --min-density 0.5 --out configs/subsets/argoverse_cases
 """
 import argparse
 import os
