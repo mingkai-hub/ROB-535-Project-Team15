@@ -48,6 +48,15 @@ ORANGE = "#d55e00"      # error / adjusted error (same hue as BAD10R10 in the er
 CENTRE_W = 12.0   # usable width of the centre column (in) at the design size
 SIDE_W = 7.9      # usable width of a side column (in)
 FS = 20           # label size (pt) at print; body text is 21 pt
+# Poster-only marker overrides (the report keeps plot_results.DATASETS): DSEC night is a star, drawn
+# larger and with a thinner white ring, since a star's thin points vanish under the usual ring.
+MARKERS = {"DSEC night": ("*", 1.6, 0.35)}  # marker, size factor, ring-width factor
+
+
+def marker(label, default, ms):
+    """Marker, size and white-ring width for a series."""
+    m, scale, ring = MARKERS.get(label, (default, 1.0, 1.0))
+    return m, ms * scale, ms / 5 * ring
 FS_TICK = 18
 
 
@@ -85,8 +94,9 @@ def fig_coverage(S, fig_dir, figsize=(SIDE_W, 3.3), ms=11):
     for cond in pr.DSEC_CONDITIONS:
         d = q[q["condition"] == cond].set_index("bin").loc[bins]
         ax.fill_between(x, d["lo"], d["hi"], color=colors[cond], alpha=0.15, linewidth=0)
-        ax.plot(x, d["value"], color=colors[cond], marker=markers[cond], markeredgecolor="white",
-                markeredgewidth=ms / 5, markersize=ms, label=cond)
+        m, size, ring = marker(f"DSEC {cond}", markers[cond], ms)
+        ax.plot(x, d["value"], color=colors[cond], marker=m, markeredgecolor="white",
+                markeredgewidth=ring, markersize=size, label=cond)
     ax.set_xticks(x, [b.split("-")[0] for b in bins])  # doubling bins starting at 0, 8, 16, ...
     ax.set_xlabel("image brightness (0–255)")
     ax.set_ylabel("labeled pixels (%)")
@@ -138,13 +148,14 @@ def fig_distance(S, fig_dir, figsize=(SIDE_W, 3.3), ms=11):
     dodge = {"DSEC day": 0.95, "DSEC dusk": 1.0, "DSEC night": 1.05}
     fig, ax = plt.subplots(figsize=figsize)
     ends = []
-    for label, _, _, color, marker in pr.DATASETS:
+    for label, _, _, color, default_marker in pr.DATASETS:
         color = REF_GREY if label == "KITTI 2015" else color
         d = t[t["label"] == label].sort_values("mid")
         xs = d["mid"] * dodge.get(label, 1.0)
         ax.fill_between(xs, 100 * d["lo"], 100 * d["hi"], color=color, alpha=0.15, linewidth=0)
-        ax.plot(xs, 100 * d["value"], color=color, marker=marker, markeredgecolor="white",
-                markeredgewidth=ms / 5, markersize=ms)
+        m, size, ring = marker(label, default_marker, ms)
+        ax.plot(xs, 100 * d["value"], color=color, marker=m, markeredgecolor="white",
+                markeredgewidth=ring, markersize=size)
         ends.append((xs.iloc[-1], 100 * d["value"].iloc[-1], label))
         if label == "Argoverse 1.1":
             peak = d.loc[d["value"].idxmax()]
@@ -168,31 +179,37 @@ def fig_distance(S, fig_dir, figsize=(SIDE_W, 3.3), ms=11):
 
 
 # ----------------------------------------------------------------------------- left column
-FAILURE_GROUPS = [  # (label, taxonomy categories, colour, text colour); colour only the two main causes
-    ("thin / see-through", ["thin_structures"], MBLUE, "white"),
-    ("low light, glare", ["low_light", "glare_lights"], MAIZE, pr.INK),
-    ("spurious blob", ["spurious_blob"], REF_GREY, "white"),
-    ("other", ["reflective", "occlusion_boundary"], "#c3c2b7", pr.INK),
-    ("label error", ["gt_artifact"], "#e9e8e2", pr.INK),
+# (label, taxonomy categories, fill, text colour, hatch). Only the two main causes get a hue; the
+# others are a dark and a light grey, and label errors are hatched so that no two greys are close.
+FAILURE_GROUPS = [
+    ("thin / see-through", ["thin_structures"], MBLUE, "white", None),
+    ("low light, glare", ["low_light", "glare_lights"], MAIZE, pr.INK, None),
+    ("spurious blob", ["spurious_blob"], "#6b6a66", "white", None),
+    ("occlusion, glass", ["occlusion_boundary", "reflective"], "#d2d1ca", pr.INK, None),
+    ("label error", ["gt_artifact"], "white", pr.INK, "//"),
 ]
 
 
-def fig_failures(S, fig_dir, figsize=(SIDE_W, 2.6)):
+def fig_failures(S, fig_dir, figsize=(SIDE_W, 2.5)):
     """Stacked bars: primary cause of the worst frames (15 per DSEC condition, 20 on Argoverse)."""
     primary = pd.read_csv(os.path.join(S, "taxonomy_primary.csv"), index_col=0)
     rows = ["DSEC day", "DSEC dusk", "DSEC night", "Argoverse"]
     primary = primary.reindex(rows).fillna(0)
-    known = {c for _, cats, _, _ in FAILURE_GROUPS for c in cats}
+    known = {c for _, cats, _, _, _ in FAILURE_GROUPS for c in cats}
     if set(primary.columns) - known:
         raise ValueError(f"unmapped taxonomy categories: {set(primary.columns) - known}")
     fig, ax = plt.subplots(figsize=figsize)
     y = np.arange(len(rows))[::-1]
     left = np.zeros(len(rows))
-    for label, cats, color, ink in FAILURE_GROUPS:
+    for label, cats, color, ink, hatch in FAILURE_GROUPS:
         n = primary[cats].sum(axis=1).to_numpy()
-        ax.barh(y, n, left=left, height=0.68, color=color, edgecolor="white", linewidth=2, label=label)
+        if hatch:  # outlined and hatched in grey; the hatch takes the edge colour
+            ax.barh(y, n, left=left, height=0.68, color=color, edgecolor=REF_GREY, linewidth=1.2, hatch=hatch,
+                    label=label)
+        else:
+            ax.barh(y, n, left=left, height=0.68, color=color, edgecolor="white", linewidth=2, label=label)
         for yi, li, ni in zip(y, left, n):
-            if ni >= 2:
+            if ni >= 1:  # every non-empty segment; one frame is ~0.3 in wide
                 ax.text(li + ni / 2, yi, f"{ni:.0f}", ha="center", va="center", fontsize=FS - 2, color=ink,
                         fontweight="bold")
         left += n
@@ -224,10 +241,10 @@ def table_gap(S, path):
     gap = gap[(gap["mask"] == "all") & (gap["agg"] == "pooled")].set_index("dataset")
     by_cond = pd.read_csv(os.path.join(S, "dsec_main_by_condition.csv"))
     by_cond = by_cond[(by_cond["mask"] == "all") & (by_cond["agg"] == "pooled")].set_index("condition")
-    rows = [("KITTI 2015", gap.loc["kitti2015"], r"to 80\,m")]
-    rows += [(r"DSEC \cite{2}, day" if c == "day" else rf"\quad {c}", by_cond.loc[c],
+    rows = [(r"KITTI 2015 \cite{2}", gap.loc["kitti2015"], r"to 80\,m")]
+    rows += [(r"DSEC \cite{3}, day" if c == "day" else rf"\quad {c}", by_cond.loc[c],
               r"4.5--50\,m" if c == "day" else "") for c in pr.DSEC_CONDITIONS]
-    rows += [(r"Argoverse 1.1 \cite{3}", gap.loc["argoverse"], r"to 200\,m")]
+    rows += [(r"Argoverse 1.1 \cite{4}", gap.loc["argoverse"], r"to 200\,m")]
     lines = [r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrr@{}}", r"\toprule",
              r"Data & Frames & Labels & D1 (\%) & BAD10R10 (\%) \\", r"\midrule"]
     for label, r, labels in rows:

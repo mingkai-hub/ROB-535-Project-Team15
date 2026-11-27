@@ -56,7 +56,7 @@
 % Section heading: bold, coloured, with a rule close underneath. \firstsect starts a column.
 \newcommand{\secthead}[2]{{\fs{30}\bfseries\color{#1}#2\par}\nointerlineskip\vspace{\len{6}}%
   {\color{maize}\hrule height \len{3}}\vspace{\len{12}}}
-\newcommand{\sect}[2][mblue]{\par\vspace{\len{22} plus 1fill}\secthead{#1}{#2}}
+\newcommand{\sect}[2][mblue]{\par\vspace{\len{16} plus 1fill}\secthead{#1}{#2}}
 \newcommand{\firstsect}[2][mblue]{\secthead{#1}{#2}}
 % Centre-column heading: no rule (the tint sets the column apart).
 \newcommand{\csect}[1]{\par\vspace{\len{14} plus 1fill}{\fs{30}\bfseries\color{mblue}#1\par}\vspace{\len{6}}}
@@ -102,36 +102,38 @@
       at ($(O)+(\padx,\topy)$) {\begin{column}
     \firstsect{Motivation}
     \begin{pts}
-      \item Stereo: metric depth at a fraction of LiDAR's cost.
-      \item FoundationStereo \cite{1} claims strong \emph{zero-shot} accuracy; its only driving test is daytime KITTI.
+      \item Stereo cameras provide depth estimates in meters at a lower cost than LiDAR.
+      \item FoundationStereo \cite{1} claims strong \emph{zero-shot} accuracy; its only driving test is daytime KITTI \cite{2}.
       \item Does it hold on a new rig, at night, to 200\,m? Where does it fail?
     \end{pts}
 
     \sect{Setup and zero-shot accuracy}
     \begin{pts}
-      \item Released ViT-L, no fine-tuning, native resolution.
-      \item Error rates: \% of labeled pixels, \textbf{lower is better}. \textbf{D1}: $>$3\,px and $>$5\% off;
-        \textbf{BAD10R10} (Argoverse's official): $>$10\,px and $>$10\%. pp: percentage points.
+      \item \textbf{Setup:} Released ViT-L, no fine-tuning, original image resolution.
+      \item \textbf{Outlier rates on labeled pixels:} D1 ($>$3\,px and $>$5\%), BAD10R10
+        ($>$10\,px and $>$10\%). Percent thresholds are relative to true disparity.
     \end{pts}
     \vspace{\len{10}}
-    {\fs{20}\setlength{\tabcolsep}{\len{6}}\input{tables/gap}\par}
+    {\fs{20}\setlength{\tabcolsep}{\len{6}}\renewcommand{\arraystretch}{0.94}\input{tables/gap}\par}
     \vspace{\len{10}}
     \begin{pts}
-      \item Reproduces KITTI D1 (2.83\% vs.\ 2.8\% published).
-      \item New daytime rig almost as easy, but on SGM-filtered labels.
-      \item Argoverse (5\,MP, mostly day): BAD10R10 $5\times$ KITTI's; a 7\,px label offset explains little.
-      \item Classical SGM \cite{4}: 2--6$\times$ the outliers; its night D1 is also 1.8$\times$ its day.
+      \item \textbf{KITTI result reproduced:} 2.83\% D1 vs.\ 2.8\% published.
+      \item \textbf{Daytime DSEC close to KITTI:} 2.89\% vs.\ 2.83\% D1.
+      \item \textbf{Night DSEC outliers double:} D1 rises from 2.9\% to 6.2\%.
+      \item \textbf{Argoverse has more large errors:} BAD10R10 is 4.72\% vs.\ 0.91\% on KITTI.
+      \item \textbf{SGM \cite{5} also degrades at night:} night D1 is 1.8$\times$ day.
     \end{pts}
 
     \sect{Failure modes (65 worst frames)}
     \includegraphics[width=\linewidth]{figures/failures.pdf}\par
 
-    \vspace{\len{16} plus 1fill}
+    \vspace{\len{4} plus 1fill}
     {\fs{14}\color{muted}%
       [1] B.~Wen et al., FoundationStereo, CVPR 2025.
-      [2] M.~Gehrig et al., DSEC, RA-L 2021.
-      [3] M.-F.~Chang et al., Argoverse, CVPR 2019.
-      [4] H.~Hirschm\"uller, SGM, TPAMI 2008.\par}
+      [2] M.~Menze and A.~Geiger, KITTI~2015, CVPR~2015.
+      [3] M.~Gehrig et al., DSEC, RA-L 2021.
+      [4] M.-F.~Chang et al., Argoverse, CVPR 2019.
+      [5] H.~Hirschm\"uller, SGM, TPAMI 2008.\par}
   \end{column}};
 
   % ------------------------------------------------------------------ centre column
@@ -174,7 +176,7 @@
     \vspace{\len{8}}
     \begin{pts}
       \item At night, dark pixels lose labels (left): DSEC keeps LiDAR only where classical matching
-        (SGM \cite{4}) agrees.
+        (SGM \cite{5}) agrees.
       \item Unlabeled pixels are 3--5$\times$ more often \emph{unstable} (configurations disagree), a strong
         error cue; re-weighting to all pixels doubles night D1 (right; 300 frames, $<$50\,m).
     \end{pts}
