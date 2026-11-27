@@ -31,6 +31,10 @@
 \definecolor{muted}{HTML}{5A5A5A}
 \definecolor{paleblue}{HTML}{C9D6E6}
 \definecolor{centrebg}{HTML}{F0F3F8}   % centre column; also the background of the centre figures
+% Error-map colours of figures/qualitative.pdf (report_assets.ERROR_COLORS).
+\definecolor{errok}{RGB}{86,180,233}
+\definecolor{errdone}{RGB}{240,228,66}
+\definecolor{errbad}{RGB}{213,94,0}
 
 % Font size in points at the design height, scaled to the actual height.
 \newcommand{\psc}{\fpeval{\posterheight/18}}
@@ -64,17 +68,16 @@
 \setlist[pts]{label={\color{maize}\rule[0.18em]{0.42em}{0.42em}}, leftmargin=1.0em, labelsep=0.45em,
   itemsep=\len{5}, topsep=0pt, parsep=0pt}
 \renewcommand{\cite}[1]{{\color{muted}[#1]}}
-\newcommand{\pp}{\,pp}
 \newcommand{\figcap}[1]{\par\vspace{\len{5}}{\fs{17}\color{muted}#1\par}}
+% Pale maize note box; the same colour as the highlighted rows of figures/speed.pdf (MAIZE_PALE).
+\definecolor{maizepale}{HTML}{FFEFB0}
+\newcommand{\note}[1]{{\setlength{\fboxsep}{\len{7}}%
+  \colorbox{maizepale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright #1}}\par}}
+% Colour swatch with a thin outline, for figure legends written in LaTeX.
+\newcommand{\swatch}[1]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{\len{0.6}}%
+  \fcolorbox{muted}{#1}{\rule{0pt}{0.75em}\rule{0.75em}{0pt}}}}
 % Maize highlighter behind a key phrase (does not break across lines; keep phrases short).
 \newcommand{\hl}[1]{{\setlength{\fboxsep}{\len{2}}\colorbox{maize}{\vphantom{dg}#1}}}
-
-% Big number with a short label, for the centre column.
-\newcommand{\stat}[2]{%
-  \begin{minipage}[t]{0.235\linewidth}\centering
-    {\fs{48}\bfseries\boldmath\color{mblue}#1\par}\vspace{\len{4}}
-    {\fs{19}\color{muted}#2\par}
-  \end{minipage}}
 
 \begin{document}
 \fs{21}\color{ink}
@@ -139,32 +142,30 @@
   % ------------------------------------------------------------------ centre column
   \node[anchor=north west, inner sep=0, text width=\fpeval{\rightx-\leftx-2*\padx}\paperwidth]
       at ($(O)+(\leftx+\padx,\topy)$) {\begin{column}
-    {\centering\fs{38}\bfseries\color{mblue}Zero-shot depth transfers to a new daytime rig, but error
-      \hl{doubles at night}, grows with range, and sparse night labels likely
-      \hl{hide as much again}.\par}
+    {\centering\fs{38}\bfseries\color{mblue}FoundationStereo transfers well to a new camera rig in daylight,
+      with less reliable depth estimates \hl{at night} and \hl{at longer distances}.\par}
     \vspace{\len{14} plus 1fill}
     \includegraphics[width=\linewidth]{figures/qualitative.pdf}\par
-    \figcap{Top: disparity (warm = near). Bottom: errors on labeled pixels (blue correct, yellow D1 outlier,
-      orange also BAD10R10). (b) collapses to one smooth, wrong surface, fixed at scale 0.75 (c); (e) sees
-      through a fence.}
-    \vspace{\len{14} plus 1fill}
-    \stat{2.2$\times$}{night vs.\ day D1\\(6.2\% vs.\ 2.9\%)}\hfill
-    \stat{$\approx$2$\times$}{night D1 counting\\unlabeled pixels}\hfill
-    \stat{5$\times$}{Argoverse vs.\ KITTI\\BAD10R10}\hfill
-    \stat{$-$1.1\pp}{night D1 (6.2$\to$5.1\%),\\hierarchical inference}\par
+    \figcap{\fs{16}Disparity: warmer colors indicate closer points.\hfill
+      \swatch{errok}~Within D1 threshold\enspace\enspace \swatch{errdone}~D1 outlier only\enspace\enspace
+      \swatch{errbad}~D1 and BAD10R10 outlier}
     \csect{Speed vs.\ accuracy}
     \includegraphics[width=\linewidth]{figures/speed.pdf}\par
-    \figcap{Subsets: DSEC 200, Argoverse 150 frames; time: median per DSEC frame on an A40. Filled dot:
-      the 95\% interval excludes 0. Shaded: the settings that removed every night collapse we reran.}
+    \figcap{Runtime measured on an NVIDIA A40. Filled dot: the 95\% interval excludes 0.}
     \vspace{\len{10} plus 1fill}
-    {\fs{21}82 of 2{,}909 night frames collapse (D1 $>$ 20\%); without them night D1 is still 5.7\%.
-      \textbf{Hierarchical inference} or \textbf{scale 0.75, 16 iterations} removed all 13 we reran.\par}
-    \csect{Take-aways}
-    {\fs{22}%
     \begin{pts}
-      \item Test zero-shot claims per condition: daytime KITTI hides the night drop.
-      \item Filtered labels flatter every DSEC number, most of all at night.
-      \item On large images, use hierarchical inference or downscaling.
+      \item \textbf{Hierarchical inference:} Lower night D1 (\textbf{6.2\% $\to$ 5.1\%}), with longer runtime.
+      \item \textbf{75\% input scale, 16 iterations:} Faster inference (\textbf{2.84 $\to$ 1.18\,s/frame}).
+    \end{pts}
+    \vspace{\len{10}}
+    \note{Both highlighted settings brought D1 below 20\% on all 13 night failure cases we retested.}
+    \csect{Take-aways}
+    {\fs{21}%
+    \begin{pts}
+      \item \textbf{Nighttime accuracy drops.} On DSEC, D1 rises from \textbf{2.9\% by day to 6.2\% at night}.
+      \item \textbf{Sparse labels may hide night errors.} Darkest pixels have the lowest label coverage at night.
+      \item \textbf{Depth error grows with distance.} On Argoverse, depth error reaches
+        \textbf{21\% at 100 to 150\,m}.
     \end{pts}}
   \end{column}};
 
@@ -175,26 +176,23 @@
     \includegraphics[width=\linewidth]{figures/coverage.pdf}\par
     \vspace{\len{8}}
     \begin{pts}
-      \item At night, dark pixels lose labels (left): DSEC keeps LiDAR only where classical matching
-        (SGM \cite{5}) agrees.
-      \item Unlabeled pixels are 3--5$\times$ more often \emph{unstable} (configurations disagree), a strong
-        error cue; re-weighting to all pixels doubles night D1 (right; 300 frames, $<$50\,m).
+      \item Only $\sim$5\% of the darkest pixels are labeled at night ($\sim$20\% by day).
+      \item \textbf{Unlabeled pixels are harder:} model settings disagree there 3--5$\times$ more often, and
+        disagreement means 50--68\% D1 outliers. Over all pixels, night D1 doubles.
     \end{pts}
 
     \sect{Error vs.\ distance}
     \includegraphics[width=\linewidth]{figures/distance.pdf}\par
     \vspace{\len{8}}
     \begin{pts}
-      \item Argoverse: pixel error stays 3.0--3.6\,px, but at 100--150\,m disparity is only $\sim$9\,px:
-        21\% depth error, RMSE 35\,m. Last bins dip: predictions are clipped to the range.
+      \item Depth error generally increases with distance across all datasets.
+      \item \textbf{Argoverse at 100 to 150\,m:} Only $\sim$9\,px of disparity, with 21\% relative depth error.
     \end{pts}
 
-    \sect{Strengths and limitations}
+    \sect{Limitations}
     \begin{pts}
-      \item \textbf{Strengths:} zero-shot, near-KITTI accuracy on a new daytime rig; 16 iterations suffice;
-        ViT-S within 0.3\pp\ of ViT-L on DSEC; disagreement flags hard pixels without labels.
-      \item \textbf{Limitations:} night/dusk from 3/2 recordings; adjusted D1 assumes labels missing at
-        random; only a classical baseline.
+      \item \textbf{Limited DSEC recordings:} 3 at night, 2 at dusk.
+      \item \textbf{Baseline:} Classical SGM only. Comparison with other learned stereo methods remains open.
     \end{pts}
   \end{column}};
 \end{tikzpicture}

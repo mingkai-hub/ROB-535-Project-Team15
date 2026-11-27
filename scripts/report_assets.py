@@ -77,12 +77,17 @@ def crop(img, top, px=TILE_PX):
 
 
 def qualitative(out_root, data_dir, path, width=TEXT_IN, title_fs=7, stats_fs=6, gap=0.05, title_h=0.15,
-                tile_px=TILE_PX, ink=None, face="white", titles=None, stats_fmt=None, stats_weight="normal"):
+                tile_px=TILE_PX, ink=None, face="white", titles=None, stats_fmt=None, stats_weight="normal",
+                group=None, stats_below=0.0):
     """Rows: predicted disparity (turbo, 0 to the 99th ground-truth percentile), errors over the image.
 
     width (in), font sizes (pt), tile resolution and colours are parameters so that the poster can
     reuse the figure at a larger size on its own background (scripts/poster_assets.py);
-    stats_fmt(d1_pct, bad10r10_pct) -> str replaces the per-tile label."""
+    stats_fmt(d1_pct, bad10r10_pct) -> str replaces the per-tile label. group = (first column, last
+    column, text) draws a shared header with a bracket over those columns at the top of the title area
+    (title_h must leave room for it above the column titles, which may span several lines).
+    stats_below > 0 puts the per-tile label under the error map instead of over it, in a band of that
+    height (in) added at the bottom of the figure."""
     ink = ink or pr.INK
     datasets, columns = {}, []
     for i, (name, run, key, title) in enumerate(CASES):
@@ -116,7 +121,7 @@ def qualitative(out_root, data_dir, path, width=TEXT_IN, title_fs=7, stats_fs=6,
     tile_w = (width - gap * (ncol - 1)) / ncol
     tile_h = tile_w / TILE_ASPECT
     rows = len(columns[0][2])
-    fig_h = title_h + rows * tile_h + (rows - 1) * gap
+    fig_h = title_h + rows * tile_h + (rows - 1) * gap + stats_below
     fig = plt.figure(figsize=(width, fig_h))
     for c, (title, stats, tiles) in enumerate(columns):
         x0 = c * (tile_w + gap) / width
@@ -127,9 +132,23 @@ def qualitative(out_root, data_dir, path, width=TEXT_IN, title_fs=7, stats_fs=6,
             ax.set_axis_off()
             if r == 0:
                 ax.set_title(title, fontsize=title_fs, loc="left", pad=title_fs / 3.5, color=ink)
-            if r == rows - 1:  # error rates in a box at the bottom left of the error map
+            if r == rows - 1 and stats_below:  # error rates under the error map
+                ax.annotate(stats, (0, 0), xycoords="axes fraction", xytext=(0, -stats_fs * 0.35),
+                            textcoords="offset points", ha="left", va="top", fontsize=stats_fs, color=ink,
+                            fontweight=stats_weight, linespacing=1.15)
+            elif r == rows - 1:  # error rates in a box at the bottom left of the error map
                 ax.text(0.015, 0.03, stats, transform=ax.transAxes, fontsize=stats_fs, color="white", fontweight=stats_weight,
                         va="bottom", bbox=dict(facecolor="black", alpha=0.75, pad=stats_fs / 5, linewidth=0))
+    if group:
+        first, last, text = group
+        x0 = first * (tile_w + gap) / width
+        x1 = (last * (tile_w + gap) + tile_w) / width
+        top = 1 - 0.02 / fig_h
+        fig.text((x0 + x1) / 2, top, text, ha="center", va="top", fontsize=title_fs, color=ink)
+        y = top - (title_fs * 1.3 / 72) / fig_h  # bracket under the header, ticks pointing down
+        tick = (title_fs * 0.35 / 72) / fig_h
+        fig.add_artist(plt.Line2D([x0, x0, x1, x1], [y - tick, y, y, y - tick], transform=fig.transFigure,
+                                  color=ink, linewidth=max(title_fs / 14, 0.6), solid_joinstyle="miter"))
     fig.savefig(path, dpi=300, facecolor=face)
     plt.close(fig)
     print(f"wrote {path}")

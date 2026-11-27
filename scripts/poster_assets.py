@@ -78,7 +78,7 @@ def save(fig, fig_dir, name):
 
 
 # ----------------------------------------------------------------------------- right column
-def fig_coverage(S, fig_dir, figsize=(SIDE_W, 3.3), ms=11):
+def fig_coverage(S, fig_dir, figsize=(SIDE_W, 3.6), ms=11):
     """Two panels: labelled share of the LiDAR FOV by brightness; measured vs. coverage-adjusted D1.
 
     A poster-sized subset of the report's Fig. 2 (plot_results.fig_label_coverage), same data. The
@@ -113,7 +113,6 @@ def fig_coverage(S, fig_dir, figsize=(SIDE_W, 3.3), ms=11):
         meas = c[c["quantity"] == "d1_measured_lt50m_pct"].iloc[0]
         adj = c[c["quantity"] == "d1_adjusted_lt50m_pct"]
         a, a_lo, a_hi = adj["value"].mean(), adj["lo"].min(), adj["hi"].max()
-        bx.plot([meas["value"], a], [y, y], color=pr.AXIS, lw=4, zorder=1, solid_capstyle="butt")
         bx.errorbar(meas["value"], y, xerr=[[meas["value"] - meas["lo"]], [meas["hi"] - meas["value"]]],
                     fmt="none", ecolor=REF_GREY, elinewidth=1.8, capsize=ms / 3, zorder=2)
         bx.errorbar(a, y, xerr=[[a - a_lo], [a_hi - a]], fmt="none", ecolor=ORANGE, elinewidth=1.8,
@@ -129,10 +128,10 @@ def fig_coverage(S, fig_dir, figsize=(SIDE_W, 3.3), ms=11):
     bx.set_xticks([0, 5, 10, 15])
     bx.set_ylim(-0.6, 2.6)
     bx.set_xlabel("D1 (%), within 50 m")
-    handles = [Line2D([], [], ls="none", marker="o", ms=ms, color=REF_GREY, label="labeled"),
-               Line2D([], [], ls="none", marker="D", ms=ms * 0.9, color=ORANGE, label="all (est.)")]
-    bx.legend(handles=handles, loc="lower right", bbox_to_anchor=(1.02, 1.02), ncol=2, frameon=False,
-              fontsize=FS_TICK, handletextpad=0.1, columnspacing=0.6, borderaxespad=0)
+    handles = [Line2D([], [], ls="none", marker="o", ms=ms, color=REF_GREY, label="Measured on labeled pixels"),
+               Line2D([], [], ls="none", marker="D", ms=ms * 0.9, color=ORANGE, label="Estimated for all pixels")]
+    bx.legend(handles=handles, loc="lower right", bbox_to_anchor=(1.02, 1.02), ncol=1, frameon=False,
+              fontsize=FS_TICK, handletextpad=0.2, labelspacing=0.25, borderaxespad=0)
     fig.tight_layout(pad=0.2, w_pad=2.0)
     save(fig, fig_dir, "coverage")
 
@@ -242,8 +241,8 @@ def table_gap(S, path):
     by_cond = pd.read_csv(os.path.join(S, "dsec_main_by_condition.csv"))
     by_cond = by_cond[(by_cond["mask"] == "all") & (by_cond["agg"] == "pooled")].set_index("condition")
     rows = [(r"KITTI 2015 \cite{2}", gap.loc["kitti2015"], r"to 80\,m")]
-    rows += [(r"DSEC \cite{3}, day" if c == "day" else rf"\quad {c}", by_cond.loc[c],
-              r"4.5--50\,m" if c == "day" else "") for c in pr.DSEC_CONDITIONS]
+    rows += [(r"DSEC day \cite{3}" if c == "day" else f"DSEC {c}", by_cond.loc[c],
+              r"4.5--50\,m") for c in pr.DSEC_CONDITIONS]
     rows += [(r"Argoverse 1.1 \cite{4}", gap.loc["argoverse"], r"to 200\,m")]
     lines = [r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrr@{}}", r"\toprule",
              r"Data & Frames & Labels & D1 (\%) & BAD10R10 (\%) \\", r"\midrule"]
@@ -256,9 +255,9 @@ def table_gap(S, path):
 # ----------------------------------------------------------------------------- centre column
 SPEED_REF = ("vitl", 1.0, 32, 0)
 SPEED_ROWS = [(("vitl", 1.0, 16, 0), "16 iterations"), (("vitl", 1.0, 32, 1), "hierarchical"),
-              (("vitl", 0.75, 16, 0), "scale 0.75, 16 it."), (("vits", 1.0, 32, 0), "ViT-S"),
+              (("vitl", 0.75, 16, 0), "75% scale, 16 it."), (("vits", 1.0, 32, 0), "ViT-S"),
               (("sgm", 1.0, 0, 0), "SGM (CPU)")]
-SPEED_HIGHLIGHT = {"hierarchical", "scale 0.75, 16 it."}  # the two settings that removed the collapses
+SPEED_HIGHLIGHT = {"hierarchical", "75% scale, 16 it."}  # the two settings that removed the collapses
 SPEED_PANELS = [("dsec", "day", "D1", "DSEC day", "D1"), ("dsec", "night", "D1", "DSEC night", "D1"),
                 ("argoverse", None, "BAD10R10", "Argoverse", "BAD10R10")]
 
@@ -303,7 +302,7 @@ def panel_title(ax, title, subtitle):
                 ha="center", va="bottom", fontsize=FS_TICK - 1, color=pr.INK2)
 
 
-def fig_speed(S, out_root, fig_dir, figsize=(CENTRE_W, 3.1), xlim=(-2.4, 1.6), ms=12):
+def fig_speed(S, out_root, fig_dir, figsize=(CENTRE_W, 3.2), xlim=(-2.4, 1.6), ms=12):
     """Forest plot: time per frame, then paired changes (95% CI) of D1 / BAD10R10 vs. the reference.
 
     Filled dot: the interval excludes zero. Values beyond xlim (SGM) are drawn as an arrow with
@@ -360,9 +359,14 @@ def fig_speed(S, out_root, fig_dir, figsize=(CENTRE_W, 3.1), xlim=(-2.4, 1.6), m
     plt.rcParams.update({"figure.facecolor": "white", "savefig.facecolor": "white"})
 
 
-def d1_only(d1, bad10):
-    """Per-tile label of the poster's qualitative figure: D1 only, large enough to read at 1-2 m."""
-    return f"D1 {d1:.0f}%" if d1 >= 10 else f"D1 {d1:.1f}%"
+def pct(v):
+    """One decimal below 10%, none above: 3.1%, 63%."""
+    return f"{v:.0f}%" if v >= 10 else f"{v:.1f}%"
+
+
+def tile_stats(d1, bad10):
+    """Per-tile label of the poster's qualitative figure, printed in two lines under the error map."""
+    return f"D1 {pct(d1)}\nBAD10R10 {pct(bad10)}"
 
 
 def main():
@@ -385,9 +389,9 @@ def main():
     fig_speed(args.summaries, args.out_root, fig_dir)
     if not args.skip_qualitative:
         ra.qualitative(args.out_root, args.data_dir, os.path.join(fig_dir, "qualitative.pdf"), width=CENTRE_W,
-                       title_fs=FS - 2, stats_fs=FS - 1, gap=0.08, title_h=0.42, tile_px=720, face=CENTRE_BG,
-                       stats_fmt=d1_only, stats_weight="bold",
-                       titles=("(a) DSEC day", "(b) DSEC night", "(c) night, scale 0.75",
+                       title_fs=FS - 2, stats_fs=FS - 2, gap=0.08, title_h=1.08, tile_px=720, face=CENTRE_BG,
+                       stats_fmt=tile_stats, stats_below=0.66, group=(1, 2, "Same DSEC night frame"),
+                       titles=("(a) DSEC day", "(b) Default settings,\n32 iterations", "(c) 75% input scale,\n16 iterations",
                                "(d) day, branches", "(e) Argoverse, fence"))
     table_gap(args.summaries, os.path.join(tab_dir, "gap.tex"))
 
