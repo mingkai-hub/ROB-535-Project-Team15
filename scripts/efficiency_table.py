@@ -99,7 +99,7 @@ def main():
         print(table.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
     if args.csv:
         table.to_csv(args.csv, index=False)
-        print(f"\nwrote {args.csv}")
+        print(f"wrote {args.csv}", file=sys.stderr)
 
 
 if __name__ == "__main__":

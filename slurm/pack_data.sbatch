@@ -32,12 +32,10 @@ PY=/sw/pkgs/arc/python3.10-anaconda/2023.03/bin/python3   # any Python 3, stdlib
 PACK="${SLURM_SUBMIT_DIR}/tools/pack_dirs.py"
 
 echo "[pack-data] host=$(hostname) start=$(date)"
-echo "[pack-data] files before: $(find "$DATA_DIR" -xdev | wc -l)"
 
 "$PY" -I "$PACK" "$DATA_DIR/argoverse" \
   'rectified_stereo_images_v1.1/*/*' 'disparity_maps_v1.1/*/*' --workers 4
 "$PY" -I "$PACK" "$DATA_DIR/dsec/train" '*/disparity/image' --workers 4
 
-echo "[pack-data] files after:  $(find "$DATA_DIR" -xdev | wc -l)"
 du -sh "$DATA_DIR"/*
 echo "[pack-data] done $(date)"

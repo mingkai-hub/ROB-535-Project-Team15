@@ -134,8 +134,8 @@ class Dsec(StereoDataset):
     """DSEC training sequences: rectified frame-camera pairs with LiDAR-based disparity
     (accumulated and SGM-filtered by the dataset authors, up to ~50 m).
 
-    Ground-truth file names equal the image indices (verified against the timestamps).
-    Only frames present in the left, right and disparity zips are used (images downloaded at 5 Hz).
+    Ground-truth file names equal the image indices. Only frames present in the left, right
+    and disparity zips are used.
     Day / dusk / night labels come from configs/dsec_conditions.csv when it exists.
     """
 
@@ -155,7 +155,7 @@ class Dsec(StereoDataset):
             right_zip = os.path.join(seq_dir, "images", "right.zip")
             disp_zip = os.path.join(seq_dir, "disparity", "image.zip")
             if not (os.path.exists(left_zip) and os.path.exists(right_zip)):
-                print(f"[dsec] {seq}: image zips not (yet) downloaded, skipped")
+                print(f"[dsec] {seq}: image zips missing, skipped")
                 continue
             focal, baseline = self._read_calib(os.path.join(seq_dir, "calibration", "cam_to_cam.yaml"))
             frames = (set(self.zips.namelist(left_zip)) & set(self.zips.namelist(right_zip))
@@ -190,7 +190,7 @@ class Dsec(StereoDataset):
 
 
 def read_conditions(path):
-    """Read a 'sequence,condition' CSV (e.g. day/night labels); missing file -> {}."""
+    """Read a 'sequence,condition' CSV (DSEC conditions); missing file -> {}."""
     if not path or not os.path.exists(path):
         return {}
     with open(path) as fh:

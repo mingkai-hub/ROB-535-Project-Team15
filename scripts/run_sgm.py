@@ -5,9 +5,9 @@ output layout as scripts/run_eval.py, so summarize.py / bootstrap_ci.py work unc
 SGBM runs on the grayscale rectified pair (3-way mode, block size --block, P1 = 8 b^2,
 P2 = 32 b^2, uniqueness / left-right / speckle filtering). Pixels it rejects are filled
 along each row with the smaller (farther) of the nearest valid disparities to the left and
-right, as the KITTI development kit does for sparse methods, so the result is dense and
-directly comparable to FoundationStereo. The fraction of ground-truth pixels that SGBM itself
-kept (sgm_valid_gt) and the D1 fraction on them (sgm_valid_gt_d1) are stored per frame.
+right, as the KITTI development kit does for sparse methods, so the result is dense. The
+fraction of ground-truth pixels that SGBM itself kept (sgm_valid_gt) and the D1 fraction
+on them (sgm_valid_gt_d1) are stored per frame.
 
 Caveat: DSEC ground truth keeps a LiDAR point only where it agrees with an SGM disparity,
 so its labels favour pixels where SGM-like matching works; scores on DSEC are optimistic

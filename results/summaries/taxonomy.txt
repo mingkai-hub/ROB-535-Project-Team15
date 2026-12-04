@@ -24,5 +24,3 @@ occlusion_boundary          8.7             7.4           12.4                  
 reflective                  9.5             1.7           14.9                    0.9                   0.7                 16.2                 7.8           46.7           5.9                    16.3                    67.7
 spurious_blob              18.0             0.0            0.0                    0.6                   0.8                 19.7                 6.4            2.4           7.9                    14.5                    69.5
 thin_structures            11.3             0.8            1.8                    1.0                   1.2                 69.6                21.4           24.8          16.6                    51.1                    34.8
-
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/taxonomy_primary.csv, /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/taxonomy_any.csv, /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/taxonomy_frames.csv

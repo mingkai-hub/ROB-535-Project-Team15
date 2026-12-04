@@ -20,7 +20,7 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from summarize import load_run  # noqa: E402  (also applies the current DSEC condition labels)
+from summarize import load_run  # noqa: E402
 
 
 def take(frames, n, max_per_seq):

@@ -6,5 +6,3 @@ vitl_s1_h0_it32       D1       200  2.831  2.551  3.179    NaN      NaN      NaN
 vitl_s1_h0_it32 BAD10R10       200  0.914  0.817  1.012    NaN      NaN      NaN NaN
    sgm_b5_nd256      EPE       200  2.301  2.051  2.595  1.443    1.207    1.721   *
 vitl_s1_h0_it32      EPE       200  0.858  0.823  0.897    NaN      NaN      NaN NaN
-
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_kitti_sgm.csv

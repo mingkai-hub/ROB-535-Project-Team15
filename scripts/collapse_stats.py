@@ -14,7 +14,7 @@ becomes one smooth, wrong surface. Two parts:
 
 Writes PREFIX.txt (the printed report) and PREFIX_frames.csv (the rerun frames) with --out.
 
-Example (the report's numbers; see README):
+Example (full command in README):
   D=$OUTPUT_DIR/dsec_train
   python scripts/collapse_stats.py $D/vitl_s1_h0_it32 \\
       --pairs $D/vitl_s1_h0_it32_dsec_eff200:$D/vitl_s0.75_h0_it16_dsec_eff200 ... \\

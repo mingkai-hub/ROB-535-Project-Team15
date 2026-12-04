@@ -14,7 +14,7 @@ from the metrics CSVs (--worst / --best N, e.g. for a failure taxonomy); otherwi
 first --limit frames of the prediction archive are drawn.
 
 Examples:
-  python scripts/visualize.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32_stride100_limit30 --limit 6
+  python scripts/visualize.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --limit 6
   python scripts/visualize.py RUN_DIR --worst 10 --metric bad10r10 --mask all
   python scripts/visualize.py RUN_DIR --frames zurich_city_00_a/000120 --out figures/
 """

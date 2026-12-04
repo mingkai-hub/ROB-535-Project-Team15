@@ -4,8 +4,7 @@
 Frames are taken in dataset order (sequence, then frame), so the subset covers every
 sequence in proportion to its length. With --per-condition, each condition (e.g. DSEC
 day / dusk / night) contributes the same number of frames; otherwise --count frames are drawn
-from the whole dataset. Apply the same --stride as the main run to keep the subset a
-subset of the main run's frames (useful to check that it is representative).
+from the whole dataset. Use the main run's --stride to keep the subset within its frames.
 
 Examples:
   python scripts/make_subset.py --dataset dsec --per-condition 100 --out configs/subsets/dsec_cov300.txt

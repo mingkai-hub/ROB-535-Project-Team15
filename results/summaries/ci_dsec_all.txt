@@ -4,5 +4,3 @@ note: vitl_s1_h0_it32: condition relabelled from dsec_conditions.csv for 3849 fr
 vitl_s1_h0_it32       D1        41  3.646 3.243 4.121
 vitl_s1_h0_it32 BAD10R10        41  1.306 1.143 1.509
 vitl_s1_h0_it32      EPE        41  1.020 0.969 1.076
-
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_dsec_all.csv

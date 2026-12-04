@@ -6,8 +6,6 @@ Every directory matching one of the glob patterns (relative to ROOT) is written 
 count and sizes), and only then deleted. Images are already compressed (PNG/JPG), so
 members are stored without compression: bytes are identical and reads stay fast.
 
-Packed, the datasets take a few hundred archives instead of ~100k loose files.
-
 Examples:
   python tools/pack_dirs.py DATA/argoverse 'rectified_stereo_images_v1.1/*/*' 'disparity_maps_v1.1/*/*'
   python tools/pack_dirs.py DATA/dsec/train '*/disparity/image'

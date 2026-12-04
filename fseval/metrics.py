@@ -9,9 +9,8 @@ Disparity metrics, per mask m (pixels with valid ground truth in that mask):
     {m}_epe_sum    sum of |d_pred - d_gt|                     -> EPE = sum / n
     {m}_bp{k}      count of errors > k px, k in {1, 2, 3}     -> BPk = 100 * count / n
     {m}_d1         count of errors > 3 px AND > 5% of d_gt    -> D1  = 100 * count / n
-    {m}_bad{T}r10  count of errors > T px AND > 10% of max(d_gt, 1), T in {3, 5, 10}:
-                   the official Argoverse stereo metric ("all:T" / "fg:T"; all:10 is the
-                   leaderboard headline), reported for every dataset for comparability
+    {m}_bad{T}r10  count of errors > T px AND > 10% of max(d_gt, 1), T in {3, 5, 10}
+                   (the official Argoverse stereo metric), reported for every dataset
 
 Depth metrics on the "all" mask, per ground-truth depth bin [lo, hi) meters:
     z{lo}-{hi}_n, _absrel_sum (|Zp - Zg| / Zg), _sqerr_sum ((Zp - Zg)^2), _epe_sum, _bp3, _d1

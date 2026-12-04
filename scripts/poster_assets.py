@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Figures and LaTeX tables of the poster (poster/), from the same summaries and runs as the report.
 
-The poster is designed at 30 x 18 in (poster/main.tex). Figures are made at their printed size
-with poster-sized fonts (Nimbus Sans, the poster's Helvetica; labels 20 pt, ticks 18 pt); if the
-poster size changes, the LaTeX scales them with the page, so they need not be regenerated unless
-the column proportions change. Figures are saved at a fixed size (no tight bounding box), so equal
-font sizes print equally large.
+Figures are made at their printed size for the 30 x 18 in design (Nimbus Sans, labels 20 pt,
+ticks 18 pt) and saved without a tight bounding box, so equal font sizes print equally large.
+If only the poster size changes, LaTeX rescales them; regenerate them when the data or the
+column proportions change.
 
 Outputs:
   poster/figures/qualitative.pdf   Fig. 1 of the report, on the tinted centre-column background
@@ -48,8 +47,8 @@ ORANGE = "#d55e00"      # error / adjusted error (same hue as BAD10R10 in the er
 CENTRE_W = 12.0   # usable width of the centre column (in) at the design size
 SIDE_W = 7.9      # usable width of a side column (in)
 FS = 20           # label size (pt) at print; body text is 21 pt
-# Poster-only marker overrides (the report keeps plot_results.DATASETS): DSEC night is a star, drawn
-# larger and with a thinner white ring, since a star's thin points vanish under the usual ring.
+# Poster-only markers: DSEC night is a larger star with a thinner white ring (its thin points
+# vanish under the usual ring).
 MARKERS = {"DSEC night": ("*", 1.6, 0.35)}  # marker, size factor, ring-width factor
 
 

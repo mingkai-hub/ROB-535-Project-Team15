@@ -17,6 +17,7 @@ import glob
 import json
 import os
 import re
+import sys
 
 import numpy as np
 import pandas as pd
@@ -31,8 +32,8 @@ CONDITIONS_CSV = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__
 def relabel_conditions(config, frames, path=CONDITIONS_CSV):
     """Replace the DSEC condition stored at run time by the current per-sequence label.
 
-    The condition is a property of the sequence, so relabelling (e.g. splitting off dusk)
-    only needs configs/dsec_conditions.csv to change, not a rerun. Sequences missing from
+    The condition is a property of the sequence, so relabelling only needs
+    configs/dsec_conditions.csv to change, not a rerun. Sequences missing from
     the file keep their stored label.
     """
     if config.get("dataset") != "dsec" or "condition" not in frames.columns or not os.path.exists(path):
@@ -84,7 +85,7 @@ def disparity_table(frames, group_cols):
         for m in masks_in(g):
             n = g[f"{m}_n"]
             has = n > 0
-            stats = [s for s in RATE_STATS if f"{m}_{s}" in g.columns]  # older CSVs lack bad*r10
+            stats = [s for s in RATE_STATS if f"{m}_{s}" in g.columns]  # statistics missing from a CSV are skipped
             for agg in ("pooled", "frame-mean"):
                 r = dict(base, mask=m, agg=agg)
                 if agg == "pooled":
@@ -145,7 +146,7 @@ def main():
         all_tables.append(disp.assign(dataset=config["dataset"], split=config["split"], run=config["run_name"]))
     if args.csv:
         pd.concat(all_tables, ignore_index=True).to_csv(args.csv, index=False)
-        print(f"\nwrote {args.csv}")
+        print(f"wrote {args.csv}", file=sys.stderr)
 
 
 if __name__ == "__main__":

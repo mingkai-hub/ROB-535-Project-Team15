@@ -18,5 +18,3 @@ vitl_s1_h0_it32_argoverse_eff150_pred_gtshift_y+7  AbsRel_50-100m        59  0.1
 vitl_s1_h0_it32_argoverse_eff150_pred_gtshift_y+7 AbsRel_100-150m        59  0.209  0.176  0.246 -0.007   -0.012   -0.003   *
             vitl_s1_h0_it32_argoverse_eff150_pred AbsRel_150-200m        59  0.171  0.147  0.198    NaN      NaN      NaN NaN
 vitl_s1_h0_it32_argoverse_eff150_pred_gtshift_y+7 AbsRel_150-200m        59  0.170  0.146  0.198 -0.001   -0.004    0.002    
-
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_gtshift_argoverse_vitl.csv

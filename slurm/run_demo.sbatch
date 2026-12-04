@@ -4,8 +4,7 @@
 # Usage (from the repository root):
 #   sbatch slurm/run_demo.sbatch
 #
-# --get_pc 0 is required on compute nodes: with point clouds enabled the official
-# script opens an Open3D window, which hangs on a headless node.
+# --get_pc 0: otherwise the official script opens an Open3D window, which hangs without a display.
 
 #SBATCH --job-name=fs_demo
 #SBATCH --account=rob535_navarch565_f26_class

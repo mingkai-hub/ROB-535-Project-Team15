@@ -3,16 +3,16 @@
 
 One CSV row per frame holds metadata, runtime, peak GPU memory, ground-truth statistics
 and additive error sums/counts (see fseval/metrics.py). Aggregate with scripts/summarize.py.
-Predictions are not stored by default (to save space); --save-pred writes them, as float32
-.npy members, into one uncompressed zip per shard (float32 disparities barely compress).
+With --save-pred the predictions are also stored, as float32 .npy members of one
+uncompressed zip per shard.
 
 Output: <out-root>/<dataset>_<split>/<run-name>/
             config.json
             metrics_shard<K>of<N>.csv
             pred_shard<K>of<N>.zip          (only with --save-pred)
 
-Sharding: frames are split round-robin into --num-shards parts; inside a Slurm job array
-the defaults come from SLURM_ARRAY_TASK_{ID,MIN,COUNT}, so `sbatch --array=0-7 ...` just works.
+Sharding: frames are split round-robin into --num-shards parts; in a Slurm job array the
+defaults come from SLURM_ARRAY_TASK_{ID,MIN,COUNT}.
 
 Examples:
   python scripts/run_eval.py --dataset kitti2015 --save-pred
@@ -34,7 +34,7 @@ from torch.utils.data import DataLoader
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 
-from fseval.datasets import build_dataset, frame_key  # noqa: E402
+from fseval.datasets import build_dataset  # noqa: E402
 from fseval.metrics import frame_metrics, to_device_masks  # noqa: E402
 from fseval.model import load_model, predict_disparity  # noqa: E402
 
@@ -130,8 +130,7 @@ def main():
                         collate_fn=identity, prefetch_factor=2 if args.workers else None)
     csv_path = os.path.join(out_dir, f"metrics_{tag}.csv")
     pred_path = os.path.join(out_dir, f"pred_{tag}.zip")
-    # Line-buffered: on parallel file systems Python may pick a buffer of several MiB, so
-    # without this a crashed shard would lose every row and progress would be invisible.
+    # Line-buffered, so rows reach the disk as they are written (also if the shard crashes).
     csv_fh = open(csv_path + ".part", "w", newline="", buffering=1)
     pred_zip = zipfile.ZipFile(pred_path + ".part", "w", zipfile.ZIP_STORED) if args.save_pred else None
     writer = None

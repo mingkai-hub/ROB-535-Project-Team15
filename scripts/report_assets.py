@@ -317,9 +317,8 @@ def main():
                           proxy_labels=("adjusted (scale)", "adjusted (ViT-S)"),
                           legend_panel=1, legend_loc="outside right", cond_label="{}",
                           adjusted_legend_loc="outside right", adjusted_xmax=15, width_ratios=(0.9, 0.9, 1.2))
-    for f in os.listdir(fig_dir):  # the report uses the PDFs only
-        if f.endswith(".png"):
-            os.remove(os.path.join(fig_dir, f))
+    for name in ("distance.png", "coverage.png"):  # the report uses the PDFs only
+        os.remove(os.path.join(fig_dir, name))
     if not args.skip_qualitative:
         qualitative(args.out_root, args.data_dir, os.path.join(fig_dir, "qualitative.pdf"))
 

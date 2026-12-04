@@ -69,9 +69,7 @@ class HttpRangeFile(io.RawIOBase):
     def _connection(self):
         """Open (or reuse) the connection, honouring $https_proxy / $http_proxy / $no_proxy.
 
-        Some hosts reach the internet only through an HTTP proxy. urllib
-        (used for the HEAD request) applies it automatically, http.client does not, so
-        without this a direct connect just times out.
+        urllib (used for the HEAD request) applies these automatically, http.client does not.
         """
         if self._conn is None:
             u = self._url
@@ -92,8 +90,7 @@ class HttpRangeFile(io.RawIOBase):
     def _fetch(self, start, end):
         """Fetch bytes [start, end] inclusive over a reused connection, retrying on errors.
 
-        Reusing one connection avoids a TLS handshake per request, which otherwise
-        dominates when members are fetched one at a time.
+        Reusing one connection avoids a TLS handshake per request.
         """
         for attempt in range(1, self.retries + 1):
             try:

@@ -160,5 +160,3 @@ vits_s0.75_h0_it32_argoverse_eff150 AbsRel_150-200m        59  0.169  0.147  0.1
    vits_s1_h0_it16_argoverse_eff150 AbsRel_150-200m        59  0.173  0.149  0.202  0.002   -0.003    0.006    
    vits_s1_h0_it32_argoverse_eff150 AbsRel_150-200m        59  0.173  0.149  0.202  0.002   -0.003    0.007    
     vits_s1_h0_it8_argoverse_eff150 AbsRel_150-200m        59  0.173  0.148  0.203  0.002   -0.002    0.007    
-
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_efficiency_argoverse.csv

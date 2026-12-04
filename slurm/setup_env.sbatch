@@ -54,12 +54,9 @@ if (( n_ckpt < 2 )); then
 else
   echo "[setup] weights already present, skipping download"
 fi
-# gdown creates files with mode 0600; give the group read/write access as well.
-chmod -R g+rwX "$WEIGHTS_DIR"
 find "$WEIGHTS_DIR" -mindepth 2 -maxdepth 2 -type f -exec ls -lh {} +
 
-# 3) Drop the conda/pip caches: the env works without them, and they hold >10k files.
+# 3) Drop the conda/pip caches; the environment does not need them.
 rm -rf "$CONDA_PKGS_DIRS" "$PIP_CACHE_DIR"
-echo "[setup] env file count: $(find "$ENV_PREFIX" -xdev | wc -l)"
 
 echo "[setup] done $(date)"

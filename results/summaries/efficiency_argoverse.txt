@@ -20,5 +20,3 @@ vits_s0.75_h0_it32_argoverse_eff150 vits  0.750     32      0     150          4
     vits_s1_h0_it8_argoverse_eff150 vits  1.000      8      0     150          4.040            21.415 3.996 18.137   11.724     5.946         0.057          0.106          0.137           0.172            0.221            0.173    2.206   1.247         0.836
    vits_s1_h0_it16_argoverse_eff150 vits  1.000     16      0     150          5.445            21.415 3.950 17.705   11.415     5.677         0.056          0.105          0.138           0.172            0.221            0.173    1.637   0.815         0.566
    vits_s1_h0_it32_argoverse_eff150 vits  1.000     32      0     150          8.253            21.415 3.962 17.585   11.355     5.647         0.056          0.104          0.138           0.172            0.220            0.173    1.080   0.695         0.537
-
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/efficiency_argoverse.csv

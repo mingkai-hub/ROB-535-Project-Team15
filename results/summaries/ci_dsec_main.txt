@@ -58,6 +58,3 @@ vitl_s1_h0_it32 AbsRel_10-20m night - dusk  0.004 -0.008 0.013
 vitl_s1_h0_it32 AbsRel_20-30m night - dusk  0.007 -0.000 0.013    
 vitl_s1_h0_it32 AbsRel_30-40m night - dusk  0.015  0.009 0.023   *
 vitl_s1_h0_it32 AbsRel_40-50m night - dusk  0.023  0.012 0.040   *
-
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_dsec_main.csv
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_dsec_main_contrasts.csv

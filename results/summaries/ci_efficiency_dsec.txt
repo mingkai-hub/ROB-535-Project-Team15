@@ -438,5 +438,3 @@ condition                            run        metric  clusters  value     lo  
     night    vits_s1_h0_it16_dsec_eff200 AbsRel_40-50m         8  0.088  0.067  0.108  0.018   -0.013    0.041    
     night    vits_s1_h0_it32_dsec_eff200 AbsRel_40-50m         8  0.088  0.067  0.108  0.018   -0.013    0.040    
     night     vits_s1_h0_it8_dsec_eff200 AbsRel_40-50m         8  0.090  0.067  0.112  0.019   -0.011    0.043    
-
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_efficiency_dsec.csv

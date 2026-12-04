@@ -6,9 +6,8 @@
 #
 # Usage (from the repository root):
 #   sbatch slurm/run_eval_multi.sbatch \
-#     "--dataset argoverse --limit 30" \
-#     "--dataset argoverse --limit 30 --hiera 1" \
-#     "--dataset argoverse --limit 30 --scale 0.5"
+#     "--dataset dsec --frames-file configs/subsets/dsec_cases.txt --save-pred" \
+#     "--dataset dsec --frames-file configs/subsets/dsec_cases.txt --scale 0.75 --iters 16 --save-pred"
 
 #SBATCH --job-name=fs_eval_multi
 #SBATCH --account=rob535_navarch565_f26_class

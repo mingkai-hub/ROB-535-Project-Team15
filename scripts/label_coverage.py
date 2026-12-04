@@ -282,7 +282,7 @@ def main():
                 print(t.pivot(index="bin", columns="condition", values="ci").reindex(FACTORS[factor]).to_string())
         print("\nTotals, instability proxy and adjusted D1")
         show(summary[summary["factor"] == "all"][["condition", "quantity", "alt", "value", "lo", "hi", "sequences"]])
-    print(f"\nwrote {args.out}_frames.csv, {args.out}_summary.csv, {args.out}_fov.png")
+    print(f"wrote {args.out}_frames.csv, {args.out}_summary.csv, {args.out}_fov.png", file=sys.stderr)
 
 
 if __name__ == "__main__":

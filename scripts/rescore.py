@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
 """Recompute the per-frame metrics of a finished run from its saved predictions.
 
-Use it after adding statistics to fseval/metrics.py: no GPU and no new inference are
-needed, but the run must have been made with --save-pred. Metadata, runtime and memory
-columns are kept from the original CSV; every metric column is recomputed on the CPU.
-
-Safety: metric columns that already existed are compared with the original values
-(counts must match exactly, float sums to a relative 1e-4). On any mismatch nothing is
-written. Otherwise each original CSV is kept as metrics_shard<K>of<N>.csv.orig (which
-scripts/summarize.py ignores) and replaced by the rescored one.
+Needs a --save-pred run; runs on the CPU. Metadata, runtime and memory columns are kept.
+Existing metric columns must match the original values (counts exactly, float sums to a
+relative 1e-4), otherwise nothing is written; the original CSVs are kept as *.csv.orig.
 
 Example:
   python scripts/rescore.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32

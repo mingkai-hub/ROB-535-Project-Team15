@@ -8,9 +8,6 @@ labels in configs/dsec_conditions_overrides.csv (columns: sequence,condition[,no
 precedence; this is how the dusk sequences (twilight with street lights on) are labelled,
 because their mean luma overlaps the day range.
 
-Summaries re-read the labels from configs/dsec_conditions.csv (scripts/summarize.py), so
-relabelling sequences does not require rerunning the evaluation.
-
 Outputs:
   configs/dsec_conditions.csv             sequence,condition,mean_luma,frames,source  (read by Dsec)
   <out-root>/dsec_conditions_sheet.jpg    one thumbnail per sequence with its label, to verify
@@ -86,7 +83,7 @@ def main():
         seq = os.path.basename(os.path.normpath(seq_dir))
         left_zip = os.path.join(seq_dir, "images", "left.zip")
         if not os.path.exists(left_zip):
-            print(f"WARNING: {seq}: no images/left.zip yet, skipped")
+            print(f"WARNING: {seq}: no images/left.zip, skipped")
             continue
         luma, middle, n = sequence_luma(zips, left_zip, args.samples)
         rows.append(dict(sequence=seq, mean_luma=round(luma, 2), frames=n))

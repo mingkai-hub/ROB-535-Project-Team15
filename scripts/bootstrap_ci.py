@@ -15,8 +15,7 @@ Reported:
                           the two groups are resampled independently); may be repeated.
                           With --csv, contrasts go to <csv stem>_contrasts.csv
 
-Few sequences (e.g. 8 DSEC night sequences) give coarse intervals that tend to be too
-narrow; report the number of sequences alongside.
+With few sequences the intervals are coarse and tend to be too narrow.
 
 Examples:
   python scripts/bootstrap_ci.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by condition \\
@@ -168,11 +167,11 @@ def main():
 
     if args.csv:
         table.to_csv(args.csv, index=False)
-        print(f"\nwrote {args.csv}")
+        print(f"wrote {args.csv}", file=sys.stderr)
         if len(contrasts):
             path = os.path.splitext(args.csv)[0] + "_contrasts.csv"
             contrasts.to_csv(path, index=False)
-            print(f"wrote {path}")
+            print(f"wrote {path}", file=sys.stderr)
 
 
 if __name__ == "__main__":

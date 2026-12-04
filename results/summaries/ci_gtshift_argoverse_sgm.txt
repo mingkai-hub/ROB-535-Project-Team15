@@ -6,5 +6,3 @@ sgm_b5_nd256_argoverse_eff150_gtshift_y+9       D1        59 31.867 27.775 36.01
 sgm_b5_nd256_argoverse_eff150_gtshift_y+9 BAD10R10        59 16.534 13.326 19.813 -0.715   -0.861   -0.558   *
             sgm_b5_nd256_argoverse_eff150      EPE        59  9.560  7.619 11.633    NaN      NaN      NaN NaN
 sgm_b5_nd256_argoverse_eff150_gtshift_y+9      EPE        59  9.262  7.391 11.280 -0.298   -0.430   -0.162   *
-
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/ci_gtshift_argoverse_sgm.csv

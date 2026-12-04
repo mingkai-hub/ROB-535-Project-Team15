@@ -17,8 +17,7 @@ Inputs (written by scripts/bootstrap_ci.py and scripts/efficiency_table.py):
   efficiency_dsec.csv, efficiency_argoverse.csv, ci_efficiency_dsec.csv, ci_efficiency_argoverse.csv,
   coverage_summary.csv (scripts/label_coverage.py),
   taxonomy_primary.csv (scripts/failure_taxonomy.py summarize)
-Each figure is written as PNG (300 dpi) and PDF. The CSVs are the table view of every
-plotted value.
+Each figure is written as PNG (300 dpi) and PDF.
 
 Example:
   python scripts/plot_results.py --summaries $OUTPUT_DIR/summaries --out $OUTPUT_DIR/figures
@@ -106,10 +105,8 @@ def bin_mid(metric):
 
 
 def label_line_ends(ax, ends, gap_pt=10.5, near_pt=80, fontsize=8.5, leader_lw=0.4):
-    """Direct labels right of each line's last point. Labels that would overlap (closer than
-    near_pt horizontally and gap_pt vertically) are spread symmetrically around the mean of
-    their line ends, so each stays as close as possible to its own line; a thin leader line
-    joins a moved label to its line end."""
+    """Label each line right of its last point. Overlapping labels are spread around the mean
+    of their line ends, and a thin leader line joins a moved label to its line."""
     ax.figure.canvas.draw()  # fix limits and transforms first
     to_pt = 72 / ax.figure.dpi
     pts = sorted([(ax.transData.transform((x, y)) * to_pt, x, y, text) for x, y, text in ends],

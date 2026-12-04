@@ -169,5 +169,3 @@ condition              quantity             alt  value    lo    hi  sequences
     night        d1_flagged_pct    vits_s1_it32  54.63 47.41 63.80          8
     night d1_measured_lt50m_pct    vits_s1_it32   5.01  4.39  5.80          8
     night d1_adjusted_lt50m_pct    vits_s1_it32  10.75  9.08 13.82          8
-
-wrote /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/coverage_frames.csv, /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/coverage_summary.csv, /scratch/rob535_navarch565_f26_class_root/rob535_navarch565_f26_class/mingkai/team/outputs/summaries/coverage_fov.png

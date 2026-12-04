@@ -4,12 +4,10 @@
 Workflow
   1. Select the worst frames (scripts/select_cases.py), rerun them with --save-pred and
      render them (scripts/visualize.py).
-  2. `attributes`: objective per-frame measurements that support the visual labels, i.e.
-     where the outlier pixels lie (dark pixels, near bright light sources, near depth
-     edges, far range), each next to the share of labelled pixels of that kind. With
-     --alt (other configurations on the same frames, with --save-pred): the share of
-     outliers on which all configurations agree with the reference (pointing to the
-     ground truth or a shared model bias) and the share another configuration gets right.
+  2. `attributes`: where the outlier pixels lie (dark, near bright lights, near depth edges,
+     far), each next to the share of labelled pixels of that kind. With --alt (other
+     configurations on the same frames): the share of outliers on which all configurations
+     agree with the reference, and the share another configuration gets right.
   3. Label every frame by eye in configs/failure_taxonomy_labels.csv
      (key, primary, secondary, note) using the categories below.
   4. `summarize`: counts of primary (and any) categories per dataset / condition.
@@ -113,7 +111,7 @@ def attributes(args):
     table.to_csv(args.out, index=False, float_format="%.2f")
     with pd.option_context("display.width", 250, "display.max_rows", 200):
         print(table.to_string(index=False, float_format=lambda v: f"{v:.1f}"))
-    print(f"\nwrote {args.out} ({len(table)} frames, outliers = {metric})")
+    print(f"wrote {args.out} ({len(table)} frames, outliers = {metric})", file=sys.stderr)
 
 
 def summarize(args):
@@ -143,7 +141,7 @@ def summarize(args):
     primary.to_csv(args.out + "_primary.csv")
     any_.to_csv(args.out + "_any.csv")
     t.to_csv(args.out + "_frames.csv", index=False, float_format="%.2f")
-    print(f"\nwrote {args.out}_primary.csv, {args.out}_any.csv, {args.out}_frames.csv")
+    print(f"wrote {args.out}_primary.csv, {args.out}_any.csv, {args.out}_frames.csv", file=sys.stderr)
 
 
 def main():

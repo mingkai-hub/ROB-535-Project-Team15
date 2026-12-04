@@ -38,7 +38,7 @@ configs/
   dsec_conditions.csv   label per DSEC sequence (read at run time and re-read by every summary)
   dsec_conditions_overrides.csv  manual labels (the dusk sequences), applied by label_dsec_conditions.py
   subsets/              frame lists for the speed / accuracy study and the case studies
-slurm/                  Slurm job scripts (one NVIDIA A40 per GPU job)
+slurm/                  Slurm job scripts (one GPU per job; reported runtimes are from an NVIDIA A40)
 results/summaries/      copy of the summary CSV / TXT files behind every number in the report
 report/                 final report (LaTeX, IEEE conference template): main.tex, refs.bib,
                         generated figures/ and tables/
@@ -53,20 +53,17 @@ Large files are kept outside git, under `$TEAM_DIR` (see `slurm/common.sh`): `en
 
 ## Setup
 
-The job scripts are written for a Slurm cluster and are submitted from the repository root.
-Before the first job:
-
-- export `TEAM_DIR` (the folder for data, weights, environment and outputs) before sourcing
-  `slurm/common.sh`, and adapt the line in that file that loads `conda`;
-- adapt the `PY=` line (any Python 3, standard library only) in `download_data`,
-  `download_dsec_images`, `download_kitti` and `pack_data.sbatch`;
-- adapt the `--account`, `--partition` and `--output` lines of the `#SBATCH` headers to your
-  cluster (they cannot use `$TEAM_DIR`), or override them on the `sbatch` command line.
+The commands below use the Slurm wrappers in `slurm/`, submitted from the repository root;
+`run_eval.sbatch` and `run_sgm.sbatch` only pass their arguments to `scripts/run_eval.py` and
+`scripts/run_sgm.py`, which can also be run directly. On another system, set `TEAM_DIR` (the
+folder for data, weights, environment and outputs) and adapt the site-specific lines: the
+`conda` line in `slurm/common.sh`, the `PY=` lines of the download and packing scripts, and
+the `#SBATCH` account, partition and output lines.
 
 Wait for each job before the step that reads its output (or chain them with
 `sbatch --dependency=afterok:<job id>`). `setup_env.sbatch` builds the environment from
-FoundationStereo's `environment.yml`; `configs/environment.yml` is a `conda env export` of
-the result, with the exact versions used.
+FoundationStereo's `environment.yml`; `configs/environment.yml` lists the exact versions used
+(`conda env export`).
 
 ```bash
 export TEAM_DIR=/path/to/work/folder
@@ -83,7 +80,7 @@ sbatch --export=ALL,STRIDE=2 slurm/download_dsec_images.sbatch   # DSEC images a
 sbatch --export=ALL,KITTI_DATA_URL=...,KITTI_CALIB_URL=... slurm/download_kitti.sbatch
 ```
 
-To use the environment interactively:
+The `python` commands below run in this environment (it also sets `OUTPUT_DIR` and `DATA_DIR`):
 
 ```bash
 source slurm/common.sh && conda activate "$ENV_PREFIX"
@@ -105,9 +102,6 @@ python scripts/summarize.py $OUTPUT_DIR/dsec_train/vitl_s1_h0_it32 --by conditio
 python scripts/summarize.py $OUTPUT_DIR/argoverse_trainval/vitl_s1_h0_it32_stride2 --csv $S/argoverse_main.csv > $S/argoverse_main.txt
 python scripts/visualize.py $OUTPUT_DIR/kitti2015_train/vitl_s1_h0_it32 --worst 8 --metric d1
 ```
-
-Shard counts (`--array`) and `--time` values are sized for one A40; adjust them for other
-GPUs or time limits.
 
 Other configurations use `--ckpt 11-33-40` (ViT-S), `--scale`, `--iters` or `--hiera 1`
 (hierarchical inference, which the FoundationStereo authors suggest for images over
